@@ -1,0 +1,17 @@
+{
+  "name": "Toddler WonderLand",
+  "short_name": "ToddlerLand",
+  "description": "Joyful sensory learning app for toddlers (age 1.5 - 4)",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#FFF8E7",
+  "theme_color": "#FFD54F",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

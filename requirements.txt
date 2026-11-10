@@ -1,0 +1,31 @@
+# ==============================================================================
+# 6-Month AI Mastery Roadmap: Requirements
+# Python 3.12+
+# ==============================================================================
+
+# --- Month 1: Statistics, Probability, AsyncIO & Redis ---
+numpy>=1.26.0
+scipy>=1.12.0
+pandas>=2.2.0
+redis>=5.0.0
+reportlab>=4.0.0
+
+# --- Month 2: Classical Machine Learning & Rapid UI Prototyping ---
+scikit-learn>=1.4.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+streamlit>=1.35.0
+
+# --- Month 3-5: Deep Learning, Transformers, RAG & Agentic AI ---
+torch>=2.2.0
+transformers>=4.40.0
+sentence-transformers>=2.7.0
+tiktoken>=0.7.0
+httpx>=0.27.0
+pydantic>=2.7.0
+python-dotenv>=1.0.0
+
+# --- Month 6: Production Backend, DevOps & Cloud ---
+flask>=3.0.0
+uvicorn>=0.29.0
+requests>=2.31.0

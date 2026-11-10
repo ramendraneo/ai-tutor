@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Toddler WonderLand - Play & Learn</title>
+    <meta name="description" content="A joyful, colorful, interactive sensory learning app for toddlers (ages 1.5 - 4 years).">
+    <meta name="theme-color" content="#FFF8E7">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app-root">
+        <!-- Background floating clouds -->
+        <div class="cloud-bg">
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-2"></div>
+            <div class="cloud cloud-3"></div>
+        </div>
+
+        <!-- Top Header Bar -->
+        <header class="top-header">
+            <div class="brand-title">
+                <span class="brand-icon">🌟</span>
+                <span>Toddler WonderLand</span>
+            </div>
+            <div class="header-controls">
+                <button id="audio-toggle-btn" class="control-pill" title="Toggle Sound">🔊 Sound ON</button>
+                <button id="voice-toggle-btn" class="control-pill" title="Toggle Spoken Voice">🗣️ Voice: OFF</button>
+                <button id="fullscreen-btn" class="control-pill" title="Toggle Fullscreen">⛶ Fullscreen</button>
+                <button id="parent-lock-btn" class="control-pill" title="Parent Settings">⚙️ Grown-Ups</button>
+            </div>
+        </header>
+
+        <!-- Main Game Viewport -->
+        <main class="game-viewport">
+            
+            <!-- ==========================================
+                 SECTION 1: ANIMAL FRIENDS & SOUNDS
+                 ========================================== -->
+            <section id="section-animals" class="game-section active-section">
+                <div class="safari-header-container">
+                    <div class="safari-mode-buttons">
+                        <button id="safari-mode-free" class="safari-mode-btn active-mode">🐾 Free Play</button>
+                        <button id="safari-mode-quiz" class="safari-mode-btn">🔍 Find the Animal!</button>
+                        <button id="safari-mode-parade" class="safari-mode-btn">🎉 Safari Parade</button>
+                    </div>
+                    <div class="section-prompt">
+                        <span id="animal-prompt-pill" class="prompt-pill">🐾 Tap any animal to hear its sound!</span>
+                    </div>
+                </div>
+                <div class="animals-grid">
+                    <!-- Dog -->
+                    <div class="animal-card" data-animal="dog" data-name="Dog" data-sound="Woof Woof!">
+                        <div class="animal-card-icon">
+                            <svg viewBox="0 0 100 100">
+                                <circle cx="50" cy="55" r="34" fill="#D7CCC8"/>
+                                <!-- Floppy Ears -->
+                                <ellipse cx="22" cy="40" rx="12" ry="22" fill="#8D6E63" transform="rotate(-15 22 40)"/>
+                                <ellipse cx="78" cy="40" rx="12" ry="22" fill="#8D6E63" transform="rotate(15 78 40)"/>
+                                <!-- Eyes -->
+                                <circle cx="38" cy="50" r="5" fill="#3E2723"/>
+                                <circle cx="62" cy="50" r="5" fill="#3E2723"/>
+                                <circle cx="36" cy="48" r="1.8" fill="#FFF"/>
+                                <circle cx="60" cy="48" r="1.8" fill="#FFF"/>
+                                <!-- Nose & Snout -->
+                                <ellipse cx="50" cy="62" rx="11" ry="8" fill="#EFEBE9"/>
+                                <polygon points="46,59 54,59 50,64" fill="#3E2723"/>
+                                <path d="M47 65 Q50 69 53 65" stroke="#3E2723" stroke-width="2" fill="none"/>
+                                <!-- Tongue -->
+                                <path d="M49 67 Q50 74 54 71" stroke="#FF7043" stroke-width="3" stroke-linecap="round" fill="none"/>
+                            </svg>
+                        </div>
+                        <span class="animal-label">Dog</span>
+                        <span class="animal-sound-tag">Woof!</span>
+                    </div>
+
+                    <!-- Cat -->
+                    <div class="animal-card" data-animal="cat" data-name="Cat" data-sound="Meow Meow!">
+                        <div class="animal-card-icon">
+                            <svg viewBox="0 0 100 100">
+                                <!-- Cat Ears -->
+                                <polygon points="26,18 42,42 20,44" fill="#FFAB91"/>
+                                <polygon points="74,18 80,44 58,42" fill="#FFAB91"/>
+                                <polygon points="28,24 40,40 24,42" fill="#FF8A80"/>
+                                <polygon points="72,24 76,42 60,40" fill="#FF8A80"/>
+                                <!-- Cat Face -->
+                                <circle cx="50" cy="56" r="33" fill="#FFE0B2"/>
+                                <!-- Eyes -->
+                                <ellipse cx="37" cy="52" rx="5" ry="6" fill="#2E7D32"/>
+                                <ellipse cx="63" cy="52" rx="5" ry="6" fill="#2E7D32"/>
+                                <circle cx="35" cy="50" r="2" fill="#FFF"/>
+                                <circle cx="61" cy="50" r="2" fill="#FFF"/>
+                                <!-- Nose & Whiskers -->
+                                <polygon points="47,60 53,60 50,64" fill="#E91E63"/>
+                                <line x1="22" y1="60" x2="38" y2="62" stroke="#5D4037" stroke-width="2"/>
+                                <line x1="20" y1="67" x2="37" y2="66" stroke="#5D4037" stroke-width="2"/>
+                                <line x1="62" y1="62" x2="78" y2="60" stroke="#5D4037" stroke-width="2"/>
+                                <line x1="63" y1="66" x2="80" y2="67" stroke="#5D4037" stroke-width="2"/>
+                                <path d="M46 65 Q50 68 54 65" stroke="#5D4037" stroke-width="2" fill="none"/>
+                            </svg>
+                        </div>
+                        <span class="animal-label">Cat</span>
+                        <span class="animal-sound-tag">Meow!</span>
+                    </div>
+
+                    <!-- Cow -->
+                    <div class="animal-card" data-animal="cow" data-name="Cow" data-sound="Moo Moo!">
+                        <div class="animal-card-icon">
+                            <svg viewBox="0 0 100 100">
+                                <!-- Horns -->
+                                <path d="M26 32 Q20 18 34 24" stroke="#BCAAA4" stroke-width="6" stroke-linecap="round" fill="none"/>
+                                <path d="M74 32 Q80 18 66 24" stroke="#BCAAA4" stroke-width="6" stroke-linecap="round" fill="none"/>
+                                <!-- Head -->
+                                <ellipse cx="50" cy="54" rx="33" ry="30" fill="#FFFFFF"/>
+                                <!-- Spots -->
+                                <path d="M30 35 Q40 45 32 55 Q24 50 30 35 Z" fill="#37474F"/>
+                                <path d="M68 36 Q76 42 74 52 Q64 46 68 36 Z" fill="#37474F"/>
+                                <!-- Eyes -->
+                                <circle cx="38" cy="46" r="4.5" fill="#212121"/>
+                                <circle cx="62" cy="46" r="4.5" fill="#212121"/>
+                                <!-- Big Pink Muzzle -->
+                                <ellipse cx="50" cy="65" rx="20" ry="14" fill="#F8BBD0"/>
+                                <circle cx="43" cy="65" r="3.5" fill="#880E4F"/>
+                                <circle cx="57" cy="65" r="3.5" fill="#880E4F"/>
+                            </svg>
+                        </div>
+                        <span class="animal-label">Cow</span>
+                        <span class="animal-sound-tag">Moo!</span>
+                    </div>
+
+                    <!-- Duck -->
+                    <div class="animal-card" data-animal="duck" data-name="Duck" data-sound="Quack Quack!">
+                        <div class="animal-card-icon">
+                            <svg viewBox="0 0 100 100">
+                                <circle cx="50" cy="52" r="32" fill="#FFEB3B"/>
+                                <!-- Rosy Cheeks -->
+                                <circle cx="32" cy="58" r="6" fill="#FFCDD2"/>
+                                <circle cx="68" cy="58" r="6" fill="#FFCDD2"/>
+                                <!-- Big Eyes -->
+                                <circle cx="40" cy="44" r="5" fill="#212121"/>
+                                <circle cx="60" cy="44" r="5" fill="#212121"/>
+                                <circle cx="38" cy="42" r="2" fill="#FFF"/>
+                                <circle cx="58" cy="42" r="2" fill="#FFF"/>
+                                <!-- Orange Beak -->
+                                <ellipse cx="50" cy="58" rx="14" ry="9" fill="#FF9800"/>
+                                <line x1="40" y1="58" x2="60" y2="58" stroke="#E65100" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <span class="animal-label">Duck</span>
+                        <span class="animal-sound-tag">Quack!</span>
+                    </div>
+
+                    <!-- Lion -->
+                    <div class="animal-card" data-animal="lion" data-name="Lion" data-sound="Roar!">
+                        <div class="animal-card-icon">
+                            <svg viewBox="0 0 100 100">
+                                <!-- Fluffy Mane -->
+                                <circle cx="50" cy="52" r="40" fill="#FF9800"/>
+                                <circle cx="50" cy="52" r="30" fill="#FFE082"/>
+                                <!-- Ears -->
+                                <circle cx="28" cy="28" r="9" fill="#FF9800"/>
+                                <circle cx="72" cy="28" r="9" fill="#FF9800"/>
+                                <circle cx="28" cy="28" r="5" fill="#FFE082"/>
+                                <circle cx="72" cy="28" r="5" fill="#FFE082"/>
+                                <!-- Eyes -->
+                                <circle cx="40" cy="48" r="4.5" fill="#3E2723"/>
+                                <circle cx="60" cy="48" r="4.5" fill="#3E2723"/>
+                                <!-- Nose & Smile -->
+                                <polygon points="46,56 54,56 50,61" fill="#D84315"/>
+                                <path d="M46 62 Q50 67 54 62" stroke="#3E2723" stroke-width="2" fill="none"/>
+                            </svg>
+                        </div>
+                        <span class="animal-label">Lion</span>
+                        <span class="animal-sound-tag">Roar!</span>
+                    </div>
+
+                    <!-- Sheep -->
+                    <div class="animal-card" data-animal="sheep" data-name="Sheep" data-sound="Baa Baa!">
+                        <div class="animal-card-icon">
+                            <svg viewBox="0 0 100 100">
+                                <!-- Wool Puffs -->
+                                <circle cx="34" cy="36" r="14" fill="#ECEFF1"/>
+                                <circle cx="66" cy="36" r="14" fill="#ECEFF1"/>
+                                <circle cx="50" cy="28" r="14" fill="#ECEFF1"/>
+                                <circle cx="25" cy="54" r="14" fill="#ECEFF1"/>
+                                <circle cx="75" cy="54" r="14" fill="#ECEFF1"/>
+                                <circle cx="50" cy="68" r="14" fill="#ECEFF1"/>
+                                <!-- Face -->
+                                <ellipse cx="50" cy="52" rx="22" ry="18" fill="#CFD8DC"/>
+                                <!-- Eyes -->
+                                <circle cx="42" cy="48" r="3.5" fill="#263238"/>
+                                <circle cx="58" cy="48" r="3.5" fill="#263238"/>
+                                <!-- Cute Smile -->
+                                <path d="M46 58 Q50 62 54 58" stroke="#37474F" stroke-width="2" fill="none"/>
+                            </svg>
+                        </div>
+                        <span class="animal-label">Sheep</span>
+                        <span class="animal-sound-tag">Baa!</span>
+                    </div>
+
+                    <!-- Frog -->
+                    <div class="animal-card" data-animal="frog" data-name="Frog" data-sound="Ribbit Ribbit!">
+                        <div class="animal-card-icon">
+                            <svg viewBox="0 0 100 100">
+                                <!-- Big Eyes on Top -->
+                                <circle cx="34" cy="34" r="14" fill="#81C784"/>
+                                <circle cx="66" cy="34" r="14" fill="#81C784"/>
+                                <circle cx="34" cy="34" r="8" fill="#FFF"/>
+                                <circle cx="66" cy="34" r="8" fill="#FFF"/>
+                                <circle cx="34" cy="34" r="5" fill="#1B5E20"/>
+                                <circle cx="66" cy="34" r="5" fill="#1B5E20"/>
+                                <!-- Head -->
+                                <ellipse cx="50" cy="58" rx="34" ry="24" fill="#A5D6A7"/>
+                                <!-- Wide Smile -->
+                                <path d="M30 60 Q50 78 70 60" stroke="#1B5E20" stroke-width="3" stroke-linecap="round" fill="none"/>
+                                <!-- Pink Cheeks -->
+                                <circle cx="28" cy="58" r="5" fill="#FF8A80"/>
+                                <circle cx="72" cy="58" r="5" fill="#FF8A80"/>
+                            </svg>
+                        </div>
+                        <span class="animal-label">Frog</span>
+                        <span class="animal-sound-tag">Ribbit!</span>
+                    </div>
+
+                    <!-- Elephant -->
+                    <div class="animal-card" data-animal="elephant" data-name="Elephant" data-sound="Pawoo!">
+                        <div class="animal-card-icon">
+                            <svg viewBox="0 0 100 100">
+                                <!-- Giant Ears -->
+                                <ellipse cx="20" cy="50" rx="14" ry="22" fill="#B0BEC5"/>
+                                <ellipse cx="80" cy="50" rx="14" ry="22" fill="#B0BEC5"/>
+                                <ellipse cx="20" cy="50" rx="8" ry="14" fill="#FFCDD2"/>
+                                <ellipse cx="80" cy="50" rx="8" ry="14" fill="#FFCDD2"/>
+                                <!-- Head -->
+                                <circle cx="50" cy="50" r="28" fill="#CFD8DC"/>
+                                <!-- Eyes -->
+                                <circle cx="41" cy="45" r="3.5" fill="#263238"/>
+                                <circle cx="59" cy="45" r="3.5" fill="#263238"/>
+                                <!-- Trunk Curled Up -->
+                                <path d="M50 56 Q50 78 60 74 Q68 70 64 62" stroke="#90A4AE" stroke-width="7" stroke-linecap="round" fill="none"/>
+                            </svg>
+                        </div>
+                        <span class="animal-label">Elephant</span>
+                        <span class="animal-sound-tag">Trumpet!</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SECTION 2: BUBBLE POPPER (COLORS & MOTOR)
+                 ========================================== -->
+            <section id="section-bubbles" class="game-section">
+                <div class="bubble-arena" id="bubble-area">
+                    <div class="bubble-stats-bar" id="bubble-counter">
+                        Pops: 0 ⭐
+                    </div>
+                    <!-- Bubbles will dynamically float here -->
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SECTION 3: VEHICLES ON THE MOVE
+                 ========================================== -->
+            <section id="section-vehicles" class="game-section">
+                <div class="section-prompt">
+                    <span class="prompt-pill">🚗 Tap a Vehicle!</span>
+                </div>
+                <div class="vehicles-grid">
+                    <!-- Car -->
+                    <div class="vehicle-card" data-vehicle="car" data-name="Car" data-sound="Beep Beep!">
+                        <div class="vehicle-icon">
+                            <svg viewBox="0 0 100 100">
+                                <!-- Car Body -->
+                                <path d="M15 65 L22 45 Q30 35 50 35 Q70 35 78 45 L85 65 Z" fill="#E53935"/>
+                                <rect x="10" y="55" width="80" height="18" rx="6" fill="#D32F2F"/>
+                                <!-- Windows -->
+                                <path d="M28 47 L46 47 L46 54 L24 54 Z" fill="#E1F5FE"/>
+                                <path d="M54 47 L72 47 L76 54 L54 54 Z" fill="#E1F5FE"/>
+                                <!-- Wheels -->
+                                <circle cx="30" cy="74" r="10" fill="#37474F"/>
+                                <circle cx="30" cy="74" r="4" fill="#ECEFF1"/>
+                                <circle cx="70" cy="74" r="10" fill="#37474F"/>
+                                <circle cx="70" cy="74" r="4" fill="#ECEFF1"/>
+                                <!-- Headlight -->
+                                <circle cx="85" cy="62" r="4" fill="#FFEB3B"/>
+                            </svg>
+                        </div>
+                        <span class="vehicle-label">Car</span>
+                        <span class="vehicle-sound-tag">Beep Beep!</span>
+                    </div>
+
+                    <!-- Train -->
+                    <div class="vehicle-card" data-vehicle="train" data-name="Train" data-sound="Choo Choo!">
+                        <div class="vehicle-icon">
+                            <svg viewBox="0 0 100 100">
+                                <!-- Cabin -->
+                                <rect x="52" y="30" width="34" height="42" rx="4" fill="#1E88E5"/>
+                                <rect x="58" y="36" width="22" height="16" rx="2" fill="#FFF9C4"/>
+                                <!-- Boiler -->
+                                <rect x="18" y="44" width="38" height="28" rx="4" fill="#0D47A1"/>
+                                <!-- Chimney & Cowcatcher -->
+                                <rect x="24" y="32" width="10" height="14" fill="#FB8C00"/>
+                                <polygon points="12,74 20,62 20,74" fill="#E53935"/>
+                                <!-- Wheels -->
+                                <circle cx="30" cy="74" r="8" fill="#37474F"/>
+                                <circle cx="48" cy="74" r="8" fill="#37474F"/>
+                                <circle cx="72" cy="74" r="10" fill="#37474F"/>
+                            </svg>
+                        </div>
+                        <span class="vehicle-label">Train</span>
+                        <span class="vehicle-sound-tag">Choo Choo!</span>
+                    </div>
+
+                    <!-- Fire Truck -->
+                    <div class="vehicle-card" data-vehicle="fire-truck" data-name="Fire Truck" data-sound="Wee Woo!">
+                        <div class="vehicle-icon">
+                            <svg viewBox="0 0 100 100">
+                                <!-- Red Body -->
+                                <rect x="15" y="40" width="70" height="32" rx="6" fill="#C62828"/>
+                                <rect x="62" y="46" width="20" height="15" rx="3" fill="#E0F7FA"/>
+                                <!-- Ladder -->
+                                <line x1="20" y1="34" x2="65" y2="34" stroke="#FFF" stroke-width="4"/>
+                                <line x1="26" y1="31" x2="26" y2="37" stroke="#FFF" stroke-width="3"/>
+                                <line x1="40" y1="31" x2="40" y2="37" stroke="#FFF" stroke-width="3"/>
+                                <line x1="54" y1="31" x2="54" y2="37" stroke="#FFF" stroke-width="3"/>
+                                <!-- Siren Light -->
+                                <circle cx="72" cy="35" r="5" fill="#00E5FF"/>
+                                <!-- Wheels -->
+                                <circle cx="30" cy="72" r="9" fill="#212121"/>
+                                <circle cx="70" cy="72" r="9" fill="#212121"/>
+                            </svg>
+                        </div>
+                        <span class="vehicle-label">Fire Truck</span>
+                        <span class="vehicle-sound-tag">Wee-Woo!</span>
+                    </div>
+
+                    <!-- Airplane -->
+                    <div class="vehicle-card" data-vehicle="airplane" data-name="Airplane" data-sound="Whoosh!">
+                        <div class="vehicle-icon">
+                            <svg viewBox="0 0 100 100">
+                                <!-- Fuselage -->
+                                <ellipse cx="50" cy="50" rx="38" ry="12" fill="#FFFFFF"/>
+                                <!-- Cockpit -->
+                                <ellipse cx="78" cy="48" rx="6" ry="4" fill="#03A9F4"/>
+                                <!-- Wings -->
+                                <polygon points="40,50 30,22 45,22 55,50" fill="#0288D1"/>
+                                <polygon points="40,50 30,78 45,78 55,50" fill="#0288D1"/>
+                                <!-- Tail Fin -->
+                                <polygon points="18,50 10,32 20,32 25,50" fill="#0288D1"/>
+                            </svg>
+                        </div>
+                        <span class="vehicle-label">Airplane</span>
+                        <span class="vehicle-sound-tag">Whoosh!</span>
+                    </div>
+
+                    <!-- Boat -->
+                    <div class="vehicle-card" data-vehicle="boat" data-name="Boat" data-sound="Toot Toot!">
+                        <div class="vehicle-icon">
+                            <svg viewBox="0 0 100 100">
+                                <!-- Hull -->
+                                <path d="M15 58 L25 74 L75 74 L85 58 Z" fill="#1565C0"/>
+                                <!-- Cabin -->
+                                <rect x="35" y="40" width="30" height="18" fill="#FFF"/>
+                                <rect x="40" y="44" width="8" height="8" rx="2" fill="#00E5FF"/>
+                                <rect x="52" y="44" width="8" height="8" rx="2" fill="#00E5FF"/>
+                                <!-- Funnel -->
+                                <rect x="46" y="28" width="8" height="12" fill="#D32F2F"/>
+                                <!-- Waves -->
+                                <path d="M10 78 Q25 84 40 78 Q55 72 70 78 Q85 84 95 78" stroke="#00B0FF" stroke-width="4" fill="none"/>
+                            </svg>
+                        </div>
+                        <span class="vehicle-label">Boat</span>
+                        <span class="vehicle-sound-tag">Toot Toot!</span>
+                    </div>
+
+                    <!-- Bicycle -->
+                    <div class="vehicle-card" data-vehicle="bicycle" data-name="Bicycle" data-sound="Ring Ring!">
+                        <div class="vehicle-icon">
+                            <svg viewBox="0 0 100 100">
+                                <!-- Wheels -->
+                                <circle cx="28" cy="65" r="16" stroke="#455A64" stroke-width="4" fill="none"/>
+                                <circle cx="72" cy="65" r="16" stroke="#455A64" stroke-width="4" fill="none"/>
+                                <!-- Frame -->
+                                <polygon points="28,65 50,65 42,44 28,65" stroke="#4CAF50" stroke-width="4" fill="none"/>
+                                <line x1="50" y1="65" x2="68" y2="42" stroke="#4CAF50" stroke-width="4"/>
+                                <line x1="72" y1="65" x2="68" y2="42" stroke="#4CAF50" stroke-width="4"/>
+                                <!-- Seat & Handle -->
+                                <line x1="38" y1="44" x2="48" y2="44" stroke="#212121" stroke-width="4" stroke-linecap="round"/>
+                                <line x1="64" y1="38" x2="74" y2="38" stroke="#212121" stroke-width="4" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <span class="vehicle-label">Bicycle</span>
+                        <span class="vehicle-sound-tag">Ring Ring!</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SECTION 4: RAINBOW XYLOPHONE
+                 ========================================== -->
+            <section id="section-music" class="game-section">
+                <div class="xylo-container">
+                    <div class="song-selector-row">
+                        <button class="song-btn" data-song="twinkle">⭐ Twinkle Twinkle Song</button>
+                        <button class="song-btn" data-song="mary">🐑 Mary Had a Little Lamb</button>
+                    </div>
+
+                    <div class="xylo-board">
+                        <div class="xylo-key" data-note="C" data-freq="261.63">
+                            <span class="xylo-note-letter">C</span>
+                            <span class="xylo-note-solfege">Do</span>
+                        </div>
+                        <div class="xylo-key" data-note="D" data-freq="293.66">
+                            <span class="xylo-note-letter">D</span>
+                            <span class="xylo-note-solfege">Re</span>
+                        </div>
+                        <div class="xylo-key" data-note="E" data-freq="329.63">
+                            <span class="xylo-note-letter">E</span>
+                            <span class="xylo-note-solfege">Mi</span>
+                        </div>
+                        <div class="xylo-key" data-note="F" data-freq="349.23">
+                            <span class="xylo-note-letter">F</span>
+                            <span class="xylo-note-solfege">Fa</span>
+                        </div>
+                        <div class="xylo-key" data-note="G" data-freq="392.00">
+                            <span class="xylo-note-letter">G</span>
+                            <span class="xylo-note-solfege">Sol</span>
+                        </div>
+                        <div class="xylo-key" data-note="A" data-freq="440.00">
+                            <span class="xylo-note-letter">A</span>
+                            <span class="xylo-note-solfege">La</span>
+                        </div>
+                        <div class="xylo-key" data-note="B" data-freq="493.88">
+                            <span class="xylo-note-letter">B</span>
+                            <span class="xylo-note-solfege">Ti</span>
+                        </div>
+                        <div class="xylo-key" data-note="C2" data-freq="523.25">
+                            <span class="xylo-note-letter">C</span>
+                            <span class="xylo-note-solfege">Do</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SECTION 5: PEEKABOO SHAPES & FRUIT
+                 ========================================== -->
+            <section id="section-peekaboo" class="game-section">
+                <div class="section-prompt">
+                    <span class="prompt-pill">🎁 Tap a Mystery Box!</span>
+                </div>
+                <div class="peekaboo-grid">
+                    <!-- Strawberry -->
+                    <div class="peekaboo-box" data-name="Strawberry" data-phrase="Sweet and red!">
+                        <div class="box-lid">
+                            <span class="box-lid-icon">🎁</span>
+                            <span class="box-lid-text">Tap Me!</span>
+                        </div>
+                        <div class="box-reveal-content">
+                            <div class="box-reveal-icon">
+                                <svg viewBox="0 0 100 100">
+                                    <path d="M50 88 C25 65 25 35 50 35 C75 35 75 65 50 88 Z" fill="#E53935"/>
+                                    <!-- Seeds -->
+                                    <circle cx="42" cy="50" r="2" fill="#FFF59D"/>
+                                    <circle cx="58" cy="50" r="2" fill="#FFF59D"/>
+                                    <circle cx="50" cy="62" r="2" fill="#FFF59D"/>
+                                    <circle cx="44" cy="72" r="2" fill="#FFF59D"/>
+                                    <circle cx="56" cy="72" r="2" fill="#FFF59D"/>
+                                    <!-- Green Top -->
+                                    <path d="M50 35 Q40 22 30 30 Q50 32 50 20 Q50 32 70 30 Q60 22 50 35 Z" fill="#43A047"/>
+                                </svg>
+                            </div>
+                            <span class="box-reveal-name">Strawberry 🍓</span>
+                        </div>
+                    </div>
+
+                    <!-- Star -->
+                    <div class="peekaboo-box" data-name="Star" data-phrase="Golden and bright!">
+                        <div class="box-lid">
+                            <span class="box-lid-icon">🎁</span>
+                            <span class="box-lid-text">Tap Me!</span>
+                        </div>
+                        <div class="box-reveal-content">
+                            <div class="box-reveal-icon">
+                                <svg viewBox="0 0 100 100">
+                                    <polygon points="50,15 61,38 86,41 67,58 73,83 50,70 27,83 33,58 14,41 39,38" fill="#FFD600"/>
+                                    <circle cx="42" cy="48" r="3" fill="#212121"/>
+                                    <circle cx="58" cy="48" r="3" fill="#212121"/>
+                                    <path d="M44 58 Q50 64 56 58" stroke="#E65100" stroke-width="2.5" fill="none"/>
+                                </svg>
+                            </div>
+                            <span class="box-reveal-name">Star ⭐</span>
+                        </div>
+                    </div>
+
+                    <!-- Banana -->
+                    <div class="peekaboo-box" data-name="Banana" data-phrase="Yummy yellow!">
+                        <div class="box-lid">
+                            <span class="box-lid-icon">🎁</span>
+                            <span class="box-lid-text">Tap Me!</span>
+                        </div>
+                        <div class="box-reveal-content">
+                            <div class="box-reveal-icon">
+                                <svg viewBox="0 0 100 100">
+                                    <path d="M25 35 Q30 75 75 75 Q40 85 25 35 Z" fill="#FDD835"/>
+                                    <circle cx="75" cy="74" r="3" fill="#8D6E63"/>
+                                    <circle cx="26" cy="35" r="3" fill="#388E3C"/>
+                                    <circle cx="45" cy="62" r="2.5" fill="#212121"/>
+                                    <circle cx="55" cy="64" r="2.5" fill="#212121"/>
+                                </svg>
+                            </div>
+                            <span class="box-reveal-name">Banana 🍌</span>
+                        </div>
+                    </div>
+
+                    <!-- Heart -->
+                    <div class="peekaboo-box" data-name="Heart" data-phrase="Big warm hug!">
+                        <div class="box-lid">
+                            <span class="box-lid-icon">🎁</span>
+                            <span class="box-lid-text">Tap Me!</span>
+                        </div>
+                        <div class="box-reveal-content">
+                            <div class="box-reveal-icon">
+                                <svg viewBox="0 0 100 100">
+                                    <path d="M50 82 C20 58 10 38 25 24 C40 10 50 28 50 28 C50 28 60 10 75 24 C90 38 80 58 50 82 Z" fill="#FF4081"/>
+                                    <circle cx="38" cy="40" r="3.5" fill="#FFF"/>
+                                    <circle cx="62" cy="40" r="3.5" fill="#FFF"/>
+                                    <path d="M42 50 Q50 56 58 50" stroke="#FFF" stroke-width="2.5" fill="none"/>
+                                </svg>
+                            </div>
+                            <span class="box-reveal-name">Heart 💖</span>
+                        </div>
+                    </div>
+
+                    <!-- Apple -->
+                    <div class="peekaboo-box" data-name="Apple" data-phrase="Crunchy and sweet!">
+                        <div class="box-lid">
+                            <span class="box-lid-icon">🎁</span>
+                            <span class="box-lid-text">Tap Me!</span>
+                        </div>
+                        <div class="box-reveal-content">
+                            <div class="box-reveal-icon">
+                                <svg viewBox="0 0 100 100">
+                                    <circle cx="42" cy="56" r="26" fill="#E53935"/>
+                                    <circle cx="58" cy="56" r="26" fill="#E53935"/>
+                                    <!-- Stem & Leaf -->
+                                    <path d="M50 32 Q52 20 58 18" stroke="#5D4037" stroke-width="4" stroke-linecap="round" fill="none"/>
+                                    <ellipse cx="62" cy="24" rx="7" ry="4" fill="#43A047" transform="rotate(-20 62 24)"/>
+                                </svg>
+                            </div>
+                            <span class="box-reveal-name">Apple 🍎</span>
+                        </div>
+                    </div>
+
+                    <!-- Circle -->
+                    <div class="peekaboo-box" data-name="Circle" data-phrase="Round and round!">
+                        <div class="box-lid">
+                            <span class="box-lid-icon">🎁</span>
+                            <span class="box-lid-text">Tap Me!</span>
+                        </div>
+                        <div class="box-reveal-content">
+                            <div class="box-reveal-icon">
+                                <svg viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="36" fill="#00B0FF"/>
+                                    <!-- Cute Eyes & Big Smile -->
+                                    <circle cx="38" cy="44" r="4" fill="#FFF"/>
+                                    <circle cx="62" cy="44" r="4" fill="#FFF"/>
+                                    <circle cx="38" cy="44" r="2" fill="#0D47A1"/>
+                                    <circle cx="62" cy="44" r="2" fill="#0D47A1"/>
+                                    <path d="M38 56 Q50 68 62 56" stroke="#FFF" stroke-width="3" stroke-linecap="round" fill="none"/>
+                                </svg>
+                            </div>
+                            <span class="box-reveal-name">Circle 🔵</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SECTION 6: SENSORY SPARKLE FINGER PAINT
+                 ========================================== -->
+            <section id="section-sparkle" class="game-section">
+                <div class="sparkle-canvas-container">
+                    <canvas id="sparkle-canvas"></canvas>
+                    <div class="sparkle-canvas-tools">
+                        <button id="clear-canvas-btn" class="magic-clear-btn">✨ Magic Clean</button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Navigation Bar (Extra large touch buttons for toddlers) -->
+        <nav class="bottom-navbar">
+            <button class="nav-tab active" data-tab="animals">
+                <span class="nav-icon">🐾</span>
+                <span class="nav-label">Animals</span>
+            </button>
+            <button class="nav-tab" data-tab="bubbles">
+                <span class="nav-icon">🎈</span>
+                <span class="nav-label">Pop!</span>
+            </button>
+            <button class="nav-tab" data-tab="vehicles">
+                <span class="nav-icon">🚗</span>
+                <span class="nav-label">Vehicles</span>
+            </button>
+            <button class="nav-tab" data-tab="music">
+                <span class="nav-icon">🎹</span>
+                <span class="nav-label">Music</span>
+            </button>
+            <button class="nav-tab" data-tab="peekaboo">
+                <span class="nav-icon">⭐</span>
+                <span class="nav-label">Surprise</span>
+            </button>
+            <button class="nav-tab" data-tab="sparkle">
+                <span class="nav-icon">🎨</span>
+                <span class="nav-label">Paint</span>
+            </button>
+        </nav>
+
+        <!-- Floating Particles Layer -->
+        <div id="particle-container"></div>
+
+        <!-- First Tap Audio Unlock & Welcome Splash Screen -->
+        <div id="welcome-splash" class="welcome-splash-overlay">
+            <div class="welcome-splash-card">
+                <div class="welcome-animal-bounce">🦁</div>
+                <h1 class="welcome-title">Animal Safari!</h1>
+                <p class="welcome-sub">Tap anywhere to start the adventure</p>
+                <button id="start-safari-btn" class="welcome-start-btn">▶ TAP TO PLAY 🐾</button>
+            </div>
+        </div>
+
+        <!-- Grown-Ups Settings Modal (Protected with 3-Tap Child Lock) -->
+        <div id="parent-modal" class="modal-backdrop">
+            <div class="modal-card">
+                <h2 class="modal-title">👨‍👩‍👧 Grown-Ups Menu</h2>
+                <p class="modal-subtitle">Child-safe learning app settings</p>
+
+                <div class="setting-row">
+                    <span class="setting-label">Voice Speech (Words)</span>
+                    <input type="checkbox" id="voice-toggle" class="setting-toggle">
+                </div>
+
+                <div class="setting-row">
+                    <span class="setting-label">Sound Effects</span>
+                    <input type="checkbox" id="sfx-toggle" class="setting-toggle" checked>
+                </div>
+
+                <button id="close-parent-modal" class="modal-close-btn">✓ Back to Play</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+    <script src="audio.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
