@@ -1,8 +1,59 @@
-.venv/
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
+*.py[codz]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments & secrets
+.venv/
+.venv
+env/
+venv/
+ENV/
 .env
 .env.*
 !.env.example
+.envrc
+
+# Local AI Tutor runtime state
 tutor/progress.json
 tutor/daily_notes.json
+
+# Test / lint / tool caches
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.log
+
+# Streamlit secrets
+.streamlit/secrets.toml
