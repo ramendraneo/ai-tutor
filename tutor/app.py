@@ -1,0 +1,886 @@
+r"""
+AXIOM AI Tutor — Main Streamlit Application (Hinglish + Carrom & Kudos Edition)
+================================================================================
+Run karne ka command:
+    .\.venv\Scripts\python.exe -m streamlit run tutor\app.py --server.port 8501
+
+Architecture Overview (Yeh file kaise kaam karti hai):
+1. Page Config & CSS Injection: `theme.css` load karke Carrom Board + Kudos styling lagata hai.
+2. Gamification Init: `progress.json` se user ka XP, Carrom Coins, Kudos aur Badges load karta hai.
+3. Sidebar Navigation: 14 learning modules + Python Plan + Daily Notes + Interview Prep + Code Viewer.
+4. Topic Renderer: Har module ko 4 tabs mein dikhata hai, aur Quizzes ko 3 difficulty tiers
+   (Medium ⚪, Hard ⚫, Expert 🔴) mein divide karta hai.
+5. Behind-The-Scenes Code Viewer: User ko app ka commented source code UI ke andar hi dikhata hai!
+"""
+
+import os
+import sys
+import json
+import datetime
+import streamlit as st
+
+# Local `tutor/` folder ko sys.path mein add kar rahe hain taaki relative module imports clean chalein
+sys.path.insert(0, os.path.dirname(__file__))
+
+# ── 1. Page Config (Browser tab title, icon aur wide layout set karta hai) ──
+st.set_page_config(
+    page_title="AXIOM Carrom AI Tutor (Hinglish)",
+    page_icon="🎯",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# ── 2. Carrom & Kudos Light Theme CSS Load Karo ──────────────────────────────
+CSS_PATH = os.path.join(os.path.dirname(__file__), "assets", "theme.css")
+with open(CSS_PATH, encoding="utf-8") as f:
+    st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+
+# ── 3. Components & Content Modules Import Karo ──────────────────────────────
+from components.gamification import (
+    init,
+    get_level,
+    xp_progress_html,
+    carrom_board_html,
+    BADGES,
+    TOTAL_MODULES,
+    mark_topic_complete,
+    add_xp,
+    give_kudos,
+)
+from components.ui import (
+    axiom_says,
+    section_header,
+    tip_box,
+    warning_box,
+    success_box,
+    kudos_box,
+    code_example,
+    quiz_widget,
+    progress_sidebar,
+    card,
+)
+from content import python_core, async_python, cloud_architecture
+from content.topics import ALL_TOPICS
+
+# ── 4. Session State & Daily Login Bonus Initialize Karo ─────────────────────
+init()
+
+# ── 5. Sidebar Scoreboard & Navigation Menu ──────────────────────────────────
+progress_sidebar()
+
+with st.sidebar:
+    st.markdown("---")
+    st.markdown("### 🗺️ Kahan Chalna Hai?")
+    NAV_OPTIONS = [
+        "🏠 Dashboard (Carrom Board)",
+        "🐍 Python 8-Week Plan",
+        "📝 Daily Notes",
+        "🎯 Interview Prep",
+        "🐍 Python Core",
+        "⚡ Async Python",
+        "☁️ Cloud Architecture",
+        "🐻‍❄️ Polars",
+        "🌊 Dask",
+        "💥 PySpark",
+        "🧵 Microsoft Fabric",
+        "🤖 ML Revision",
+        "🗄️ SQL Advanced",
+        "🧠 LLM & Transformers",
+        "🤗 Hugging Face",
+        "📚 RAG",
+        "🛡️ Guardrails",
+        "📊 LLM Evaluation",
+        "🏆 Achievements & Kudos",
+        "🛠️ App Code (Comments)",
+    ]
+    # Dashboard card click se aaya navigation target selectbox render hone se pehle apply karte hain
+    if "nav_page" not in st.session_state:
+        st.session_state.nav_page = NAV_OPTIONS[0]
+    if "pending_nav" in st.session_state:
+        target_nav = st.session_state.pop("pending_nav")
+        if target_nav in NAV_OPTIONS:
+            st.session_state.nav_page = target_nav
+
+    page = st.selectbox("Select module:", NAV_OPTIONS, key="nav_page", label_visibility="collapsed")
+    st.markdown("---")
+    st.markdown(
+        '<div style="color:#78350f;font-size:12px;font-weight:800;text-align:center;">AXIOM v3.0 · Hinglish Carrom Edition<br>Target: Vani AI Tutor Capstone 🚀</div>',
+        unsafe_allow_html=True,
+    )
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# 1. DASHBOARD (CARROM ARENA + MODULE GRID + VANI READINESS)
+# ═══════════════════════════════════════════════════════════════════════
+
+def render_dashboard():
+    """Main Dashboard render karta hai: Carrom Board, XP bar, 14 Modules aur 6-Month Roadmap."""
+    st.markdown('<div class="hero-title">🎯 AXIOM CARROM AI TUTOR</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="hero-sub">Hinglish Interactive Masterclass · Lead AI &amp; Cloud Architect + Vani Capstone Prep</div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    d = st.session_state.gdata
+    xp = d.get("xp", 0)
+    _, lvl_name, lvl_color = get_level(xp)
+    done = d.get("completed_topics", [])
+
+    # Key metrics strip (5 columns)
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("⚡ Total XP", xp)
+    c2.metric("🎖️ Carrom Rank", lvl_name.split(" ", 1)[1] if " " in lvl_name else lvl_name)
+    c3.metric("✅ Modules Pocketed", f"{len(done)}/{TOTAL_MODULES}")
+    c4.metric("🔥 Striker Streak", d.get("quiz_streak", 0))
+    c5.metric("👏 Kudos", d.get("kudos_count", 0))
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown(xp_progress_html(xp), unsafe_allow_html=True)
+
+    # Visual Carrom Board Scoreboard (White, Black, Red Queen + Kudos)
+    st.markdown(carrom_board_html(d), unsafe_allow_html=True)
+
+    sessions = d.get("sessions", 1)
+    if sessions <= 1:
+        axiom_says(
+            "👋 <b>Namaste Boss! AXIOM Carrom Arena mein swagat hai!</b> Yahan har module ek Carrom shot hai: "
+            "<b>Lessons</b> padho, phir <b>Medium ⚪ / Hard ⚫ / Expert 🔴</b> quizzes crack karke coins aur <b>Kudos 👏</b> jeeto. "
+            "Jaise hi saare <b>14 modules</b> (Cloud + AI + Data) pocket kar loge, tum <b>Vani English Tutor Capstone</b> banane ke liye 100% ready ho jaoge! 🚀"
+        )
+    else:
+        axiom_says(
+            f"🔥 <b>Wapas aane ke liye Kudos!</b> Tumhara current rank hai <b style='color:{lvl_color}'>{lvl_name}</b> "
+            f"(<b>{xp} XP</b> · <b>{d.get('kudos_count', 0)} Kudos</b>). Left sidebar se koi bhi module uthao aur seedha Red Queen 🔴 pocket karo!"
+        )
+
+    # Quick Kudos + Vani Capstone Readiness Bar
+    readiness_pct = int(100 * len(done) / TOTAL_MODULES)
+    kudos_box(
+        f"<b>Vani / Saheli Capstone Readiness: {readiness_pct}%</b> ({len(done)}/{TOTAL_MODULES} modules done). "
+        "Pehle Python, Async, Cloud, ML, RAG aur Evals solid karo — phir hum milke full Vani Voice + Text Tutor ship karenge!"
+    )
+
+    st.markdown("---")
+    section_header(
+        "📚",
+        "14 Core Modules (Carrom Board Targets)",
+        "Har module mein Lessons, Medium/Hard/Expert Quizzes, Free Courses aur Architect Extracts hain",
+    )
+
+    # 14 modules ka metadata tuple list: (Emoji, Title, Hinglish Desc, Accent Color, Key, NavLabel)
+    TOPIC_META = [
+        ("🐍", "Python Core",        "Closures, decorators, generators, typing",       "#10b981", "python_core", "🐍 Python Core"),
+        ("⚡", "Async Python",       "asyncio, TaskGroup, semaphores, queues",         "#f59e0b", "async",       "⚡ Async Python"),
+        ("☁️", "Cloud Architecture", "Azure, GCP, AWS, Managed Identity, FinOps",      "#0ea5e9", "cloud",       "☁️ Cloud Architecture"),
+        ("🐻‍❄️", "Polars",             "Rust LazyFrames, window functions, streaming",   "#06b6d4", "polars",      "🐻‍❄️ Polars"),
+        ("🌊", "Dask",               "Parallel DataFrames, delayed DAGs, clusters",    "#3b82f6", "dask",        "🌊 Dask"),
+        ("💥", "PySpark",            "Catalyst, skew tuning, broadcast, Delta Lake",   "#ef4444", "pyspark",     "💥 PySpark"),
+        ("🧵", "Microsoft Fabric",   "OneLake shortcuts, Direct Lake, V-Order",        "#8b5cf6", "fabric",      "🧵 Microsoft Fabric"),
+        ("🤖", "ML Revision",        "Bias-variance, Lasso/Ridge, ensembles, metrics", "#10b981", "ml",          "🤖 ML Revision"),
+        ("🗄️", "SQL Advanced",       "Window functions, recursive CTEs, EXPLAIN",      "#f59e0b", "sql",         "🗄️ SQL Advanced"),
+        ("🧠", "LLM & Transformers", "Attention math, KV Cache, FlashAttn, QLoRA",     "#a855f7", "llm",         "🧠 LLM & Transformers"),
+        ("🤗", "Hugging Face",       "Pipelines, SFTTrainer, dynamic padding, PEFT",   "#eab308", "huggingface", "🤗 Hugging Face"),
+        ("📚", "RAG",                "Hybrid search, Reranking, CRAG, Lost-in-Middle", "#06b6d4", "rag",         "📚 RAG"),
+        ("🛡️", "Guardrails",         "PII masking, prompt injection, constrained JSON","#ef4444", "guardrails",  "🛡️ Guardrails"),
+        ("📊", "LLM Evaluation",     "RAGAS, Judge alignment, CI/CD eval gates",       "#ec4899", "llm_eval",    "📊 LLM Evaluation"),
+    ]
+
+    cols = st.columns(4)
+    for i, (em, ttl, desc, col, key, nav_target) in enumerate(TOPIC_META):
+        with cols[i % 4]:
+            card(em, ttl, desc, col, done=(key in done))
+            if st.button(f"{em} {ttl} Kholo →", key=f"dash_open_{key}", width="stretch"):
+                st.session_state.pending_nav = nav_target
+                st.rerun()
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    section_header("🗓️", "6-Month Mastery Roadmap → Vani Capstone", "Step-by-step mastery plan")
+    plan = [
+        ("Month 1", "Foundations & Concurrency", "Probability, Python Core, AsyncIO, Advanced SQL", "#10b981"),
+        ("Month 2", "Cloud & Distributed Data", "Azure/GCP/AWS Cloud, Polars, Dask, PySpark, Fabric", "#0ea5e9"),
+        ("Month 3", "ML & Feature Pipelines", "Classical ML, Calibration, Time-Series CV, Drift", "#f59e0b"),
+        ("Month 4", "LLMs & Fine-Tuning", "Transformers, Attention, KV Cache, LoRA/QLoRA, HF", "#8b5cf6"),
+        ("Month 5", "Production RAG & Safety", "Hybrid RAG, CRAG, Guardrails, RAGAS Evals", "#ef4444"),
+        ("Month 6", "Vani / Saheli Launch", "Voice + Text Hindi-English AI Tutor on Azure/Cloud!", "#be123c"),
+    ]
+    mcols = st.columns(3)
+    for i, (m, stage_title, topics, col) in enumerate(plan):
+        with mcols[i % 3]:
+            st.markdown(
+                f"""
+<div style="background:#ffffff;border:1.5px solid #e7dcc8;border-top:4px solid {col};border-radius:14px;
+     padding:16px;margin:6px 0;box-shadow:0 2px 10px rgba(120,53,15,0.04);">
+  <div style="color:{col};font-weight:900;font-size:0.95rem;">{m}: {stage_title}</div>
+  <div style="color:#64748b;font-size:0.84rem;margin-top:4px;line-height:1.45;">{topics}</div>
+</div>""",
+                unsafe_allow_html=True,
+            )
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# 2. TOPIC PAGE RENDERER (4 TABS + 3 QUIZ DIFFICULTY SECTIONS)
+# ═══════════════════════════════════════════════════════════════════════
+
+def render_topic_page(topic_data: dict, module=None):
+    """
+    Kisi bhi curriculum module ko 4 interactive tabs mein render karta hai:
+    - Tab 1: Lessons & Code Labs
+    - Tab 2: Quizzes split into 3 Carrom Sections -> Medium ⚪, Hard ⚫, Expert 🔴
+    - Tab 3: Free Video Courses & eBooks
+    - Tab 4: Architect Deep-Dive Extracts
+    """
+    if module:
+        key = module.TOPIC_KEY
+        emoji = module.EMOJI
+        color = module.COLOR
+        title = module.TITLE
+        subtitle = module.SUBTITLE
+        lessons = getattr(module, "LESSONS", [])
+        quizzes = getattr(module, "QUIZZES", [])
+        youtube = getattr(module, "YOUTUBE_RESOURCES", [])
+        ebooks = getattr(module, "EBOOK_RESOURCES", [])
+        extract = getattr(module, "ARCHITECT_EXTRACT", "")
+    else:
+        key = topic_data["TOPIC_KEY"]
+        emoji = topic_data["EMOJI"]
+        color = topic_data["COLOR"]
+        title = topic_data["TITLE"]
+        subtitle = topic_data["SUBTITLE"]
+        lessons = topic_data.get("LESSONS", [])
+        quizzes = topic_data.get("QUIZZES", [])
+        youtube = topic_data.get("YOUTUBE_RESOURCES", [])
+        ebooks = topic_data.get("EBOOK_RESOURCES", [])
+        extract = topic_data.get("ARCHITECT_EXTRACT", "")
+
+    done = st.session_state.gdata.get("completed_topics", [])
+    is_done = key in done
+
+    if st.button("← Dashboard par Wapas", key=f"back_dash_{key}"):
+        st.session_state.pending_nav = "🏠 Dashboard (Carrom Board)"
+        st.rerun()
+
+    # Header Banner
+    st.markdown(
+        f"""
+<div style="
+  background:#ffffff;
+  border:1.5px solid #e7dcc8;
+  border-left:6px solid {color};
+  border-radius:16px;
+  padding:20px 24px;margin-bottom:18px;
+  box-shadow:0 4px 18px rgba(120,53,15,0.05);
+">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div style="font-size:2.4rem;">{emoji}</div>
+    <div>
+      <div style="font-size:1.6rem;font-weight:900;color:#0f172a;letter-spacing:-0.5px;">{title}</div>
+      <div style="color:#64748b;font-size:0.95rem;font-weight:600;">{subtitle}</div>
+    </div>
+  </div>
+  {'<div style="margin-top:10px;"><span class="badge badge-green">✓ MODULE POCKETED (COMPLETE)</span></div>' if is_done else ''}
+</div>""",
+        unsafe_allow_html=True,
+    )
+
+    tab_labels = [
+        "📖 Lessons & Code Labs",
+        "🎯 Quizzes (Medium / Hard / Expert)",
+        "🎥 Free Courses & eBooks",
+        "🏛️ Architect Deep-Dive",
+    ]
+    t1, t2, t3, t4 = st.tabs(tab_labels)
+
+    # ── TAB 1: LESSONS ──
+    with t1:
+        if not lessons:
+            st.info("🚧 Is module ke lessons update ho rahe hain.")
+        for i, lesson in enumerate(lessons):
+            with st.expander(f"📖 Lesson {i+1}: {lesson['title']}  (+{lesson['xp']} XP)", expanded=(i == 0)):
+                lesson_key = f"{key}_lesson_{lesson['id']}_read"
+                st.markdown(lesson["content"])
+                if lesson.get("code"):
+                    code_example(lesson["code"], title="Production Code Pattern (Comments ke saath)")
+                if lesson.get("tip"):
+                    tip_box(lesson["tip"])
+                if lesson.get("warning"):
+                    warning_box(lesson["warning"])
+
+                col1, _ = st.columns([1, 4])
+                with col1:
+                    if lesson_key not in st.session_state:
+                        if st.button(f"✅ Padh Liya (+{lesson['xp']} XP)", key=f"btn_{lesson_key}"):
+                            st.session_state[lesson_key] = True
+                            add_xp(lesson["xp"], f"Padh liya: {lesson['title']}")
+                            st.rerun()
+                    else:
+                        st.markdown('<span class="badge badge-green">✓ Padh Liya</span>', unsafe_allow_html=True)
+
+        if lessons:
+            st.markdown("---")
+            all_read = all(f"{key}_lesson_{l['id']}_read" in st.session_state for l in lessons)
+            if all_read and not is_done:
+                if st.button("🏆 Module Complete Karo — Red Queen 🔴 + 100 XP + Badge!", key=f"complete_{key}"):
+                    mark_topic_complete(key)
+                    st.rerun()
+            elif is_done:
+                success_box(f"Shabaash! {emoji} module complete ho chuka hai aur Badge unlock ho gaya!")
+            else:
+                st.caption("💡 Tip: Saare lessons 'Padh Liya' mark karne par Module Complete button unlock hoga.")
+
+    # ── TAB 2: 3-SECTION QUIZZES (MEDIUM / HARD / EXPERT) ──
+    with t2:
+        if not quizzes:
+            st.info("🧠 Is module ke quizzes load ho rahe hain.")
+        else:
+            # Quizzes ko difficulty ke hisab se 3 groups mein baant rahe hain
+            med_qs = [(i, q) for i, q in enumerate(quizzes) if q.get("difficulty", "Medium") == "Medium"]
+            hard_qs = [(i, q) for i, q in enumerate(quizzes) if q.get("difficulty") == "Hard"]
+            exp_qs = [(i, q) for i, q in enumerate(quizzes) if q.get("difficulty") == "Expert"]
+
+            axiom_says(
+                f"🎯 <b>Carrom Quiz Table Ready Hai!</b> Is module mein total <b>{len(quizzes)}</b> shots hain — "
+                f"<b>{len(med_qs)} Medium (⚪ +25 XP)</b>, <b>{len(hard_qs)} Hard (⚫ +40 XP)</b>, aur "
+                f"<b>{len(exp_qs)} Expert (🔴 Queen +60 XP)</b>. Pehle Medium warm-up karo, phir seedha Queen pe nishana lagao!"
+            )
+
+            # 3 Sub-tabs for Medium, Hard, Expert
+            qtab_m, qtab_h, qtab_e = st.tabs([
+                f"⚪ Medium ({len(med_qs)}) · +25 XP",
+                f"⚫ Hard ({len(hard_qs)}) · +40 XP",
+                f"🔴 Expert ({len(exp_qs)}) · +60 XP",
+            ])
+
+            with qtab_m:
+                section_header("⚪", "Medium Section — Warm-Up Shots", "Core concepts aur solid fundamentals test karo (+25 XP & White Goti)")
+                if not med_qs:
+                    st.info("Is tier mein abhi questions add ho rahe hain.")
+                for orig_idx, q in med_qs:
+                    quiz_widget(
+                        question=q["question"],
+                        options=q["options"],
+                        correct_idx=q["correct"],
+                        explanation=q["explanation"],
+                        key=f"{key}_q{orig_idx}",
+                        topic_key=key,
+                        difficulty="Medium",
+                    )
+
+            with qtab_h:
+                section_header("⚫", "Hard Section — Rebound Shots", "Production edge cases, scaling bottlenecks aur real engineering trade-offs (+40 XP & Black Goti)")
+                if not hard_qs:
+                    st.info("Is tier mein abhi questions add ho rahe hain.")
+                for orig_idx, q in hard_qs:
+                    quiz_widget(
+                        question=q["question"],
+                        options=q["options"],
+                        correct_idx=q["correct"],
+                        explanation=q["explanation"],
+                        key=f"{key}_q{orig_idx}",
+                        topic_key=key,
+                        difficulty="Hard",
+                    )
+
+            with qtab_e:
+                section_header("🔴", "Expert Section — Queen + Cover Shots!", "Lead / Staff Architect level deep internals, security aur system traps (+60 XP & Red Queen 🔴)")
+                if not exp_qs:
+                    st.info("Is tier mein abhi questions add ho rahe hain.")
+                for orig_idx, q in exp_qs:
+                    quiz_widget(
+                        question=q["question"],
+                        options=q["options"],
+                        correct_idx=q["correct"],
+                        explanation=q["explanation"],
+                        key=f"{key}_q{orig_idx}",
+                        topic_key=key,
+                        difficulty="Expert",
+                    )
+
+    # ── TAB 3: FREE COURSES & EBOOKS ──
+    with t3:
+        section_header("🎥", "Free Video Masterclasses (YouTube)", "Sirf high-yield lectures — zero time waste")
+        if youtube:
+            for channel, video_title, url, desc in youtube:
+                st.markdown(
+                    f"""
+<div class="resource-card">
+  <span class="badge badge-blue">📺 {channel}</span>
+  <a href="{url}" target="_blank" style="color:#0f172a;font-weight:900;font-size:1.02rem;text-decoration:none;margin-left:8px;">
+    {video_title} ↗
+  </a>
+  <div style="color:#64748b;font-size:0.86rem;margin-top:6px;line-height:1.45;">{desc}</div>
+</div>""",
+                    unsafe_allow_html=True,
+                )
+        else:
+            st.info("Video links jald add honge.")
+
+        st.markdown("<br>", unsafe_allow_html=True)
+        section_header("📖", "Free Online eBooks & Official Docs", "Exact chapters jo padhne hain (baaki skip karo!)")
+        if ebooks:
+            for book_title, authors, url, desc in ebooks:
+                st.markdown(
+                    f"""
+<div class="resource-card" style="border-left:4px solid #10b981;">
+  <span class="badge badge-green">📖 {authors}</span>
+  <a href="{url}" target="_blank" style="color:#0f172a;font-weight:900;font-size:1.02rem;text-decoration:none;margin-left:8px;">
+    {book_title} ↗
+  </a>
+  <div style="color:#64748b;font-size:0.86rem;margin-top:6px;line-height:1.45;">{desc}</div>
+</div>""",
+                    unsafe_allow_html=True,
+                )
+        else:
+            st.info("eBook links jald add honge.")
+
+    # ── TAB 4: ARCHITECT DEEP-DIVE & EXTRACTS ──
+    with t4:
+        section_header("🏛️", "Architect's Deep-Dive Extract", "Production decision trees, scaling trade-offs, aur interview grill answers")
+        if extract:
+            st.markdown(extract, unsafe_allow_html=True)
+        else:
+            st.info("Architectural extract compile ho raha hai.")
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# 3. PYTHON-FIRST 8-WEEK GROWTH PLAN (HINGLISH)
+# ═══════════════════════════════════════════════════════════════════════
+
+def render_python_start_plan():
+    """8-week Python mastery roadmap + daily loop + 3-tier readiness diagnostic."""
+    st.markdown('<div class="hero-title">🐍 Python-First 8-Week Plan</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-sub">Modern Python → Production Engineering → Async Systems → Vani Capstone Ready</div>', unsafe_allow_html=True)
+    axiom_says(
+        "Pehle <b>Python foundation solid</b> karo, phir distributed tools aur AI agents pe aao! "
+        "Har week ka build task zarur code karo — sirf padhne se interview clear nahi hota."
+    )
+
+    tab1, tab2, tab3 = st.tabs(["📅 8-Week Roadmap", "⏱️ Daily 90-Min Loop", "🧪 Python Diagnostic (Med/Hard/Exp)"])
+
+    with tab1:
+        section_header("📅", "Tumhara 8-Week Curriculum", "Sequence mein complete karo; har week ka build task zaruri hai")
+        weeks = [
+            ("Week 1", "Python Mental Model", "LEGB scope, closures, nonlocal, references, mutability, itertools", "CLI metric tracker", "Reference semantics aur closure binding explain karo"),
+            ("Week 2", "Types & Data Contracts", "Dataclasses, Protocol, generics, ParamSpec, Literal, mypy", "Typed configuration engine", "Runtime validation vs static typing defend karo"),
+            ("Week 3", "Generators & Streaming", "yield, yield from, itertools, context managers, O(1) memory", "Multi-GB JSONL stream processor", "Memory aur backpressure estimate karo"),
+            ("Week 4", "Decorators & Metaprogramming", "functools.wraps, ParamSpec, sync/async decorators, retries", "Typed retry & telemetry decorator", "Failure, cancellation, aur observability dikhao"),
+            ("Week 5", "Async Python", "Event loop, coroutines, TaskGroup, cancellation, semaphores, queues", "Concurrent API aggregator", "Blocking aur unmanaged tasks kaise roke"),
+            ("Week 6", "Production Python", "FastAPI, Pydantic, logging, exceptions, secrets, test doubles", "Resilient async microservice", "API contracts, timeouts, aur graceful degradation"),
+            ("Week 7", "Testing & Performance", "pytest, fixtures, mocking, coverage, profiling, benchmarks", "90%+ critical path tests", "Slow ya flaky workload debug karo"),
+            ("Week 8", "Interview Integration", "Code labs, SQL join drills, system design, STAR stories", "Portfolio repo + mock interview", "Review mein apna architecture defend karo"),
+        ]
+        completed = set(st.session_state.gdata.get("python_plan_complete", []))
+        for i, (week, title, topics, build, interview) in enumerate(weeks):
+            week_key = f"week_{i+1}"
+            st.markdown(
+                f"""
+<div class="resource-card" style="border-left:4px solid {'#10b981' if week_key in completed else '#d97706'};">
+  <span class="badge badge-blue">{week}</span>
+  <span style="color:#0f172a;font-weight:900;margin-left:8px;">{title}</span>
+  <div style="color:#64748b;font-size:0.86rem;margin-top:7px;"><b>Seekho:</b> {topics}</div>
+  <div style="color:#64748b;font-size:0.86rem;margin-top:4px;"><b>Banao:</b> {build}</div>
+  <div style="color:#64748b;font-size:0.86rem;margin-top:4px;"><b>Interview Proof:</b> {interview}</div>
+</div>""",
+                unsafe_allow_html=True,
+            )
+            if st.checkbox("Week complete ho gaya ✅", value=(week_key in completed), key=f"plan_{week_key}"):
+                completed.add(week_key)
+            else:
+                completed.discard(week_key)
+
+        st.session_state.gdata["python_plan_complete"] = sorted(completed)
+        save_path = os.path.join(os.path.dirname(__file__), "progress.json")
+        with open(save_path, "w", encoding="utf-8") as f:
+            json.dump(st.session_state.gdata, f, indent=2, ensure_ascii=False)
+
+    with tab2:
+        section_header("⏱️", "Daily 90-Minute Study Formula")
+        st.markdown("""
+| Minutes | Kaam | Success Check |
+|---:|---|---|
+| 10 | Kal ka Recall | Bina notes dekhe 3 concepts explain karo |
+| 25 | Lesson / Docs Padho | Ek architecture rule aur ek trade-off note karo |
+| 35 | Code From Scratch | Ek working script + edge-case assertion likho |
+| 10 | Interview Drill | 3-5 crisp sentences mein aloud answer do |
+| 10 | Daily Notes Save | Aaj kya seekha, blocker aur kal ka target save karo |
+
+**Weekly Target:** 5 study days, 1 build/deploy day, 1 mock-interview/revision day.
+""")
+
+    with tab3:
+        section_header("🧪", "Python Readiness Diagnostic", "Medium, Hard & Expert interview questions")
+        diagnostics = [
+            ("Medium", "20 GB ki log file padhne ke liye sabse memory-efficient tarika kaunsa hai?",
+             ["Pandas se load karo", "Saari lines list mein daalo", "Generator (`yield`) se batch-by-batch stream karo", "Recursion use karo"], 2,
+             "Generators O(1) constant RAM use karte hain aur consumer ke speed se stream karte hain."),
+            ("Medium", "Frozen dataclass (`@dataclass(frozen=True)`) ka kya fayda hai?",
+             ["Fields reassign ho sakti hain", "Object immutable ban jaata hai aur hashable domain keys ke liye safe hota hai", "Slots disable ho jaate hain", "Dict mein badal jaata hai"], 1,
+             "Immutability accidental state mutation rokti hai aur cache keys/sets mein use allow karti hai."),
+            ("Hard", "`asyncio.TaskGroup` `gather()` se better kyun hai?",
+             ["GIL add karta hai", "Structured cancellation aur ExceptionGroup deta hai — ek fail toh baaki cancel!", "CPU-bound tasks parallel chalata hai", "Pydantic replace karta hai"], 1,
+             "TaskGroup child tasks ko orphan leak hone se rokta hai."),
+            ("Hard", "`typing.Protocol` kab use karna chahiye?",
+             ["Runtime DB check ke liye", "Inheritance ke bina structural interface define karne ke liye (duck typing + type safety)", "Loops fast karne ke liye", "Classes delete karne ke liye"], 1,
+             "Clean Architecture mein Domain layer Protocol define karti hai aur Infra adapters bina subclassing ke usse satisfy karte hain."),
+            ("Expert", "FastAPI async route mein kabhi kya nahi karna chahiye?",
+             ["Async HTTP client await karna", "SSE chunks yield karna", "Blocking `time.sleep()` ya sync `requests.get()` direct call karna", "Semaphore lagana"], 2,
+             "Blocking call pure event loop ko freeze kar deti hai — saare concurrent users atak jaate hain!"),
+            ("Expert", "CPU-bound Python heavy math ko parallel kaise karna chahiye?",
+             ["Ek event loop mein async tasks se", "Sirf threads se", "`multiprocessing` ya Rust/Cython extensions (Polars/NumPy) se", "`time.sleep` se"], 2,
+             "CPython GIL CPU-bound threads ko ek core par serialize karta hai; processes ya native compiled kernels use karo."),
+        ]
+        for i, (diff, question, options, correct, explanation) in enumerate(diagnostics):
+            quiz_widget(question, options, correct, explanation, f"python_diagnostic_{i}", "python_core", difficulty=diff)
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# 4. DAILY LEARNING NOTES (HINGLISH)
+# ═══════════════════════════════════════════════════════════════════════
+
+def render_daily_notes():
+    """Daily study log save karta hai `tutor/daily_notes.json` mein aur +10 XP + 1 Kudos deta hai."""
+    st.markdown('<div class="hero-title">📝 Daily Learning Notes</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-sub">Aaj kya seekha, kya banaya, kahan atke — sab ek notebook mein</div>', unsafe_allow_html=True)
+    notes_file = os.path.join(os.path.dirname(__file__), "daily_notes.json")
+    if os.path.exists(notes_file):
+        try:
+            with open(notes_file, "r", encoding="utf-8") as f:
+                notes = json.load(f)
+        except json.JSONDecodeError:
+            notes = {}
+    else:
+        notes = {}
+
+    today = datetime.date.today().isoformat()
+    selected_date = st.date_input("Study Date chuno", value=datetime.date.today(), key="daily_notes_date")
+    date_key = selected_date.isoformat()
+    existing = notes.get(date_key, {})
+
+    tab1, tab2 = st.tabs(["✍️ Aaj Ki Entry", "📚 Purane Notes"])
+    with tab1:
+        topic = st.text_input("Aaj ka focus topic", value=existing.get("topic", "Python Core"), key=f"notes_topic_{date_key}")
+        minutes = st.number_input("Kitne minutes padhai ki?", 0, 600, int(existing.get("minutes", 90)), step=5, key=f"notes_minutes_{date_key}")
+        learned = st.text_area("Aaj kya seekha? (Apne Hinglish/simple words mein likho)", value=existing.get("learned", ""), height=130, key=f"notes_learned_{date_key}")
+        evidence = st.text_area("Kya code build ya test kiya?", value=existing.get("evidence", ""), height=95, key=f"notes_evidence_{date_key}")
+        blocker = st.text_area("Kahan atke? (Exact error ya doubt likho)", value=existing.get("blocker", ""), height=95, key=f"notes_blocker_{date_key}")
+        tomorrow = st.text_area("Kal ke pehle 30 minute ka target", value=existing.get("tomorrow", ""), height=95, key=f"notes_tomorrow_{date_key}")
+        confidence = st.slider("Aaj ka interview confidence (1-10)", 1, 10, int(existing.get("confidence", 5)), key=f"notes_confidence_{date_key}")
+
+        if st.button("💾 Save Entry (+10 XP & +1 Kudos)", key=f"save_notes_{date_key}", type="primary"):
+            notes[date_key] = {
+                "topic": topic.strip(),
+                "minutes": int(minutes),
+                "learned": learned.strip(),
+                "evidence": evidence.strip(),
+                "blocker": blocker.strip(),
+                "tomorrow": tomorrow.strip(),
+                "confidence": int(confidence),
+                "updated_at": datetime.datetime.now().isoformat(timespec="minutes"),
+            }
+            with open(notes_file, "w", encoding="utf-8") as f:
+                json.dump(notes, f, indent=2, ensure_ascii=False)
+            add_xp(10, "Aaj ke learning notes save kiye")
+            give_kudos(f"{date_key} ka daily reflection log save kiya!", count=1)
+            st.success("Shabaash! Daily entry save ho gayi aur +1 Kudos mila! 👏")
+
+    with tab2:
+        if not notes:
+            st.info("Abhi koi entry nahi hai. Aaj ka pehla note save karo!")
+        for entry_date in sorted(notes, reverse=True):
+            entry = notes[entry_date]
+            with st.expander(f"{entry_date} — {entry.get('topic', 'Study')} ({entry.get('minutes', 0)} min)", expanded=(entry_date == today)):
+                st.markdown(f"**Confidence:** {entry.get('confidence', 0)}/10")
+                st.markdown(f"**Kya Seekha:** {entry.get('learned', '—')}")
+                st.markdown(f"**Code Evidence:** {entry.get('evidence', '—')}")
+                st.markdown(f"**Blocker:** {entry.get('blocker', '—')}")
+                st.markdown(f"**Kal ka Target:** {entry.get('tomorrow', '—')}")
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# 5. INTERVIEW PREP PLAYBOOK (HINGLISH)
+# ═══════════════════════════════════════════════════════════════════════
+
+def render_interview_prep():
+    """Lead / AI Architect interview rounds, system design cases aur rapid drills."""
+    st.markdown('<div class="hero-title">🎯 Lead AI &amp; Cloud Interview Prep</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-sub">Decision-first answers: Constraints → Options → Trade-offs → Production Reliability</div>', unsafe_allow_html=True)
+
+    axiom_says(
+        "Interview mein hamesha <b>Decision-First</b> answer do: Pehle constraints aur SLA pucho, "
+        "2-3 options compare karo, ek recommend karo with clear trade-offs, phir security, FinOps aur monitoring batao!"
+    )
+
+    tab1, tab2, tab3, tab4 = st.tabs([
+        "📋 Interview Rounds",
+        "🏗️ System Design Cases",
+        "🧪 Rapid Technical Drill",
+        "📚 Official Docs",
+    ])
+
+    with tab1:
+        section_header("📋", "Interview Rounds Structure", "Har round mein sirf syntax nahi, engineering judgment test hota hai")
+        rounds = [
+            ("Round 1", "Leadership & Consulting", "Client discovery, executive communication, conflict handling, delivery ownership."),
+            ("Round 2", "Analytics Case", "Business metric define karna, data validate karna, uncertainty quantify karna."),
+            ("Round 3", "Cloud & Data Architecture", "Source-to-consumption design, Azure/GCP/AWS choices, governance, FinOps, DR."),
+            ("Round 4", "Python / SQL / Spark", "Live coding, query tuning, asyncio concurrency, memory behavior, skew & windows."),
+            ("Round 5", "ML & GenAI Production", "Baselines, drift, Hybrid RAG, Guardrails, LLM evaluation, latency & cost."),
+            ("Round 6", "Executive System Design", "Trade-offs, risk register, phased MVP rollout, NFRs aur team operating model."),
+        ]
+        for name, title, desc in rounds:
+            st.markdown(
+                f"""
+<div class="resource-card">
+  <span class="badge badge-purple">{name}</span>
+  <span style="color:#0f172a;font-weight:900;margin-left:8px;">{title}</span>
+  <div style="color:#64748b;font-size:0.86rem;margin-top:7px;">{desc}</div>
+</div>""",
+                unsafe_allow_html=True,
+            )
+
+        section_header("🎤", "C-L-A-R Answer Framework")
+        st.markdown("""
+1. **Context:** Business goal aur stakeholder pain point set karo.
+2. **Levers:** Requirements, constraints (latency/budget/compliance) alag karo.
+3. **Approach:** Best architecture recommend karo aur batao alternatives kyun reject kiye.
+4. **Result:** Success metrics, pilot plan, risks aur rollback strategy define karo.
+""")
+
+    with tab2:
+        section_header("🏗️", "Whiteboard Architecture Cases", "Har case ko 10-minute whiteboard plan ki tarah practice karo")
+        cases = [
+            ("Vani / Saheli Voice & Text English Tutor", "Hindi speaker ke liye low-latency (<800ms) streaming voice/text AI tutor with Redis semantic cache, Azure Container Apps, hybrid grammar RAG, aur RAGAS evals."),
+            ("Customer 360 Lakehouse", "Batch + near-real-time ingestion on Microsoft Fabric OneLake, identity resolution, PII masking, aur Direct Lake governance."),
+            ("Real-time Fraud / IoT", "100k events/sec process karo, late events handle karo, aur 500ms SLA mein anomaly score do."),
+            ("Enterprise Authorization-Aware RAG", "SharePoint + PDFs + DB tickets par pre-filtered ACL search, citations, aur prompt-injection guardrails."),
+            ("Multi-Tenant GenAI Gateway", "APIM / LiteLLM routing, TPM budgets per team, multi-region 429 failover, aur OpenTelemetry tracing."),
+        ]
+        for title, prompt in cases:
+            st.markdown(
+                f"""
+<div class="resource-card" style="border-left:4px solid #d97706;">
+  <div style="font-weight:900;color:#0f172a;">{title}</div>
+  <div style="color:#64748b;font-size:0.86rem;margin-top:5px;">{prompt}</div>
+</div>""",
+                unsafe_allow_html=True,
+            )
+
+    with tab3:
+        section_header("🧪", "Rapid Technical Grill (3-5 Sentences Rule)")
+        questions = [
+            ("Python", "CPython reference counting, cyclic GC (`gc.freeze()`), GIL, aur `asyncio` vs `multiprocessing` samjhao."),
+            ("Cloud", "Azure Container Apps vs AKS vs App Service, aur Managed Identity kyun zaruri hai?"),
+            ("SQL", "RANK vs DENSE_RANK vs ROW_NUMBER, SARGable predicates, aur Keyset vs OFFSET pagination."),
+            ("PySpark", "Catalyst optimizer, Broadcast join, Data Skew salting/AQE, aur Pandas UDF vs Python UDF."),
+            ("ML", "Bias-variance, L1 sparsity geometry, PR-AUC vs ROC-AUC imbalance par, aur probability calibration."),
+            ("RAG & Evals", "Hybrid BM25+Vector, Cross-Encoder Reranking, Lost-in-the-Middle, aur RAGAS Faithfulness vs Relevancy."),
+        ]
+        for area, question in questions:
+            with st.expander(f"{area}: {question}", expanded=False):
+                st.text_input("Apna concise answer likho:", key=f"interview_answer_{area}")
+                st.caption("Target 3-5 sentences: Definition → Example → Trade-off → Production impact.")
+
+    with tab4:
+        section_header("📚", "Official Documentation & High-Signal Links")
+        resources = [
+            ("Azure Architecture Center", "https://learn.microsoft.com/azure/architecture/", "Reference AI architectures, Well-Architected Framework, aur cloud trade-offs."),
+            ("Microsoft Fabric Docs", "https://learn.microsoft.com/fabric/", "Lakehouse, OneLake Shortcuts, Direct Lake, V-Order, aur capacity governance."),
+            ("Google Cloud Architecture", "https://cloud.google.com/architecture/framework", "Cloud Run, Vertex AI, aur multi-region reliability patterns."),
+            ("PySpark Programming Guide", "https://spark.apache.org/docs/latest/api/python/", "DataFrame API, Spark SQL, AQE, aur performance tuning."),
+            ("Polars Documentation", "https://docs.pola.rs/", "Lazy API, query plans, streaming engine, aur Arrow interop."),
+            ("Python Documentation", "https://docs.python.org/3/", "Language reference, asyncio TaskGroup, typing, aur CPython memory model."),
+            ("OWASP LLM Top 10", "https://genai.owasp.org/llm-top-10/", "Prompt injection, PII disclosure, aur AI security controls."),
+            ("RAGAS Documentation", "https://docs.ragas.io/", "RAG evaluation metrics aur CI/CD regression gates."),
+        ]
+        for title, url, desc in resources:
+            st.markdown(
+                f"""
+<div class="resource-card" style="border-left:4px solid #10b981;">
+  <a href="{url}" target="_blank" style="color:#0f172a;font-weight:900;text-decoration:none;">{title} ↗</a>
+  <div style="color:#64748b;font-size:0.86rem;margin-top:5px;">{desc}</div>
+</div>""",
+                unsafe_allow_html=True,
+            )
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# 6. ACHIEVEMENTS, CARROM CABINET & KUDOS WALL
+# ═══════════════════════════════════════════════════════════════════════
+
+def render_achievements():
+    """Carrom Trophy Cabinet, Kudos Wall, aur 14-Module Completion Tracker."""
+    st.markdown('<div class="hero-title">🏆 Carrom Trophy Cabinet &amp; Kudos Wall</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-sub">Tumhari pocketed goti, unlocked badges, aur recent Kudos celebrations</div>', unsafe_allow_html=True)
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    d = st.session_state.gdata
+    earned = set(d.get("badges", []))
+    done_topics = set(d.get("completed_topics", []))
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("🏆 Badges", f"{len(earned)}/{len(BADGES)}")
+    c2.metric("✅ Modules", f"{len(done_topics)}/{TOTAL_MODULES}")
+    total_q = d.get("total_quizzes", 0)
+    correct_q = d.get("correct_quizzes", 0)
+    c3.metric("🎯 Quizzes", f"{correct_q}/{total_q} sahi")
+    c4.metric("👏 Total Kudos", d.get("kudos_count", 0))
+
+    # Carrom Board widget
+    st.markdown(carrom_board_html(d), unsafe_allow_html=True)
+
+    # Kudos Wall
+    section_header("👏", "Kudos Wall (Recent Wins)", "Har sahi shot, daily note aur module finish par Kudos add hote hain")
+    klog = d.get("kudos_log", [])
+    if klog:
+        for entry in klog:
+            st.markdown(f'<div class="kudos-banner" style="padding:10px 14px;margin:6px 0;">{entry}</div>', unsafe_allow_html=True)
+    else:
+        st.info("Abhi Kudos Wall khali hai — ek quiz solve karo ya Daily Note save karo!")
+
+    st.markdown("---")
+    section_header("🎖️", "Badge Collection (Carrom & Module Badges)")
+
+    cols = st.columns(4)
+    for i, (bkey, (emoji, name, desc)) in enumerate(BADGES.items()):
+        unlocked = bkey in earned
+        with cols[i % 4]:
+            if unlocked:
+                st.markdown(
+                    f"""
+<div style="
+  background:#ffffff;
+  border:2px solid #f59e0b;border-radius:16px;
+  padding:16px;text-align:center;margin:6px 0;
+  box-shadow:0 4px 18px rgba(245,158,11,0.16);
+">
+  <div style="font-size:2.2rem;">{emoji}</div>
+  <div style="color:#0f172a;font-weight:900;font-size:0.95rem;margin-top:4px;">{name}</div>
+  <div style="color:#64748b;font-size:0.78rem;margin-top:2px;">{desc}</div>
+  <div style="margin-top:8px;"><span class="badge badge-gold">UNLOCKED</span></div>
+</div>""",
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    f"""
+<div style="
+  background:#f8fafc;border:2px dashed #cbd5e1;border-radius:16px;
+  padding:16px;text-align:center;margin:6px 0;opacity:0.65;
+">
+  <div style="font-size:2.2rem;filter:grayscale(100%);">🔒</div>
+  <div style="color:#94a3b8;font-weight:800;font-size:0.95rem;margin-top:4px;">Locked</div>
+  <div style="color:#94a3b8;font-size:0.78rem;margin-top:2px;">{desc}</div>
+</div>""",
+                    unsafe_allow_html=True,
+                )
+
+    st.markdown("<br>")
+    section_header("📈", "14 Modules Progress Checklist (Vani Launch Checklist)")
+    TOPIC_KEYS = [
+        "python_core", "async", "cloud", "polars", "dask", "pyspark",
+        "fabric", "ml", "sql", "llm", "huggingface", "rag", "guardrails", "llm_eval",
+    ]
+    TOPIC_NAMES = [
+        "Python Core", "Async Python", "Cloud Architecture (Azure/GCP/AWS)", "Polars", "Dask",
+        "PySpark", "Microsoft Fabric", "ML Revision", "SQL Advanced", "LLM & Transformers",
+        "Hugging Face", "RAG", "Guardrails", "LLM Evaluation",
+    ]
+    for tk, tn in zip(TOPIC_KEYS, TOPIC_NAMES):
+        done = tk in done_topics
+        icon = "✅" if done else "⬜"
+        st.markdown(
+            f"""
+<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #e7dcc8;">
+  <span style="font-size:1.2rem;">{icon}</span>
+  <span style="color:{'#0f172a' if done else '#64748b'};font-weight:{'800' if done else '500'};">{tn}</span>
+  {'<span class="badge badge-green">Pocketed</span>' if done else ''}
+</div>""",
+            unsafe_allow_html=True,
+        )
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# 7. BEHIND THE SCENES — APP SOURCE CODE WITH COMMENTS VIEWER
+# ═══════════════════════════════════════════════════════════════════════
+
+def render_code_showcase():
+    """
+    User ko is pure AI Tutor app ka actual Python & CSS source code (detailed comments ke saath)
+    UI ke andar hi inspect karne deta hai — taaki seekhne ke saath engineering architecture bhi dikhe!
+    """
+    st.markdown('<div class="hero-title">🛠️ Behind The Scenes: App Code</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-sub">Dekho yeh Hinglish Carrom AI Tutor kaise build hua hai — har file line-by-line comments ke saath!</div>', unsafe_allow_html=True)
+
+    axiom_says(
+        "👀 <b>Architecture Transparency!</b> Yahan tum dekh sakte ho ki AXIOM khud kaise bana hai: "
+        "Streamlit state management (`st.session_state`), JSON persistence, Carrom gamification engine, "
+        "difficulty-tiered quiz widget, aur CSS theming — sab kuch clean commented code mein!"
+    )
+
+    base_dir = os.path.dirname(__file__)
+    code_files = {
+        "tutor/app.py (Main App, Hinglish Routing & 3-Tier Quizzes)": ("app.py", "python"),
+        "tutor/components/gamification.py (Carrom Coins, Kudos, XP & JSON Persistence)": (os.path.join("components", "gamification.py"), "python"),
+        "tutor/components/ui.py (Reusable Quiz Widget, Speech Bubble & Sidebar)": (os.path.join("components", "ui.py"), "python"),
+        "tutor/content/cloud_architecture.py (Cloud Module: Azure, GCP, AWS & Quizzes)": (os.path.join("content", "cloud_architecture.py"), "python"),
+        "tutor/content/quizzes_bank.py (Medium, Hard & Expert Quiz Bank)": (os.path.join("content", "quizzes_bank.py"), "python"),
+        "tutor/assets/theme.css (Carrom Board, Coins, Kudos & Difficulty Badges CSS)": (os.path.join("assets", "theme.css"), "css"),
+    }
+
+    selected_label = st.selectbox("Kaunsi source file dekhni hai?", list(code_files.keys()))
+    rel_path, lang = code_files[selected_label]
+    abs_path = os.path.join(base_dir, rel_path)
+
+    if os.path.exists(abs_path):
+        with open(abs_path, "r", encoding="utf-8") as f:
+            src = f.read()
+        lines = src.splitlines()
+        st.caption(f"📄 File: `tutor/{rel_path}` · Total Lines: **{len(lines)}**")
+        st.code(src, language=lang, line_numbers=True)
+    else:
+        st.error(f"File nahi mili: {abs_path}")
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# 8. PAGE ROUTING (Sidebar selection ke hisab se view render karta hai)
+# ═══════════════════════════════════════════════════════════════════════
+if page == "🏠 Dashboard (Carrom Board)":
+    render_dashboard()
+elif page == "🐍 Python 8-Week Plan":
+    render_python_start_plan()
+elif page == "📝 Daily Notes":
+    render_daily_notes()
+elif page == "🎯 Interview Prep":
+    render_interview_prep()
+elif page == "🐍 Python Core":
+    render_topic_page({}, module=python_core)
+elif page == "⚡ Async Python":
+    render_topic_page({}, module=async_python)
+elif page == "☁️ Cloud Architecture":
+    render_topic_page({}, module=cloud_architecture)
+elif page == "🐻‍❄️ Polars":
+    render_topic_page(ALL_TOPICS["polars"])
+elif page == "🌊 Dask":
+    render_topic_page(ALL_TOPICS["dask"])
+elif page == "💥 PySpark":
+    render_topic_page(ALL_TOPICS["pyspark"])
+elif page == "🧵 Microsoft Fabric":
+    render_topic_page(ALL_TOPICS["fabric"])
+elif page == "🤖 ML Revision":
+    render_topic_page(ALL_TOPICS["ml"])
+elif page == "🗄️ SQL Advanced":
+    render_topic_page(ALL_TOPICS["sql"])
+elif page == "🧠 LLM & Transformers":
+    render_topic_page(ALL_TOPICS["llm"])
+elif page == "🤗 Hugging Face":
+    render_topic_page(ALL_TOPICS["huggingface"])
+elif page == "📚 RAG":
+    render_topic_page(ALL_TOPICS["rag"])
+elif page == "🛡️ Guardrails":
+    render_topic_page(ALL_TOPICS["guardrails"])
+elif page == "📊 LLM Evaluation":
+    render_topic_page(ALL_TOPICS["llm_eval"])
+elif page == "🏆 Achievements & Kudos":
+    render_achievements()
+elif page == "🛠️ App Code (Comments)":
+    render_code_showcase()

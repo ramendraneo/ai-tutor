@@ -6,6 +6,38 @@
 
 ---
 
+## 🐍 Phase Zero: Python-First 8-Week Foundation
+
+This is the first learning phase. Do not start ML, RAG, or agent orchestration until this foundation is stable.
+
+| Week | Core concepts | Build | Interview evidence |
+|---|---|---|---|
+| 1 | Scope, closures, nonlocal, references, mutability, itertools | CLI telemetry and metric tracker | Explain reference semantics and closure binding |
+| 2 | Dataclasses, Protocol, generics, ParamSpec, static typing | Typed configuration and adapter engine | Defend static types versus runtime validation |
+| 3 | Generators, yield, yield from, context managers, streaming | O(1)-memory JSONL batch processor | Estimate memory and failure behavior |
+| 4 | Decorators, wraps, retry, tracing, sync/async wrappers | Typed retry and telemetry decorator | Explain retries, cancellation, and observability |
+| 5 | Event loop, TaskGroup, cancellation, semaphores, queues | Concurrent API data aggregator | Prevent blocking and unmanaged tasks |
+| 6 | FastAPI, Pydantic, logging, exceptions, secrets, test doubles | Resilient asynchronous service | Define API contracts, timeout, and degradation |
+| 7 | pytest, fixtures, mocking, coverage, profiling, benchmarks | Test and optimize the async service | Debug a slow or flaky workload |
+| 8 | Python code review, SQL integration, system design, STAR stories | Portfolio repository and mock interview | Implement, test, explain, and defend a trade-off |
+
+### Daily 90-Minute Loop
+1. **10 min — Recall:** Explain yesterday's 3 concepts without notes.
+2. **25 min — Learn:** Read one lesson or one focused official reference section.
+3. **35 min — Build:** Implement from scratch, then add one edge-case test.
+4. **10 min — Drill:** Answer one technical and one leadership question aloud.
+5. **10 min — Reflect:** Save the entry in AXIOM's **Daily Notes** page.
+
+### Advance Gate
+Advance to the next week only when you can:
+- write the core implementation from memory;
+- test success, failure, cancellation, and boundary cases;
+- explain memory/time complexity;
+- name a better and worse alternative;
+- communicate the result to a technical and executive audience.
+
+---
+
 ## 🏗️ Capstone Project Architecture: "English Tutor for Hindi Speaker"
 
 Your capstone is not an afterthought—it evolves through **6 progressive phases**:

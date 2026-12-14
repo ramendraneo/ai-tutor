@@ -4,3 +4,5 @@ __pycache__/
 .env
 .env.*
 !.env.example
+tutor/progress.json
+tutor/daily_notes.json

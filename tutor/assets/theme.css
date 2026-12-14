@@ -1,0 +1,450 @@
+/* =========================================================
+   AXIOM AI TUTOR — Carrom & Kudos Hinglish Theme (CSS)
+   =========================================================
+   Is CSS file mein pure app ka visual look-and-feel defined hai:
+   - Polished Carrom Board (birchwood/ivory) color palette
+   - Carrom coins (White ⚪, Black ⚫, Red Queen 🔴) & Striker 🎯
+   - Kudos celebration banners & Difficulty badges (Medium/Hard/Expert)
+   - High-contrast code blocks & readable callout boxes
+   ========================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap');
+
+/* ── Global Typography ── */
+html, body, [class*="css"] {
+    font-family: 'Nunito', sans-serif !important;
+    color: #1e293b;
+}
+
+/* Default Streamlit chrome ko clean rakhne ke liye hide kiya */
+#MainMenu {visibility: hidden;}
+footer {visibility: hidden;}
+
+/* ── CARROM BOARD WARM IVORY BACKGROUND ── */
+.stApp {
+    background: linear-gradient(180deg, #fdf8ef 0%, #f8fafc 45%, #fef9ee 100%);
+    min-height: 100vh;
+}
+
+/* ── CARROM BOARD WIDGET (Dashboard Scoreboard) ── */
+.carrom-board {
+    background: radial-gradient(circle at center, #fffdf5 0%, #fef3c7 75%, #fde68a 100%);
+    border: 10px solid #78350f;
+    outline: 3px solid #d97706;
+    border-radius: 22px;
+    padding: 20px 24px;
+    margin: 14px 0 18px 0;
+    position: relative;
+    box-shadow: 0 12px 32px rgba(120, 53, 15, 0.18), inset 0 0 24px rgba(180, 83, 9, 0.12);
+}
+.carrom-pockets-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.carrom-pocket {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #334155, #0f172a 75%);
+    border: 2.5px solid #92400e;
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.7);
+}
+.carrom-center-ring {
+    border: 2px dashed #dc2626;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.72);
+    padding: 14px 18px;
+    margin: 6px 0;
+}
+
+/* ── CARROM COINS (Goti) & STRIKER ── */
+.coin-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 0.86rem;
+    margin: 3px 4px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+.coin-white {
+    background: linear-gradient(135deg, #ffffff, #e2e8f0);
+    color: #0f172a;
+    border: 2px solid #94a3b8;
+}
+.coin-black {
+    background: linear-gradient(135deg, #334155, #0f172a);
+    color: #f8fafc;
+    border: 2px solid #475569;
+}
+.coin-queen {
+    background: linear-gradient(135deg, #f43f5e, #be123c);
+    color: #ffffff;
+    border: 2px solid #9f1239;
+}
+.coin-kudos {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #ffffff;
+    border: 2px solid #b45309;
+}
+
+/* ── KUDOS CELEBRATION BANNER ── */
+.kudos-banner {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%);
+    border: 2px solid #f59e0b;
+    border-left: 7px solid #d97706;
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin: 10px 0;
+    color: #78350f;
+    font-weight: 800;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.16);
+}
+
+/* ── DIFFICULTY BADGES (Medium / Hard / Expert) ── */
+.diff-badge {
+    display: inline-block;
+    padding: 3px 11px;
+    border-radius: 50px;
+    font-size: 11.5px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    margin-bottom: 8px;
+}
+.diff-medium {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1.5px solid #10b981;
+}
+.diff-hard {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1.5px solid #f59e0b;
+}
+.diff-expert {
+    background: #ffe4e6;
+    color: #9f1239;
+    border: 1.5px solid #f43f5e;
+}
+
+/* ── TOPIC CARDS ── */
+.topic-card {
+    background: #ffffff;
+    border: 2px solid #e7dcc8;
+    border-radius: 18px;
+    padding: 18px;
+    margin: 8px 0 4px 0;
+    text-align: center;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 16px rgba(120, 53, 15, 0.06);
+    position: relative;
+    overflow: hidden;
+}
+.topic-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(217, 119, 6, 0.18);
+    border-color: #d97706;
+}
+.topic-card-locked {
+    opacity: 0.55;
+    filter: grayscale(60%);
+    background: #f1f5f9;
+}
+
+/* ── XP STRIKER PROGRESS BAR ── */
+.xp-bar-wrapper {
+    background: #e2e8f0;
+    border-radius: 50px;
+    border: 1.5px solid #cbd5e1;
+    overflow: hidden;
+    height: 22px;
+    margin: 6px 0;
+}
+.xp-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f59e0b, #ef4444, #be123c);
+    border-radius: 50px;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+}
+
+/* ── BADGES ── */
+.badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin: 3px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+.badge-gold { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; }
+.badge-silver { background: linear-gradient(135deg, #64748b, #475569); color: #fff; }
+.badge-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; }
+.badge-green { background: linear-gradient(135deg, #10b981, #047857); color: #fff; }
+.badge-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: #fff; }
+.badge-pink { background: linear-gradient(135deg, #f43f5e, #be123c); color: #fff; }
+
+/* ── CALLOUT BOXES (LIGHT, CRISP, HIGH CONTRAST) ── */
+.concept-box {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px;
+    margin: 10px 0;
+    color: #1e3a8a;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    border-top: 1px solid #dbeafe;
+    border-right: 1px solid #dbeafe;
+    border-bottom: 1px solid #dbeafe;
+}
+.tip-box {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px;
+    margin: 10px 0;
+    color: #78350f;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    border-top: 1px solid #fef3c7;
+    border-right: 1px solid #fef3c7;
+    border-bottom: 1px solid #fef3c7;
+}
+.warning-box {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px;
+    margin: 10px 0;
+    color: #991b1b;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    border-top: 1px solid #fee2e2;
+    border-right: 1px solid #fee2e2;
+    border-bottom: 1px solid #fee2e2;
+}
+.success-box {
+    background: #ecfdf5;
+    border-left: 4px solid #10b981;
+    border-radius: 0 12px 12px 0;
+    padding: 14px 18px;
+    margin: 10px 0;
+    color: #064e3b;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    border-top: 1px solid #d1fae5;
+    border-right: 1px solid #d1fae5;
+    border-bottom: 1px solid #d1fae5;
+}
+.extract-box {
+    background: #faf5ff;
+    border-left: 4px solid #8b5cf6;
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    margin: 12px 0;
+    color: #3b0764;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    border-top: 1px solid #f3e8ff;
+    border-right: 1px solid #f3e8ff;
+    border-bottom: 1px solid #f3e8ff;
+}
+
+/* ── QUIZ STYLES ── */
+.quiz-box {
+    background: #ffffff;
+    border: 2px solid #e7dcc8;
+    border-radius: 16px;
+    padding: 20px;
+    margin: 12px 0;
+    box-shadow: 0 4px 18px rgba(120, 53, 15, 0.05);
+}
+.quiz-correct {
+    background: #ecfdf5;
+    border: 2px solid #10b981;
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: #065f46;
+    font-weight: 800;
+}
+.quiz-wrong {
+    background: #fef2f2;
+    border: 2px solid #ef4444;
+    border-radius: 12px;
+    padding: 12px 16px;
+    color: #991b1b;
+    font-weight: 800;
+}
+
+/* ── HEADINGS ── */
+h1, h2, h3, h4 {
+    font-family: 'Nunito', sans-serif !important;
+    font-weight: 900 !important;
+    color: #0f172a !important;
+}
+.hero-title {
+    font-family: 'Orbitron', monospace !important;
+    font-size: 2.2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #b45309, #dc2626, #7c3aed);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+    margin-bottom: 0;
+}
+.hero-sub {
+    text-align: center;
+    color: #57534e;
+    font-size: 1.03rem;
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+/* ── BUTTONS (Warm Carrom Striker Gradient) ── */
+.stButton > button {
+    background: linear-gradient(135deg, #b45309, #d97706) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 12px !important;
+    font-weight: 800 !important;
+    font-family: 'Nunito', sans-serif !important;
+    padding: 8px 20px !important;
+    transition: all 0.25s ease !important;
+    box-shadow: 0 4px 14px rgba(180, 83, 9, 0.28) !important;
+}
+.stButton > button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(180, 83, 9, 0.42) !important;
+    background: linear-gradient(135deg, #92400e, #b45309) !important;
+}
+
+/* ── HIGH-CONTRAST CODE BLOCKS ── */
+code, pre {
+    background: #0f172a !important;
+    border: 1px solid #1e293b !important;
+    border-radius: 10px !important;
+    color: #f8fafc !important;
+    font-size: 13.5px !important;
+    font-family: 'Cascadia Code', 'Fira Code', 'Courier New', monospace !important;
+}
+
+/* ── SIDEBAR (WARM WOOD ACCENT) ── */
+section[data-testid="stSidebar"] {
+    background: #fffdf8 !important;
+    border-right: 2px solid #e7dcc8 !important;
+}
+
+/* ── METRIC CONTAINERS ── */
+[data-testid="metric-container"] {
+    background: #ffffff !important;
+    border: 1.5px solid #e7dcc8 !important;
+    border-radius: 14px !important;
+    padding: 12px 16px !important;
+    box-shadow: 0 2px 10px rgba(120, 53, 15, 0.04) !important;
+}
+[data-testid="stMetricValue"] {
+    color: #0f172a !important;
+    font-weight: 900 !important;
+    font-size: 1.45rem !important;
+}
+[data-testid="stMetricLabel"] {
+    color: #64748b !important;
+    font-weight: 700 !important;
+}
+
+/* ── TABS ── */
+.stTabs [data-baseweb="tab-list"] {
+    background: #f5ebd6 !important;
+    border-radius: 12px !important;
+    padding: 4px !important;
+    gap: 4px;
+}
+.stTabs [data-baseweb="tab"] {
+    color: #78350f !important;
+    font-weight: 800 !important;
+    border-radius: 10px !important;
+    padding: 8px 16px !important;
+}
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(135deg, #b45309, #d97706) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(180, 83, 9, 0.25) !important;
+}
+
+/* ── EXPANDER ── */
+.streamlit-expanderHeader {
+    background: #fffbf2 !important;
+    border: 1.5px solid #e7dcc8 !important;
+    border-radius: 10px !important;
+    color: #0f172a !important;
+    font-weight: 800 !important;
+}
+
+/* ── AXIOM BOT CHARACTER BUBBLE ── */
+.char-bubble {
+    background: #ffffff;
+    border: 2px solid #d97706;
+    border-radius: 20px 20px 20px 4px;
+    padding: 16px 20px;
+    color: #1e293b;
+    font-size: 15px;
+    line-height: 1.55;
+    margin: 8px 0 8px 10px;
+    position: relative;
+    box-shadow: 0 6px 20px rgba(217, 119, 6, 0.12);
+}
+
+/* ── RESOURCE CARDS ── */
+.resource-card {
+    background: #ffffff;
+    border: 1.5px solid #e7dcc8;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin: 8px 0;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(120, 53, 15, 0.04);
+}
+.resource-card:hover {
+    border-color: #d97706;
+    transform: translateX(4px);
+    box-shadow: 0 6px 16px rgba(217, 119, 6, 0.12);
+}
+
+/* ── ARCHITECT EXTRACT TABLE ── */
+.architect-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13.5px;
+}
+.architect-table th {
+    background: #92400e;
+    color: #ffffff;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 800;
+}
+.architect-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+}
+.architect-table tr:nth-child(even) {
+    background: #fffbf2;
+}
+.architect-table tr:hover {
+    background: #fef3c7;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #fdf8ef; }
+::-webkit-scrollbar-thumb { background: #d6c5a7; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #b45309; }
