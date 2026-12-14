@@ -59,7 +59,7 @@ from components.ui import (
     progress_sidebar,
     card,
 )
-from content import python_core, async_python, cloud_architecture
+from content import python_core, async_python, cloud_architecture, system_design
 from content.topics import ALL_TOPICS
 
 # ── 4. Session State & Daily Login Bonus Initialize Karo ─────────────────────
@@ -73,23 +73,24 @@ with st.sidebar:
     st.markdown("### 🗺️ Kahan Chalna Hai?")
     NAV_OPTIONS = [
         "🏠 Dashboard (Carrom Board)",
+        "🏗️ System Design",
         "🐍 Python 8-Week Plan",
         "📝 Daily Notes",
         "🎯 Interview Prep",
         "🐍 Python Core",
+        "🗄️ SQL Advanced",
         "⚡ Async Python",
         "☁️ Cloud Architecture",
-        "🐻‍❄️ Polars",
-        "🌊 Dask",
         "💥 PySpark",
         "🧵 Microsoft Fabric",
-        "🤖 ML Revision",
-        "🗄️ SQL Advanced",
-        "🧠 LLM & Transformers",
-        "🤗 Hugging Face",
         "📚 RAG",
+        "🧠 LLM & Transformers",
         "🛡️ Guardrails",
         "📊 LLM Evaluation",
+        "🤖 ML Revision",
+        "🐻‍❄️ Polars",
+        "🤗 Hugging Face",
+        "🌊 Dask",
         "🏆 Achievements & Kudos",
         "🛠️ App Code (Comments)",
     ]
@@ -144,46 +145,47 @@ def render_dashboard():
     sessions = d.get("sessions", 1)
     if sessions <= 1:
         axiom_says(
-            "👋 <b>Namaste Boss! AXIOM Carrom Arena mein swagat hai!</b> Yahan har module ek Carrom shot hai: "
-            "<b>Lessons</b> padho, phir <b>Medium ⚪ / Hard ⚫ / Expert 🔴</b> quizzes crack karke coins aur <b>Kudos 👏</b> jeeto. "
-            "Jaise hi saare <b>14 modules</b> (Cloud + AI + Data) pocket kar loge, tum <b>Vani English Tutor Capstone</b> banane ke liye 100% ready ho jaoge! 🚀"
+            "👋 <b>Namaste Boss! AXIOM Carrom Arena mein swagat hai!</b> Yahan modules <b>live 2026 LinkedIn JDs</b> "
+            "(Lead Analytics Consultant, AI Architect &amp; FDE) ke priority order mein reshuffle kiye gaye hain — "
+            "<b>System Design 🏗️</b> sabse upar! Jaise hi saare <b>15 modules</b> pocket kar loge, tum interview &amp; Vani Capstone ke liye 100% ready ho jaoge! 🚀"
         )
     else:
         axiom_says(
             f"🔥 <b>Wapas aane ke liye Kudos!</b> Tumhara current rank hai <b style='color:{lvl_color}'>{lvl_name}</b> "
-            f"(<b>{xp} XP</b> · <b>{d.get('kudos_count', 0)} Kudos</b>). Left sidebar se koi bhi module uthao aur seedha Red Queen 🔴 pocket karo!"
+            f"(<b>{xp} XP</b> · <b>{d.get('kudos_count', 0)} Kudos</b>). Modules <b>LinkedIn JD Priority Order</b> mein sorted hain — shuru karo <b>🏗️ System Design</b> ya kisi bhi module se!"
         )
 
     # Quick Kudos + Vani Capstone Readiness Bar
     readiness_pct = int(100 * len(done) / TOTAL_MODULES)
     kudos_box(
-        f"<b>Vani / Saheli Capstone Readiness: {readiness_pct}%</b> ({len(done)}/{TOTAL_MODULES} modules done). "
-        "Pehle Python, Async, Cloud, ML, RAG aur Evals solid karo — phir hum milke full Vani Voice + Text Tutor ship karenge!"
+        f"<b>Vani / Lead AI Architect Readiness: {readiness_pct}%</b> ({len(done)}/{TOTAL_MODULES} modules done). "
+        "Order reshuffled by 2026 LinkedIn JDs: System Design → Python &amp; SQL → Async &amp; Cloud → PySpark &amp; Fabric → RAG, LLMs, Guardrails &amp; Evals!"
     )
 
     st.markdown("---")
     section_header(
         "📚",
-        "14 Core Modules (Carrom Board Targets)",
-        "Har module mein Lessons, Medium/Hard/Expert Quizzes, Free Courses aur Architect Extracts hain",
+        "15 Core Modules (Ranked by 2026 LinkedIn JDs)",
+        "Lead Analytics Consultant, GenAI Architect & FDE interview priority order — Medium/Hard/Expert quizzes ke saath",
     )
 
-    # 14 modules ka metadata tuple list: (Emoji, Title, Hinglish Desc, Accent Color, Key, NavLabel)
+    # 15 modules ranked by live LinkedIn JD frequency & impact
     TOPIC_META = [
-        ("🐍", "Python Core",        "Closures, decorators, generators, typing",       "#10b981", "python_core", "🐍 Python Core"),
-        ("⚡", "Async Python",       "asyncio, TaskGroup, semaphores, queues",         "#f59e0b", "async",       "⚡ Async Python"),
-        ("☁️", "Cloud Architecture", "Azure, GCP, AWS, Managed Identity, FinOps",      "#0ea5e9", "cloud",       "☁️ Cloud Architecture"),
-        ("🐻‍❄️", "Polars",             "Rust LazyFrames, window functions, streaming",   "#06b6d4", "polars",      "🐻‍❄️ Polars"),
-        ("🌊", "Dask",               "Parallel DataFrames, delayed DAGs, clusters",    "#3b82f6", "dask",        "🌊 Dask"),
-        ("💥", "PySpark",            "Catalyst, skew tuning, broadcast, Delta Lake",   "#ef4444", "pyspark",     "💥 PySpark"),
-        ("🧵", "Microsoft Fabric",   "OneLake shortcuts, Direct Lake, V-Order",        "#8b5cf6", "fabric",      "🧵 Microsoft Fabric"),
-        ("🤖", "ML Revision",        "Bias-variance, Lasso/Ridge, ensembles, metrics", "#10b981", "ml",          "🤖 ML Revision"),
-        ("🗄️", "SQL Advanced",       "Window functions, recursive CTEs, EXPLAIN",      "#f59e0b", "sql",         "🗄️ SQL Advanced"),
-        ("🧠", "LLM & Transformers", "Attention math, KV Cache, FlashAttn, QLoRA",     "#a855f7", "llm",         "🧠 LLM & Transformers"),
-        ("🤗", "Hugging Face",       "Pipelines, SFTTrainer, dynamic padding, PEFT",   "#eab308", "huggingface", "🤗 Hugging Face"),
-        ("📚", "RAG",                "Hybrid search, Reranking, CRAG, Lost-in-Middle", "#06b6d4", "rag",         "📚 RAG"),
-        ("🛡️", "Guardrails",         "PII masking, prompt injection, constrained JSON","#ef4444", "guardrails",  "🛡️ Guardrails"),
-        ("📊", "LLM Evaluation",     "RAGAS, Judge alignment, CI/CD eval gates",       "#ec4899", "llm_eval",    "📊 LLM Evaluation"),
+        ("🏗️", "System Design",      "AI Gateways, CDC-to-Vector, ACLs, VPC & FDE",    "#be123c", "system_design", "🏗️ System Design"),
+        ("🐍", "Python Core",        "Closures, decorators, generators, typing",       "#10b981", "python_core",   "🐍 Python Core"),
+        ("🗄️", "SQL Advanced",       "Window functions, recursive CTEs, EXPLAIN",      "#f59e0b", "sql",           "🗄️ SQL Advanced"),
+        ("⚡", "Async Python",       "asyncio, TaskGroup, semaphores, queues",         "#f59e0b", "async",         "⚡ Async Python"),
+        ("☁️", "Cloud Architecture", "Azure, GCP, AWS, Managed Identity, FinOps",      "#0ea5e9", "cloud",         "☁️ Cloud Architecture"),
+        ("💥", "PySpark",            "Catalyst, skew tuning, broadcast, Delta Lake",   "#ef4444", "pyspark",       "💥 PySpark"),
+        ("🧵", "Microsoft Fabric",   "OneLake shortcuts, Direct Lake, V-Order",        "#8b5cf6", "fabric",        "🧵 Microsoft Fabric"),
+        ("📚", "RAG",                "Hybrid search, Reranking, CRAG, Lost-in-Middle", "#06b6d4", "rag",           "📚 RAG"),
+        ("🧠", "LLM & Transformers", "Attention math, KV Cache, FlashAttn, QLoRA",     "#a855f7", "llm",           "🧠 LLM & Transformers"),
+        ("🛡️", "Guardrails",         "PII masking, prompt injection, constrained JSON","#ef4444", "guardrails",    "🛡️ Guardrails"),
+        ("📊", "LLM Evaluation",     "RAGAS, Judge alignment, CI/CD eval gates",       "#ec4899", "llm_eval",      "📊 LLM Evaluation"),
+        ("🤖", "ML Revision",        "Bias-variance, Lasso/Ridge, ensembles, metrics", "#10b981", "ml",            "🤖 ML Revision"),
+        ("🐻‍❄️", "Polars",             "Rust LazyFrames, window functions, streaming",   "#06b6d4", "polars",        "🐻‍❄️ Polars"),
+        ("🤗", "Hugging Face",       "Pipelines, SFTTrainer, dynamic padding, PEFT",   "#eab308", "huggingface",   "🤗 Hugging Face"),
+        ("🌊", "Dask",               "Parallel DataFrames, delayed DAGs, clusters",    "#3b82f6", "dask",          "🌊 Dask"),
     ]
 
     cols = st.columns(4)
@@ -195,14 +197,14 @@ def render_dashboard():
                 st.rerun()
 
     st.markdown("<br>", unsafe_allow_html=True)
-    section_header("🗓️", "6-Month Mastery Roadmap → Vani Capstone", "Step-by-step mastery plan")
+    section_header("🗓️", "6-Month JD-Aligned Mastery Roadmap → Architect & Vani Capstone", "Reshuffled for Lead Analytics Consultant, AI Architect & FDE interviews")
     plan = [
-        ("Month 1", "Foundations & Concurrency", "Probability, Python Core, AsyncIO, Advanced SQL", "#10b981"),
-        ("Month 2", "Cloud & Distributed Data", "Azure/GCP/AWS Cloud, Polars, Dask, PySpark, Fabric", "#0ea5e9"),
-        ("Month 3", "ML & Feature Pipelines", "Classical ML, Calibration, Time-Series CV, Drift", "#f59e0b"),
-        ("Month 4", "LLMs & Fine-Tuning", "Transformers, Attention, KV Cache, LoRA/QLoRA, HF", "#8b5cf6"),
-        ("Month 5", "Production RAG & Safety", "Hybrid RAG, CRAG, Guardrails, RAGAS Evals", "#ef4444"),
-        ("Month 6", "Vani / Saheli Launch", "Voice + Text Hindi-English AI Tutor on Azure/Cloud!", "#be123c"),
+        ("Month 1", "Core Code & Data Screening", "Python Core, SQL Advanced, AsyncIO, System Design Foundations", "#10b981"),
+        ("Month 2", "Cloud & Lakehouse Engineering", "Azure/GCP/AWS Cloud, PySpark, Microsoft Fabric (OneLake & Direct Lake)", "#0ea5e9"),
+        ("Month 3", "GenAI Control Plane & RAG", "Enterprise AI Gateways, Hybrid RAG, ACLs, Lakehouse CDC Sync", "#8b5cf6"),
+        ("Month 4", "LLMs, Safety & Evals", "Stanford CS25/CS324 Transformers, Guardrails, RAGAS & CI/CD Gates", "#f59e0b"),
+        ("Month 5", "ML Depth & Compute Engines", "ML Revision (MAP/Drift), Polars, Hugging Face Quantization, Dask", "#ef4444"),
+        ("Month 6", "FDE Mock Loops & Vani Launch", "Air-Gapped VPC Cases, System Design Grills & Vani AI Tutor Deploy!", "#be123c"),
     ]
     mcols = st.columns(3)
     for i, (m, stage_title, topics, col) in enumerate(plan):
@@ -775,15 +777,17 @@ def render_achievements():
                 )
 
     st.markdown("<br>")
-    section_header("📈", "14 Modules Progress Checklist (Vani Launch Checklist)")
+    section_header("📈", "15 Modules Progress Checklist (JD-Prioritized Launch Checklist)")
     TOPIC_KEYS = [
-        "python_core", "async", "cloud", "polars", "dask", "pyspark",
-        "fabric", "ml", "sql", "llm", "huggingface", "rag", "guardrails", "llm_eval",
+        "system_design", "python_core", "sql", "async", "cloud", "pyspark",
+        "fabric", "rag", "llm", "guardrails", "llm_eval", "ml",
+        "polars", "huggingface", "dask",
     ]
     TOPIC_NAMES = [
-        "Python Core", "Async Python", "Cloud Architecture (Azure/GCP/AWS)", "Polars", "Dask",
-        "PySpark", "Microsoft Fabric", "ML Revision", "SQL Advanced", "LLM & Transformers",
-        "Hugging Face", "RAG", "Guardrails", "LLM Evaluation",
+        "System Design & AI Architecture", "Python Core", "SQL Advanced", "Async Python",
+        "Cloud Architecture (Azure/GCP/AWS)", "PySpark", "Microsoft Fabric", "RAG",
+        "LLM & Transformers", "Guardrails", "LLM Evaluation", "ML Revision",
+        "Polars", "Hugging Face", "Dask",
     ]
     for tk, tn in zip(TOPIC_KEYS, TOPIC_NAMES):
         done = tk in done_topics
@@ -819,6 +823,7 @@ def render_code_showcase():
 
     base_dir = os.path.dirname(__file__)
     code_files = {
+        "tutor/content/system_design.py (System Design, AI Gateway, CDC & FDE Cases)": (os.path.join("content", "system_design.py"), "python"),
         "tutor/app.py (Main App, Hinglish Routing & 3-Tier Quizzes)": ("app.py", "python"),
         "tutor/components/gamification.py (Carrom Coins, Kudos, XP & JSON Persistence)": (os.path.join("components", "gamification.py"), "python"),
         "tutor/components/ui.py (Reusable Quiz Widget, Speech Bubble & Sidebar)": (os.path.join("components", "ui.py"), "python"),
@@ -846,6 +851,8 @@ def render_code_showcase():
 # ═══════════════════════════════════════════════════════════════════════
 if page == "🏠 Dashboard (Carrom Board)":
     render_dashboard()
+elif page == "🏗️ System Design":
+    render_topic_page({}, module=system_design)
 elif page == "🐍 Python 8-Week Plan":
     render_python_start_plan()
 elif page == "📝 Daily Notes":

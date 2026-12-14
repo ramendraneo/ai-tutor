@@ -31,8 +31,9 @@ LEVELS = [
     (6000, "👑 Grand Slam Architect",  "#d97706"),
 ]
 
-# Sabhi 14 Modules + Carrom/Kudos Skill Badges (Hinglish descriptions ke saath)
+# Sabhi 15 Modules + Carrom/Kudos Skill Badges (Hinglish descriptions ke saath)
 BADGES = {
+    "system_design":  ("🏗️", "System Architect",    "Enterprise AI System Design & FDE architecture mastered!"),
     "python_core":    ("🐍", "Python Ustad",        "Python Core module complete kar liya!"),
     "async":          ("⚡", "Async Ninja",         "Async Python ka event loop jeet liya!"),
     "polars":         ("🐻‍❄️", "Polar Explorer",      "Polars DataFrames ko speed se pocket kiya!"),
@@ -69,8 +70,8 @@ TOPIC_XP = {
     "daily_login": 30,
 }
 
-# Total curriculum modules count (ab 14 hain: 13 original + Cloud Architecture)
-TOTAL_MODULES = 14
+# Total curriculum modules count (ab 15 hain: 14 core + System Design & AI Architecture)
+TOTAL_MODULES = 15
 
 
 def _default_data() -> dict:
