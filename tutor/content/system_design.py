@@ -65,7 +65,7 @@ def estimate_ai_system_footprint(
 
 print(estimate_ai_system_footprint())
 """,
-        "tip": "Always state **peak QPS = 3x–5x average QPS** and compute **Tokens Per Minute (TPM)** explicitly. Azure OpenAI and AWS Bedrock throttle by TPM/RPM first, long before CPU saturates!",
+        "tip": "Always state <b>peak QPS = 3x–5x average QPS</b> and compute <b>Tokens Per Minute (TPM)</b> explicitly. Azure OpenAI and AWS Bedrock throttle by TPM/RPM first, long before CPU saturates!",
     },
     {
         "id": "sys_gateway",
@@ -111,7 +111,7 @@ class EnterpriseAIGateway:
                     ep.healthy = False  # Trip circuit breaker (background probe resets)
             raise RuntimeError(f"All AI Gateway regions exhausted: {last_error}")
 """,
-        "warning": "Never share a global Semantic Cache across different users or tenants without including the user's **permission/ACL hash** in the cache key—otherwise User B could receive cached answers derived from User A's confidential HR/Finance documents!",
+        "warning": "Never share a global Semantic Cache across different users or tenants without including the user's <b>permission/ACL hash</b> in the cache key—otherwise User B could receive cached answers derived from User A's confidential HR/Finance documents!",
     },
     {
         "id": "sys_cdc_dls",
@@ -156,7 +156,7 @@ def secure_vector_filter(jwt_claims: dict) -> dict:
         ]
     }
 """,
-        "tip": "Always store `source_doc_id` and `content_hash` in vector metadata. Before calling an expensive embedding API during CDC sync, compare hashes so metadata-only edits don't trigger redundant embedding billing!",
+        "tip": "Always store <code>source_doc_id</code> and <code>content_hash</code> in vector metadata. Before calling an expensive embedding API during CDC sync, compare hashes so metadata-only edits don't trigger redundant embedding billing!",
     },
     {
         "id": "sys_fde_agents",
@@ -199,7 +199,7 @@ class AgentExecutionGuard:
             return f"HITL_PAUSE::Approve `{tool_name}` (idempotency_key={idempotency_key})?"
         return f"EXECUTE::{tool_name}::{idempotency_key}"
 """,
-        "tip": "In FDE interviews, say this sentence verbatim: **'Agents get read-only parameterized tools by default; any state-mutating action requires an idempotency key and a Human-in-the-Loop confirmation gate.'**",
+        "tip": "In FDE interviews, say this sentence verbatim: <b>'Agents get read-only parameterized tools by default; any state-mutating action requires an idempotency key and a Human-in-the-Loop confirmation gate.'</b>",
     },
 ]
 
