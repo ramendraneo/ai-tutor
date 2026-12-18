@@ -1,6 +1,6 @@
-# AXIOM — Project Atlas Learning Story
+# AXIOM — The Meridian Relay Learning Campaign
 
-AXIOM is a Hinglish-friendly, gamified Streamlit tutor and interview-preparation lab. Its year-long curriculum follows Project Atlas: a fictional bank moves from disputed analytics to a governed enterprise AI assistant.
+AXIOM is a Hinglish-friendly, gamified Streamlit tutor and interview-preparation lab. Its year-long curriculum follows the original Meridian Relay space-opera campaign; Project Atlas remains the practical banking portfolio track.
 
 ## Run locally
 
@@ -20,7 +20,7 @@ Then open http://localhost:8501.
 
 ## Learn through the product story
 
-Open **2027 Story Curriculum** in the sidebar for the January-December learning plan. The first six months build an interview-ready foundation; the second half deepens agentic AI, production architecture, leadership, and portfolio evidence. Each stage follows the same loop: learn the internals, build a Project Atlas slice, test failure modes, and defend the trade-offs.
+Open **2027 Story Curriculum** in the sidebar for the January-December learning plan, chapter-specific reading assignments, and monthly Mission Debrief quiz. The first six months build an interview-ready foundation; the second half deepens agentic AI, production architecture, leadership, and portfolio evidence. Each stage follows the same loop: learn the internals, build a mission artifact, test failure modes, and defend the trade-offs.
 
 The path covers advanced SQL, Python, PySpark/Spark, Fabric/Azure, statistics and ML, Transformers/CS336, prompt and context engineering, RAG, harness engineering, agents/MCP, safety, evaluation, observability and deployment. The complete plan, weekly deliverables and interview-readiness scorecard are maintained in [`../CURRICULUM.md`](../CURRICULUM.md).
 

@@ -120,17 +120,17 @@ with st.sidebar:
 # ═══════════════════════════════════════════════════════════════════════
 
 def render_dashboard():
-    """Render the study dashboard, module index, and annual Project Atlas roadmap."""
+    """Render the study dashboard, module index, and annual Meridian Relay roadmap."""
     st.markdown('<div class="hero-title">🎯 AXIOM CARROM AI TUTOR</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="hero-sub">From trusted banking analytics to governed enterprise AI — one build story, all of 2027</div>',
+        '<div class="hero-sub">An original space-opera campaign for mastering banking analytics and enterprise AI in 2027</div>',
         unsafe_allow_html=True,
     )
     st.markdown("<br>", unsafe_allow_html=True)
 
     d = st.session_state.gdata
     xp = d.get("xp", 0)
-    _, lvl_name, lvl_color = get_level(xp)
+    _, lvl_name, _ = get_level(xp)
     done = d.get("completed_topics", [])
 
     # Key metrics strip (5 columns)
@@ -149,17 +149,27 @@ def render_dashboard():
 
     sessions = d.get("sessions", 1)
     if sessions <= 1:
-        axiom_says(
-            "👋 <b>Welcome to Project Atlas.</b> A fictional bank's risk reports do not reconcile. You'll trace the "
-            "data, build a governed analytics platform, evaluate a model, and give analysts a safe AI assistant. "
-            "Every chapter ends with something tested that you can defend in a senior interview."
+        mission_message = (
+            "The Meridian Relay is losing trust. Mira Sen's risk ledger shows two totals, Dev Rao suspects "
+            "a retry loop, and Sera Voss will not approve a fix without evidence. Join the crew: trace the data, "
+            "build the system, test its failure modes, and brief the council."
         )
     else:
-        axiom_says(
-            f"🔥 <b>Good to have you back.</b> Your current rank is <b style='color:{lvl_color}'>{lvl_name}</b> "
-            f"(<b>{xp} XP</b> · <b>{d.get('kudos_count', 0)} Kudos</b>). Continue Project Atlas and turn "
-            "each chapter into tested evidence you can explain in an interview."
+        mission_message = (
+            f"Transmission restored, Captain. Your rank is {lvl_name} ({xp} XP, "
+            f"{d.get('kudos_count', 0)} Kudos). Continue the Meridian Relay campaign; turn each chapter "
+            "into tested evidence you can defend in an interview."
         )
+    st.markdown(
+        f"""
+<section class="mission-brief">
+  <div class="mission-brief__eyebrow">MERIDIAN RELAY · FLIGHT BRIEFING</div>
+  <h3>The numbers disagree. The crew needs your call.</h3>
+  <p>{mission_message}</p>
+  <div class="mission-brief__footer">LEARN · BUILD · TEST · DEFEND</div>
+</section>""",
+        unsafe_allow_html=True,
+    )
 
     # Keep activity progress distinct from interview readiness.
     readiness_pct = int(100 * len(done) / TOTAL_MODULES)
@@ -173,7 +183,7 @@ def render_dashboard():
     section_header(
         "📚",
         "Core Engineering Modules",
-        "Study the concepts through Project Atlas; use the curriculum for weekly sequencing and proof.",
+        "Train the skills the Meridian Relay crew needs; use the curriculum for weekly sequencing and proof.",
     )
 
     # Modules are the subject index; the story curriculum provides the learning sequence.
@@ -204,20 +214,20 @@ def render_dashboard():
                 st.rerun()
 
     st.markdown("<br>", unsafe_allow_html=True)
-    section_header("🗓️", "Project Atlas: twelve months from analytics to enterprise AI", "Each month adds a capability to a fictional bank's governed analytics and AI platform.")
+    section_header("🗓️", "The Meridian Relay: twelve monthly missions", "Each mission adds a capability to a fictional interstellar banking and logistics network.")
     plan = [
-        ("Jan", "Find the source of the numbers", "Advanced SQL, data modeling, KPI definitions, and banking cases.", "#10b981"),
-        ("Feb", "Make the analysis maintainable", "Python, internals, tests, APIs, and software engineering.", "#0ea5e9"),
-        ("Mar", "Stop losing records", "PySpark, Spark, Fabric/Azure, ETL, plus CS336 and PyTorch foundations.", "#8b5cf6"),
-        ("Apr", "Measure risk responsibly", "Statistics, classical ML, evaluation, and practical banking use cases.", "#f59e0b"),
-        ("May", "Understand language models", "PyTorch, NLP, Transformers, Hugging Face, tokenization, and CS336.", "#ef4444"),
-        ("Jun", "Ground the first assistant", "Prompt/context/harness engineering, RAG, vectors, and an HR AI prototype.", "#be123c"),
-        ("Jul", "Add bounded agent workflows", "Agent fundamentals, tool calling, state, limits, and LangGraph.", "#10b981"),
-        ("Aug", "Connect protocols safely", "MCP, approvals, authentication, read-only tools, and audit trails.", "#0ea5e9"),
-        ("Sep", "Prove quality and readiness", "Evaluation, LLMOps, observability, governance, and system architecture.", "#8b5cf6"),
-        ("Oct", "Design the enterprise system", "Distributed systems, AI architecture, reliability, security, and cost.", "#f59e0b"),
-        ("Nov", "Turn experience into leadership", "BI, banking use cases, stakeholder stories, mentoring, and portfolio.", "#ef4444"),
-        ("Dec", "Prove readiness", "Mock interviews, CV/GitHub, polished demos, and role-market research.", "#be123c"),
+        ("Jan", "The ledger beacon is lying", "Advanced SQL, data modeling, KPI definitions, and banking cases.", "#10b981"),
+        ("Feb", "The console repeats commands", "Python internals, testing, APIs, idempotency, and software engineering.", "#0ea5e9"),
+        ("Mar", "Cargo vanishes in transit", "PySpark, Spark, Fabric/Azure, ETL, plus CS336 and PyTorch foundations.", "#8b5cf6"),
+        ("Apr", "The false-alarm nebula", "Statistics, classical ML, evaluation, and practical banking use cases.", "#f59e0b"),
+        ("May", "Decode the language core", "PyTorch, NLP, Transformers, Hugging Face, tokenization, and CS336.", "#ef4444"),
+        ("Jun", "Open the policy archive", "Prompt/context/harness engineering, RAG, vectors, and an HR AI prototype.", "#be123c"),
+        ("Jul", "Dispatch the autonomous scout", "Agent fundamentals, tool calling, state, limits, and LangGraph.", "#10b981"),
+        ("Aug", "Bridge the protocol stars", "MCP, approvals, authentication, read-only tools, and audit trails.", "#0ea5e9"),
+        ("Sep", "Face the review council", "Evaluation, LLMOps, observability, governance, and system architecture.", "#8b5cf6"),
+        ("Oct", "Redesign the relay", "Distributed systems, AI architecture, reliability, security, and cost.", "#f59e0b"),
+        ("Nov", "Take command", "BI, banking use cases, stakeholder stories, mentoring, and portfolio.", "#ef4444"),
+        ("Dec", "Defend the frontier", "Mock interviews, CV/GitHub, polished demos, and role-market research.", "#be123c"),
     ]
     mcols = st.columns(3)
     for i, (m, stage_title, topics, col) in enumerate(plan):
@@ -864,26 +874,180 @@ def render_code_showcase():
 
 
 # ═══════════════════════════════════════════════════════════════════════
-# 8. SIX-MONTH STORY CURRICULUM
+# 8. ANNUAL STORY CURRICULUM
 # ═══════════════════════════════════════════════════════════════════════
+
+MISSION_CHECKS = {
+    "January — The ledger beacon is lying": (
+        "A KPI doubles after joining transaction rows to a one-to-many customer table. What should you check first?",
+        [
+            "Add DISTINCT to every selected column",
+            "Confirm row grain and join cardinality, then reconcile totals",
+            "Increase the warehouse size",
+            "Replace the metric with an average",
+        ],
+        1,
+        "A join can multiply facts when the grains differ. State each table's grain, validate cardinality, and reconcile before changing the metric.",
+    ),
+    "February — The console repeats commands": (
+        "A client retries a timed-out payment request. How should the service prevent a duplicate operation?",
+        [
+            "Assume timeouts mean the first request failed",
+            "Use an idempotency key and persist the outcome atomically",
+            "Retry indefinitely with a shorter timeout",
+            "Hide duplicate rows in the response",
+        ],
+        1,
+        "A timeout does not reveal whether the server committed. An idempotency key lets retries safely return the original result.",
+    ),
+    "March — Cargo vanishes in transit": (
+        "A batch pipeline may restart after writing only part of its output. Which design best supports safe recovery?",
+        [
+            "Overwrite the whole lake without a checkpoint",
+            "Use an idempotent incremental write with a durable checkpoint or transaction boundary",
+            "Skip reconciliation to finish faster",
+            "Run the same append again after every failure",
+        ],
+        1,
+        "Recovery needs a clear commit boundary and repeatable writes; reconcile source and sink counts after restart.",
+    ),
+    "April — The false-alarm nebula": (
+        "Only 1% of cases are risky, but missing a risky case is costly. Which evaluation approach is most useful?",
+        [
+            "Report accuracy alone",
+            "Compare precision/recall and threshold-specific business costs",
+            "Choose the threshold with the most positive predictions",
+            "Evaluate only on the training set",
+        ],
+        1,
+        "Class imbalance makes accuracy misleading. Compare precision, recall, and the operational cost of false positives and false negatives at candidate thresholds.",
+    ),
+    "May — Decode the language core": (
+        "Why does a causal language model mask future tokens during training?",
+        [
+            "To make token embeddings smaller",
+            "To prevent each position from using information it is meant to predict",
+            "To remove padding from the batch",
+            "To guarantee every completion is factually correct",
+        ],
+        1,
+        "The causal mask preserves the next-token prediction objective by blocking access to later tokens.",
+    ),
+    "June — Open the policy archive": (
+        "A RAG assistant retrieves a relevant policy, but answers with unsupported details. What is the strongest first response?",
+        [
+            "Add more retrieved chunks without measuring",
+            "Evaluate retrieval and grounding separately, then tighten context instructions and abstention behavior",
+            "Fine-tune immediately on all company documents",
+            "Increase temperature so the answer is more natural",
+        ],
+        1,
+        "Harness quality is more than prompt wording: measure retrieval, constrain the context contract, test citations/grounding, and define when the assistant must abstain.",
+    ),
+    "July — Dispatch the autonomous scout": (
+        "An agent has a read-only query tool and a task budget. Which control most directly bounds its actions?",
+        [
+            "Let the model decide when it is finished",
+            "Enforce tool permissions, step/time limits, and a validated stop condition outside the model",
+            "Give it access to every internal API",
+            "Increase its context window",
+        ],
+        1,
+        "Agent boundaries belong in the orchestrator and tool contracts, not only in natural-language instructions.",
+    ),
+    "August — Bridge the protocol stars": (
+        "A tool protocol exposes an internal data resource. What must be checked before invoking it?",
+        [
+            "Only whether the tool description sounds relevant",
+            "Caller identity, authorization for that resource/action, and an auditable approval path where required",
+            "Whether the model can produce valid JSON",
+            "Whether the tool is the newest version",
+        ],
+        1,
+        "Protocol compatibility does not grant authorization. Verify identity and access at the tool boundary and record sensitive actions.",
+    ),
+    "September — Face the review council": (
+        "A new model improves answer style but reduces grounded correctness on a held-out test set. What should the release gate do?",
+        [
+            "Ship because style improved",
+            "Block or investigate against predefined quality thresholds and review the regression by slice",
+            "Delete the held-out set",
+            "Replace evaluation with user anecdotes",
+        ],
+        1,
+        "A release gate should use predefined measures and investigate regressions, including affected slices, before rollout.",
+    ),
+    "October — Redesign the relay": (
+        "A system-design interviewer adds strict data residency and a 99.9% availability target. What is the best next step?",
+        [
+            "Choose a database immediately",
+            "Clarify workload and failure assumptions, then compare architectures against residency, availability, cost, and operations",
+            "Promise both requirements without changing the design",
+            "Move all components to the largest cloud region",
+        ],
+        1,
+        "Start with requirements and assumptions, then make trade-offs explicit. Residency and availability shape deployment topology, recovery, observability, and cost.",
+    ),
+    "November — Take command": (
+        "Two teams propose competing priorities with limited capacity. What should a new lead do first?",
+        [
+            "Choose the proposal from the most senior person",
+            "Align on outcomes, constraints, evidence, and decision ownership before prioritizing",
+            "Promise both teams immediate delivery",
+            "Avoid documenting the decision",
+        ],
+        1,
+        "Leadership means making the decision process legible: align on outcomes and constraints, document trade-offs, owners, and measures of success.",
+    ),
+    "December — Defend the frontier": (
+        "An interviewer changes a system-design constraint midway through your answer. What best demonstrates senior readiness?",
+        [
+            "Repeat the original design unchanged",
+            "Clarify the new constraint, identify affected decisions, and update trade-offs and failure modes",
+            "Claim the design has no trade-offs",
+            "Switch to a different project",
+        ],
+        1,
+        "Senior design is iterative: state assumptions, adapt the architecture, and explain which costs, risks, and operational responsibilities change.",
+    ),
+}
 
 def render_story_curriculum():
     """Render the repository curriculum as the app's 2027 learning path."""
-    st.markdown('<div class="hero-title">📖 Project Atlas: From Analytics to Enterprise AI</div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-title">📖 The Meridian Relay: 2027 Mission Campaign</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="hero-sub">January-December · one focused hour each day · evidence at every stage</div>',
+        '<div class="hero-sub">January-December · one focused hour each day · learn, build, test, and defend</div>',
         unsafe_allow_html=True,
     )
     axiom_says(
-        "Project Atlas uses fictional banking data to connect SQL, PySpark, Fabric, analytics, and governed GenAI. "
-        "Learn the principle, build it, test failure modes, and practise explaining the decision. A completed "
-        "module is exposure—not mastery."
+        "Mira Sen, Dev Rao, and Sera Voss need a crew lead who can make the Meridian Relay trustworthy. "
+        "Every mission pairs a concept with a build, a failure test, and a briefing. A completed module is "
+        "exposure—not mastery."
     )
     curriculum_path = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..", "CURRICULUM.md")
     )
     with open(curriculum_path, encoding="utf-8") as curriculum_file:
         st.markdown(curriculum_file.read())
+
+    st.markdown("---")
+    section_header(
+        "🛰️",
+        "Mission Debrief",
+        "Choose a month, answer from first principles, then read the architecture explanation.",
+    )
+    mission = st.selectbox("Choose a mission", list(MISSION_CHECKS), key="mission_debrief_selection")
+    question, options, correct_idx, explanation = MISSION_CHECKS[mission]
+    mission_key = mission.split(" — ", 1)[0].lower()
+    quiz_widget(
+        question=question,
+        options=options,
+        correct_idx=correct_idx,
+        explanation=explanation,
+        key=f"mission_debrief_{mission_key}",
+        topic_key="mission_debrief",
+        difficulty="Hard",
+    )
 
 
 # ═══════════════════════════════════════════════════════════════════════
