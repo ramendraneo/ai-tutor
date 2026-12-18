@@ -1,297 +1,144 @@
-# 🎓 6-Month AI Mastery Roadmap: From Foundations to Autonomous Agents
+# Master Learning Curriculum 2027
+## Banking Analytics, Data Engineering, GenAI, and Enterprise AI Architecture
 
-**Target Goal**: Master Statistics $\to$ Classical ML $\to$ Transformers $\to$ RAG $\to$ Agentic AI with Async Python, Redis, and Streamlit/Flask deployment.  
-**Capstone Project**: **"Vani / Saheli" — An Interactive AI English Tutor for a Hindi Speaker** (Built iteratively across all 6 months).  
-**Assumed Background**: Strong Python foundations (skipping basic syntax, jumping straight into async paradigms, math intuitions, algorithms from scratch, and production engineering).
+### The 12-month goal
 
----
+Build on **13+ years of banking analytics experience** and target senior roles including Lead Analytics Consultant, Lead Data Scientist (Applied AI), Lead AI Engineer, AI/Data Architect, Enterprise AI Lead, and Banking Data/AI Transformation Lead across **India, Germany, and Europe**.
 
-## 🐍 Phase Zero: Python-First 8-Week Foundation
+The curriculum runs **January-December 2027**, with about **one hour of technical study each day** and optional 20-30 minutes of reading at night. The objective is credible engineering depth and senior-level architecture and leadership by December—not a promise of expert mastery or a job offer. The first six months build an interview-ready foundation; the second six months deepen agentic AI, production architecture, and leadership evidence.
 
-This is the first learning phase. Do not start ML, RAG, or agent orchestration until this foundation is stable.
+## The story: Project Atlas
 
-| Week | Core concepts | Build | Interview evidence |
-|---|---|---|---|
-| 1 | Scope, closures, nonlocal, references, mutability, itertools | CLI telemetry and metric tracker | Explain reference semantics and closure binding |
-| 2 | Dataclasses, Protocol, generics, ParamSpec, static typing | Typed configuration and adapter engine | Defend static types versus runtime validation |
-| 3 | Generators, yield, yield from, context managers, streaming | O(1)-memory JSONL batch processor | Estimate memory and failure behavior |
-| 4 | Decorators, wraps, retry, tracing, sync/async wrappers | Typed retry and telemetry decorator | Explain retries, cancellation, and observability |
-| 5 | Event loop, TaskGroup, cancellation, semaphores, queues | Concurrent API data aggregator | Prevent blocking and unmanaged tasks |
-| 6 | FastAPI, Pydantic, logging, exceptions, secrets, test doubles | Resilient asynchronous service | Define API contracts, timeout, and degradation |
-| 7 | pytest, fixtures, mocking, coverage, profiling, benchmarks | Test and optimize the async service | Debug a slow or flaky workload |
-| 8 | Python code review, SQL integration, system design, STAR stories | Portfolio repository and mock interview | Implement, test, explain, and defend a trade-off |
+A fictional bank finds that its risk reports do not reconcile. You trace the source data, make the analytics platform reliable, evaluate models, and give analysts a governed AI assistant. Each phase adds a capability and a portfolio artifact to explain in an interview.
 
-### Daily 90-Minute Loop
-1. **10 min — Recall:** Explain yesterday's 3 concepts without notes.
-2. **25 min — Learn:** Read one lesson or one focused official reference section.
-3. **35 min — Build:** Implement from scratch, then add one edge-case test.
-4. **10 min — Drill:** Answer one technical and one leadership question aloud.
-5. **10 min — Reflect:** Save the entry in AXIOM's **Daily Notes** page.
+| Phase | Plot | Evidence |
+|---|---|---|
+| 1. Reconcile the numbers | An audit challenges a KPI | SQL portfolio, metric glossary, data model |
+| 2. Repair the pipeline | Overnight processing loses records | Tested Python/PySpark pipeline, Fabric/Azure design |
+| 3. Explain the risk score | Stakeholders challenge model quality | Statistics/model notebook, evaluation and limitations |
+| 4. Ground the answers | Analysts need authorized policy answers | Prompt/context versions, RAG prototype and retrieval tests |
+| 5. Bound the assistant | The assistant requests data and tools | Harness, read-only tools, MCP design, threat model |
+| 6. Defend the system | Reviewers ask for operational proof | Evaluation, LLMOps, runbook, architecture defense |
+| 7. Lead the transformation | Leaders ask for measurable outcomes | BI/leadership cases, polished portfolio, interview evidence |
 
-### Advance Gate
-Advance to the next week only when you can:
-- write the core implementation from memory;
-- test success, failure, cancellation, and boundary cases;
-- explain memory/time complexity;
-- name a better and worse alternative;
-- communicate the result to a technical and executive audience.
+Use **synthetic, public, or explicitly authorized data only**. Do not place employer, customer, employee, or production banking data in this repository or send it to an unapproved model/API.
 
----
+## Priorities: depth before tool collecting
 
-## 🏗️ Capstone Project Architecture: "English Tutor for Hindi Speaker"
+- **P0 — build and defend:** advanced SQL, Python engineering, PySpark/Spark, Fabric/Azure, data quality, prompt/context/harness engineering, RAG, system design, security, evaluation, and senior communication.
+- **P1 — understand and apply:** statistics, classical ML, PyTorch, NLP, Transformers, Stanford CS336, agents, MCP, and LLMOps. Follow CS336 in parallel rather than waiting for perfect prerequisites.
+- **P2 — compare selectively:** Dask, Polars, multiple vector databases, agent frameworks, and AWS/GCP equivalents. Go deeper only when a workload or target role warrants it.
 
-Your capstone is not an afterthought—it evolves through **6 progressive phases**:
+Prefer hands-on work to collecting certificates. Learn Spark deeply before investing significant time in Scala; learn only the deployment, container, API, and CI/CD depth required to ship dependable AI applications. Finish the current GenAI course rather than repeatedly switching courses.
 
-```
-Month 1: Phase 1 ──► Async Bilingual Vocabulary & Idiom Cache (AsyncIO + Redis)
-Month 2: Phase 2 ──► Hindi Learner Level Classifier & Interactive Diagnostic Web App (Streamlit)
-Month 3: Phase 3 ──► Transformer-Powered Hindi-English Grammar Explainer & Correction Engine
-Month 4: Phase 4 ──► Curated Bilingual Knowledge Base RAG (Hybrid Search + Redis Semantic Cache)
-Month 5: Phase 5 ──► Autonomous Multi-Agent Role-Play Tutor with Voice (Whisper STT + TTS)
-Month 6: Phase 6 ──► Full Production Deployment (Flask API Backend + Streamlit UI + Docker)
-```
+## The January-December 2027 roadmap
 
----
+The source curriculum is organized around four quarterly themes. The monthly sequence below provides a practical order; use fifth calendar weeks and missed sessions for revision, recovery, or interview practice.
 
-## 📅 The 6-Month Week-by-Week Curriculum
+| Month | Story and focus | Monthly evidence |
+|---|---|---|
+| **January — Find the source of the numbers** | SQL fundamentals, advanced queries, business grain, banking cases | Timed SQL portfolio and KPI definitions |
+| **February — Make the analysis maintainable** | Python fundamentals through advanced features, internals, testing, APIs and software engineering | Tested Python data loader/API and coding notes |
+| **March — Stop losing records** | ETL/ELT, PySpark, Spark architecture/tuning, streaming concepts, Fabric/Azure foundations; start PyTorch and CS336 alongside | Incremental synthetic risk pipeline and Fabric/Azure architecture |
+| **April — Measure risk responsibly** | Mathematics, statistics, supervised/unsupervised ML, model evaluation and practical banking use cases | Reproducible risk-model notebook with baseline and error analysis |
+| **May — Understand language models** | Deep learning, PyTorch, NLP, Transformers, tokenization, Hugging Face and CS336 lectures/selected exercises | Small model/attention exercise and model-internals explanation |
+| **June — Ground the first assistant** | LLM application basics, prompt/context/harness engineering, embeddings, RAG, vector search, LangChain/LangGraph concepts | Working HR Analytics Assistant prototype, retrieval benchmark and architecture note |
+| **July — Add bounded agent workflows** | Agent fundamentals, workflow-vs-agent choices, state, memory, tool calling and LangGraph | Bounded assistant with documented step limits and tool contracts |
+| **August — Connect protocols safely** | MCP, agent integration, selected multi-agent patterns, authentication, authorization, approvals and audit | MCP integration/demo with read-only controls and threat model |
+| **September — Prove quality and readiness** | LLM evaluation, LLM-as-a-judge, LLMOps, observability, distributed systems and AI governance | Versioned evaluation framework, traces, architecture diagrams and production-readiness review |
+| **October — Design the enterprise system** | Advanced system design, distributed systems, data/application/AI architecture, reliability, security, cost and trade-offs | Defended end-to-end architecture for HR and banking AI use cases |
+| **November — Turn experience into leadership evidence** | BI/analytics leadership, stakeholder cases, mentoring, ownership, banking use cases and portfolio documentation | Two or three polished project write-ups and leadership STAR stories |
+| **December — Prove readiness** | Timed SQL/Python/PySpark/GenAI mocks, senior design loops, CV/GitHub refinement and India/Germany/Europe role research | Updated CV, interview repository, role shortlist and final demos |
 
-```
-MONTH 1: Probability, Statistics, Async Python & Redis Architecture
-MONTH 2: Classical Machine Learning from Scratch, Metrics & Streamlit UIs
-MONTH 3: Deep Learning, PyTorch & Transformer Architectures (Attention Deep-Dive)
-MONTH 4: Production RAG, Embeddings, Vector Search & Redis Caching
-MONTH 5: Agentic AI, ReAct Loops, Tool-Use & Multi-Agent Orchestration
-MONTH 6: Production Hardening, Evals, Flask API Deployment & Capstone Launch
-```
+### First-six-month interview checkpoint
 
----
+By the end of June, aim to demonstrate—not merely describe—advanced SQL, maintainable Python, a PySpark/Spark pipeline, Fabric/Azure design, a model-evaluation exercise, and a grounded RAG assistant with prompt/context/harness decisions documented. Complete timed coding and system-design mocks and identify gaps. This is an interview-readiness checkpoint, not a guarantee of mastery or employment; continue the full-year plan afterward.
 
-### 🗓️ MONTH 1: Probability, Intuitive Stats, Async Python & Redis
+## The four quarterly chapters
 
-#### Week 1: Probability Foundations & Bayesian Thinking
-- **Topics**: Sample spaces, axioms, conditional probability, Law of Total Probability. Bayes' Theorem, Priors, Likelihoods, Posteriors. The False Positive Paradox.
-- **ML & Agent Connection**: Naive Bayes, Bayesian belief state updating in agents when tool calls fail.
-- **Reading**:
-  - *Information Theory, Inference, and Learning Algorithms* (David MacKay) — Chapters 1 & 2.
-  - *Think Bayes* (Allen Downey) — Chapters 1-3.
-- **Assignment 1.1**: Write a Bayesian inference simulator calculating updated disease/spam probability across sequential tests.
+### Quarter 1 — January-March: engineering fundamentals
 
-#### Week 2: Distributions & Information Theory
-- **Topics**: Discrete (Bernoulli, Binomial, Poisson). Continuous (Uniform, Gaussian, Exponential, Beta distribution as prior over probabilities). Shannon Entropy, Cross-Entropy, KL Divergence.
-- **ML & Agent Connection**: Cross-entropy loss derivation, temperature sampling in LLMs, perplexity.
-- **Reading**:
-  - *Deep Learning* (Goodfellow et al.) — Chapter 3: Probability and Information Theory.
-  - *Visual Information Theory* (Chris Olah's Blog).
-- **Assignment 1.2**: Implement Shannon Entropy, Cross-Entropy, and KL Divergence from scratch in NumPy.
+Prioritize advanced SQL, Python, PySpark, Spark architecture, Fabric/Azure, data quality, and practical ETL. Start PyTorch fundamentals and Stanford CS336 lectures in parallel; begin Raschka's book. Deliver an SQL interview portfolio, Python exercises, PySpark ETL pipeline, Fabric pipeline design/implementation, and CS336 lecture notes.
 
-#### Week 3: Estimation, Hypothesis Testing & Limit Theorems
-- **Topics**: Mean, Variance, Covariance, Correlation. Law of Large Numbers (LLN), Central Limit Theorem (CLT). Maximum Likelihood Estimation (MLE) vs Maximum A Posteriori (MAP). Hypothesis testing, p-values, Type I/II errors.
-- **ML & Agent Connection**: OLS and Logistic Regression as MLE; A/B testing prompt variants for LLM agents.
-- **Reading**:
-  - *All of Statistics* (Larry Wasserman) — Chapters 5 & 9.
-- **Assignment 1.3**: Simulate CLT by sampling non-normal distributions; write an analytical MLE solver for normal distribution parameters.
+### Quarter 2 — April-June: LLM and GenAI engineering
 
-#### Week 4: Async Python (`asyncio`) & Redis Fundamentals
-- **Topics**: The Python Event Loop, coroutines, `async`/`await`, `asyncio.gather()`, `asyncio.Queue`, async context managers. Redis data structures: Strings, Hashes, Lists, Sets, Sorted Sets, TTL keys, pub/sub.
-- **ML & Agent Connection**: Asynchronous LLM streaming, parallel tool calling in agents, in-memory conversational session caching.
-- **Reading**:
-  - *Using Asyncio in Python* (Caleb Hattingh) — Chapters 1-3.
-  - *Redis in Action* (Josiah Carlson) — Chapters 1 & 2.
-- **🚀 Capstone Milestone Phase 1**:
-  - Build an async service that fetches English-Hindi vocabulary definitions and idioms, with a Redis cache layer for $O(1)$ sub-millisecond retrieval and session TTL.
+Study statistics/ML as the risk-model foundation, then Transformers, Hugging Face, tokenization, LLM internals, RAG, vector databases, LangChain/LangGraph, and prompt/context/harness engineering. Deliver a working RAG application, HR Analytics AI Assistant prototype, retrieval evaluation, and AI architecture documentation.
 
----
+### Quarter 3 — July-September: agentic AI and system architecture
 
-### 🗓️ MONTH 2: Classical Machine Learning & Streamlit UIs
+Study agents, MCP, selected multi-agent systems, evaluation, LLM-as-a-judge, LLMOps, distributed systems, advanced system design, and AI governance. Deliver an enterprise agentic AI prototype, RAG evaluation framework, system architecture diagrams, and production-readiness assessment.
 
-#### Week 5: Linear Models & Optimization Geometry
-- **Topics**: Linear Regression (Normal Equation vs Gradient Descent). Logistic Regression (MLE derivation, Sigmoid, Decision Boundary). Regularization geometry: Why L1 gives diamond-corner sparsity while L2 gives spherical weight shrinkage.
-- **Reading**:
-  - *An Introduction to Statistical Learning (ISLR)* — Chapters 3 & 4.
-- **Assignment 2.1**: Implement vectorized Logistic Regression with L1/L2 penalties from scratch in NumPy.
+### Quarter 4 — October-December: senior-level readiness
 
-#### Week 6: Tree-Based Models & Ensembles
-- **Topics**: Decision Trees (CART, Gini Impurity, Entropy, Pruning). Bagging: Random Forests (feature subspace sampling, Out-Of-Bag error). Boosting: GBDT (pseudo-residuals), XGBoost (2nd order Taylor expansion & Hessian), LightGBM (Histogram + GOSS).
-- **Reading**:
-  - *Elements of Statistical Learning (ESL)* — Chapter 10: Boosting and Additive Trees.
-  - Chen & Guestrin, *XGBoost: A Scalable Tree Boosting System* (Original Paper).
-- **Assignment 2.2**: Implement a Gini impurity best-split finder and a minimal 2-stage Gradient Boosting regressor in NumPy.
+Deepen enterprise architecture, banking AI use cases, interview practice, leadership case studies, portfolio documentation, GitHub projects, and international job-market research. Deliver two or three polished projects, senior system-design evidence, an updated technical CV, an interview-preparation repository, and a target-role shortlist for India and Germany/Europe.
 
-#### Week 7: Distance Models, Clustering & Evaluation Metrics
-- **Topics**: KNN and Curse of Dimensionality. K-Means++, DBSCAN (density reachability). PCA (Covariance matrix eigendecomposition vs SVD). Metrics: ROC-AUC vs PR-AUC for imbalanced data, F-beta, Calibration curves (Brier score).
-- **Reading**:
-  - *ISLR* — Chapter 12: Unsupervised Learning.
-  - Google Developers: *Classification: ROC Curve and AUC*.
-- **Assignment 2.3**: Code K-Means++ clustering from scratch and plot ROC vs PR curves on a simulated imbalanced dataset.
+## Portfolio projects
 
-#### Week 8: Rapid Prototyping with Streamlit
-- **Topics**: Streamlit architecture: session state (`st.session_state`), reactive reruns, caching (`@st.cache_data`, `@st.cache_resource`), layout components, audio widgets.
-- **Reading**:
-  - Official Streamlit Documentation & State Management Guide.
-- **🚀 Capstone Milestone Phase 2**:
-  - Build a responsive Streamlit diagnostic web app for your wife: A 10-question adaptive English assessment test (Grammar, Vocabulary, Hindi-to-English translation) with instant feedback and score tracking.
+Build progressively from banking, technology-controls, and people-analytics experience. Use synthetic or authorized data; publish only sanitized examples.
 
----
+1. **Banking Risk Analytics Platform:** transaction ingestion, PySpark processing, incremental ETL, data quality, risk indicators, data model, anomaly detection, and reporting.
+2. **Enterprise HR Analytics AI Assistant:** Fabric ETL, curated HR layer, semantic search/RAG, natural-language-to-SQL prototype, LLM integration, access control, PII protection, evaluation, and monitoring.
+3. **Employee Survey Intelligence:** multilingual comment processing, embeddings, sentiment/topic analysis, clustering, manager-level analysis, summaries, and validation.
+4. **Enterprise Agentic AI Assistant:** LangGraph, read-only SQL tools, RAG, MCP, context management, human approval, traces, and LLM-as-a-judge evaluation.
+5. **AXIOM AI Tutor:** continue this repository with SQL/Python/PySpark/Hugging Face/GenAI/CS336/system-design learning, personalized plans, exercises, interview questions, progress tracking, and knowledge assessments.
 
-### 🗓️ MONTH 3: Deep Learning, PyTorch & Transformers
+## Stanford CS336 and reading
 
-#### Week 9: Deep Learning Foundations & PyTorch Mechanics
-- **Topics**: Multi-Layer Perceptrons, computational graphs, Autograd in PyTorch, custom `nn.Module`, Loss functions, Optimizers (SGD with momentum, Adam, AdamW weight decay).
-- **Reading**:
-  - *Deep Learning with PyTorch* (Stevens et al.) — Chapters 3-5.
-  - Karpathy's *Micrograd* video & walkthrough.
-- **Assignment 3.1**: Build a neural net autograd engine or train a custom PyTorch model for text classification.
+Continue CS336 lectures throughout the year. Follow its language-modeling sequence—tokenization, Transformers/attention, training data, optimization, GPU/distributed computation, scaling, and evaluation—and select assignments as PyTorch/math foundations improve. Do not block the interview checkpoint on advanced GPU kernels.
 
-#### Week 10: Sequence Models to Attention
-- **Topics**: Limitations of RNNs/LSTMs (vanishing gradient, sequential bottleneck). The Attention mechanism intuition. Scaled Dot-Product Attention:
-  $$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V$$
-- **Reading**:
-  - Vaswani et al., *Attention Is All You Need* (2017).
-  - *The Illustrated Transformer* by Jay Alammar.
-- **Assignment 3.2**: Code Scaled Dot-Product Attention and Multi-Head Attention from scratch using pure PyTorch tensors.
+Use the recommended Raschka book as a steady companion, and add technical or leadership reading relevant to the active monthly project. Read 20-30 minutes before sleep when practical; retention and application matter more than page counts.
 
-#### Week 11: The Complete Transformer Architecture
-- **Topics**: Tokenization (Byte-Pair Encoding, WordPiece). Positional Encodings (Sinusoidal, RoPE - Rotary Position Embeddings). LayerNorm vs RMSNorm. Encoders (BERT), Decoders (GPT), Encoder-Decoder (T5).
-- **Reading**:
-  - *Speech and Language Processing* (Jurafsky & Martin) — Chapter on Transformers & LLMs.
-  - Karpathy's *Let's build GPT: from scratch, in code*.
-- **Assignment 3.3**: Assemble a mini-decoder Transformer in PyTorch capable of character-level or token-level generation.
+## Monthly review and scope control
 
-#### Week 12: Modern LLM Foundations & Fine-Tuning
-- **Topics**: Pre-training, Supervised Fine-Tuning (SFT), Parameter-Efficient Fine-Tuning (PEFT, LoRA, QLoRA). Prompt engineering patterns (Few-shot, Chain-of-Thought).
-- **Reading**:
-  - Hu et al., *LoRA: Low-Rank Adaptation of Large Language Models*.
-  - Wei et al., *Chain-of-Thought Prompting Elicits Reasoning in Large Language Models*.
-- **🚀 Capstone Milestone Phase 3**:
-  - Build a Hindi-to-English Grammar Explainer engine: Takes an incorrect English sentence written by a Hindi speaker (e.g. *"I am having two brothers"* or *"She did not came yesterday"*), explains the error in clear Hindi, and provides the corrected version with an audio phonetics guide.
+At each month-end, record what was built, tested, explained, and still weak. Adjust the next month against current target-role requirements. Do not study every module simultaneously, over-specialize in DevOps, or treat course completion as competency.
 
----
+## The one-hour daily routine
 
-### 🗓️ MONTH 4: Production RAG & Vector Systems (Azure AI Search + Redis)
+The seven-day rotation below matches the available time; if a day is missed, move the session rather than doubling the workload.
 
-#### Week 13: Ingestion, Chunking & Embeddings
-- **Topics**: Chunking strategies (Fixed, Recursive character, Semantic chunking, Document hierarchy). Embedding models (Sentence-Transformers, Azure OpenAI text-embedding-3-small, multilingual English/Hindi). Vector distance metrics (Cosine, Dot-Product, L2).
-- **Cloud Tool**: Azure AI Search index setup / local Redis Vector Store.
-- **Reading**:
-  - Pinecone / Weaviate: *Chunking Strategies for LLM Applications*.
-  - MTEB (Massive Text Embedding Benchmark) Leaderboard.
-- **Assignment 4.1**: Benchmark 3 chunking strategies on a 50-page English grammar reference book and evaluate retrieval precision.
+| Day | One-hour focus |
+|---|---|
+| Monday | Advanced SQL and one timed query |
+| Tuesday | Python or PySpark implementation |
+| Wednesday | SQL case plus interview explanation |
+| Thursday | GenAI course and one small implementation |
+| Friday | Stanford CS336 lecture/notes |
+| Saturday | System design plus PySpark/data architecture |
+| Sunday | CS336 revision, weekly recap, and AI Tutor progress update |
 
-#### Week 14: Vector Indexing & Hybrid Search
-- **Topics**: Vector indexing: Flat vs IVF (Inverted File) vs HNSW (Hierarchical Navigable Small World). Hybrid Search: Combining Dense Semantic Vectors with Sparse Lexical BM25 search with Reciprocal Rank Fusion (RRF). Azure AI Search semantic ranker mechanics.
-- **Reading**:
-  - Malkov & Yashunin, *Efficient and robust approximate nearest neighbor search using HNSW*.
-  - LangChain / LlamaIndex Hybrid Search Whitepapers.
-- **Assignment 4.2**: Implement BM25 + Dense vector search with Reciprocal Rank Fusion (RRF) from scratch.
+Optional: 20-30 minutes of book reading before sleep. Every week should leave one coding artifact, one SQL problem set, one explained concept, and a brief revision note. Prefer finishing the current GenAI course over repeatedly switching courses.
 
-#### Week 15: Advanced RAG Patterns & Re-ranking
-- **Topics**: Cross-Encoder Re-ranking (Cohere / BGE-Reranker). Contextual Compression, Query Expansion, HyDE (Hypothetical Document Embeddings).
-- **Reading**:
-  - Yan et al., *Corrective Retrieval Augmented Generation (CRAG)*.
-  - Asai et al., *Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection*.
-- **Assignment 4.3**: Build a Cross-Encoder re-ranking pipeline and measure the reduction in irrelevant context passed to the LLM.
+## LinkedIn role signal checked on 18 December 2026
 
-#### Week 16: Redis Semantic Caching & Microsoft Fabric Lakehouse Integration
-- **Topics**: Redis as a Vector Database (RediSearch). Semantic caching (caching LLM responses based on query embedding similarity $> 0.92$). Connecting data assets via Microsoft Fabric / OneLake for offline evaluation and analytics.
-- **Cloud Tool**: Azure Cache for Redis + Microsoft Fabric Delta Tables.
-- **Reading**:
-  - Redis Official Guide: *Vector Search and Semantic Caching with Redis*.
-  - Microsoft Learn: *Microsoft Fabric OneLake Architecture & Delta Parquet*.
-- **🚀 Capstone Milestone Phase 4**:
-  - Construct the English Tutor's Bilingual Knowledge Base: Ingest curated Hindi-English grammar rules, colloquial phrases, and common Indian English false-friends. Add Redis semantic caching so repeated questions return in $<5\text{ms}$ with zero LLM API costs.
+These are public LinkedIn posting snapshots, not a statistical survey. LinkedIn displays relative posting ages; listings can change or close. The curriculum translates repeated capabilities rather than copying job-description text.
 
----
+| Posting snapshot | Visible signal and curriculum implication |
+|---|---|
+| [Analytics and Modeling Lead — Accenture in India](https://in.linkedin.com/jobs/view/analytics-and-modeling-lead-at-accenture-in-india-4501042867) — Mumbai, shown as 1 week ago | Senior analytics remains a strong pathway: 12+ years, BI/KPI design, semantic models, data quality, modeling, access security, cross-team decisions and mentoring. The posting names Qlik Sense and Databricks; validate specific tools against each target role instead of assuming they are universal. |
+| [Lead AI/ML Engineer — Optum India](https://in.linkedin.com/jobs/view/lead-ai-ml-engineer-at-optum-india-4492461685) — Hyderabad, shown as 4 weeks ago | Calls for production ML and GenAI/RAG/prompting/agents, Python, cloud, data engineering, MLOps/CI/CD, monitoring, governance, privacy/security, stakeholder work and technical leadership. |
+| [Lead Agentic AI Engineer — AiFA Labs](https://in.linkedin.com/jobs/view/lead-agentic-ai-engineer-at-aifa-labs-4484507624) — Hyderabad, shown as 1 month ago | Emphasizes Python, cloud, ML/DL/NLP/GenAI/agents, API frameworks, rapid prototyping, client engagement and mentoring. Treat framework lists as examples, not a reason to learn every framework. |
+| [Lead Private AI Architect — NTT DATA Europe & Latam](https://de.linkedin.com/jobs/view/lead-private-ai-architect-w-m-x-genai-llm-enterprise-ai-platforms-at-ntt-data-europe-latam-4492561547) — Munich, shown as 5 days ago | The public Germany listing confirms demand for enterprise/private AI platform architecture titles. LinkedIn throttled the detail page during review, so no skill requirements are inferred from the title. |
+| [Data Platform Architect — GFT Technologies](https://de.linkedin.com/jobs/view/data-platform-architect-w-m-d-at-gft-technologies-4498539179) — Stuttgart, shown as 1 week ago | The public listing confirms a current Germany data-platform architecture role. Its detail page was unavailable during review; use it as a market signal, not evidence for specific technologies. |
 
-### 🗓️ MONTH 5: Agentic AI, ReAct Loops & Multi-Agent Teams
+**What this changes:** keep analytics/BI and banking-domain storytelling in the plan while adding the production AI skills visible in lead AI postings. P0 therefore includes SQL/Python/data platforms plus RAG, prompt engineering, evaluation, cloud/MLOps, privacy, and leadership. Re-check roles monthly; requirements and availability move quickly.
 
-#### Week 17: The Core Agent Loop from Scratch
-- **Topics**: The anatomy of an Agent: `Thought ➔ Action (Tool Call) ➔ Observation ➔ Reflection`. ReAct framework. Tool definition using JSON Schemas. Writing a raw ReAct loop in pure Async Python without any frameworks.
-- **Reading**:
-  - Yao et al., *ReAct: Synergizing Reasoning and Acting in Language Models*.
-  - OpenAI / Anthropic Function Calling API Specifications.
-- **Assignment 5.1**: Code an async CLI ReAct agent from scratch with 3 tools (Dictionary Lookup, Calculator, Weather) with full error recovery.
+## Senior interview tracks
 
-#### Week 18: Agent Memory & Planning
-- **Topics**: Memory architectures: Short-term buffer, summary memory, vector long-term memory, Entity Memory. Planning: Plan-and-Solve, Tree-of-Thoughts (ToT) search, Reflexion (self-critique and backtracking).
-- **Reading**:
-  - Shinn et al., *Reflexion: Language Agents with Verbal Reinforcement Learning*.
-  - Yao et al., *Tree of Thoughts: Deliberate Problem Solving with Large Language Models*.
-- **Assignment 5.2**: Implement a self-correcting agent that detects its own syntax or grammatical errors and retries before returning an answer.
+- **SQL and analytics:** complex queries, modeling, data quality, KPI semantics, analytical cases and business impact.
+- **Python/PySpark:** coding, API/service design, testing, memory/performance, Spark execution, skew and recovery.
+- **ML/AI:** baselines, metrics, model limitations, LLM prompting/context/RAG, agents/tool boundaries, evaluation and production.
+- **System design:** requirements, data flow, scale, reliability, security, cost, governance, rollout and alternatives.
+- **Leadership:** stakeholder alignment, architecture decisions, mentoring, delivery ownership, risk, and communicating results to executives.
 
-#### Week 19: Multi-Agent Orchestration & State Machines
-- **Topics**: Multi-Agent topologies: Hierarchical Supervisor-Worker, Peer Debate / Consensus. State machines for agents: Nodes, conditional edges, cyclic loops, Human-in-the-Loop approvals (LangGraph / AutoGen architecture principles).
-- **Reading**:
-  - Wu et al., *AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation*.
-  - LangGraph Conceptual Architecture Guides.
-- **Assignment 5.3**: Build a 2-agent debate system (Tutor Agent + Grammar Critic Agent) verifying and scoring an essay.
+For each answer, lead with constraints, state the recommendation, compare alternatives, then explain operational risk and measurable outcomes.
 
-#### Week 20: Speech Interface & Audio Integration
-- **Topics**: Audio pipeline: OpenAI Whisper (Speech-to-Text), Text-to-Speech (TTS with natural pacing and pronunciation guides). Streaming audio chunks asynchronously.
-- **Reading**:
-  - Radford et al., *Robust Speech Recognition via Large-Scale Weak Supervision (Whisper Paper)*.
-- **🚀 Capstone Milestone Phase 5**:
-  - Assemble the Autonomous Multi-Agent English Tutor:
-    - **Voice Ear**: Listens to your wife speaking English via Whisper.
-    - **Tutor Agent**: Analyzes grammar, pronunciation, and flow.
-    - **Hindi Explainer Agent**: Explains subtle mistakes in conversational Hindi.
-    - **Role-Play Agent**: Simulates scenarios (e.g. "Ordering at a Café in London", "Parent-Teacher Meeting", "Job Interview").
+## Mastery levels for AXIOM
 
----
+- **L0 — Awareness:** recognize the term and its use.
+- **L1 — Beginner:** explain the basic idea with an example.
+- **L2 — Intermediate:** solve standard exercises and identify common pitfalls.
+- **L3 — Advanced:** implement, test edge cases, tune performance, and explain trade-offs.
+- **L4 — Professional implementation:** ship with security, observability, governance, rollback and measurable quality.
+- **L5 — Architecture and leadership:** make cross-system decisions, explain risks to stakeholders, mentor others, and defend the design under changed constraints.
 
-### 🗓️ MONTH 6: Production Hardening, Azure Deployment, Bash/DevOps & Lead Role Polish
-
-#### Week 21: Production Flask / FastAPI Backend & Pragmatic Bash
-- **Topics**: Designing production async endpoints: Server-Sent Events (SSE) for streaming LLM tokens, WebSockets for live voice chat. Rate limiting with Redis Token Bucket.
-- **Lead DevOps / Bash Skills**: Writing bulletproof bash entrypoint scripts (`set -euo pipefail`), process monitoring (`ps aux`, `kill`, `htop`, `systemctl`), log diagnostics (`grep`, `awk`, `sed`, `jq`), curl testing scripts.
-- **Reading**:
-  - Flask 3.x / FastAPI async documentation.
-  - *Bash Guide for Beginners & Production Shell Scripting Best Practices*.
-- **Assignment 6.1**: Build an async REST API with SSE streaming, Redis rate-limiting, and an automated bash test suite using `curl` and `jq`.
-
-#### Week 22: LLM & Agent Evaluation Harnesses
-- **Topics**: Why vibe-checking fails. RAG Triad (Faithfulness, Answer Relevance, Context Precision). LLM-as-a-judge with structured evaluation rubrics. Benchmarking agent trajectory accuracy and loop termination.
-- **Reading**:
-  - TruLens & Ragas Evaluation Framework Documentation.
-  - Chip Huyen, *Building LLM applications for production*.
-- **Assignment 6.2**: Write an automated test suite evaluating the English Tutor on 50 standard Hindi-English translation and grammar edge cases.
-
-#### Week 23: Guardrails, Azure Cloud Deployment & Containerization
-- **Topics**: Jailbreak prevention, prompt injection defenses, PII masking. Dockerizing Python + Redis + Streamlit/Flask with multi-stage builds.
-- **Cloud Deployment**: Deploying the containerized app to **Azure Container Apps** or **Azure App Service** using Azure CLI (`az containerapp up`) under the Azure Student subscription.
-- **Reading**:
-  - OWASP Top 10 for Large Language Model Applications.
-  - Microsoft Learn: *Deploy containerized apps to Azure Container Apps*.
-- **Assignment 6.3**: Write a Dockerfile and an automated bash deployment script to publish your image and deploy to Azure.
-
-#### Week 24: Final Capstone Launch & Lead Interview Portfolio
-- **Topics**: End-to-end integration, performance optimization, live testing session with your wife, vocabulary mastery tracking dashboard, error trend analysis over time.
-- **Lead Role Interview Preparation**: System design walkthroughs ("Design a real-time multilingual AI voice agent at scale"), answering trade-off questions (Latency vs Cost, Dense vs Hybrid search, Local vs Cloud models).
-- **🚀 Final Capstone Deliverable**:
-  - **Complete "Vani / Saheli" English Tutor Application**:
-    - Live audio conversation + text chat.
-    - Real-time Hindi explanations of English idioms and grammar.
-    - Interactive Streamlit frontend backed by an Async Flask + Redis service hosted live on Azure!
-
----
-
-## 📂 Workspace Project Structure
-
-```
-ai/
-├── CURRICULUM.md                     # This 6-Month Master Blueprint
-├── notes/                            # Theoretical notes & derivations
-│   ├── 01_stats_and_async/
-│   ├── 02_classical_ml/
-│   ├── 03_transformers/
-│   ├── 04_rag_systems/
-│   ├── 05_agentic_ai/
-│   └── 06_production_deployment/
-├── assignments/                      # Weekly hands-on code challenges
-└── capstone_english_tutor/           # The 6-Phase Capstone Application
-    ├── phase1_async_vocab_cache/
-    ├── phase2_diagnostic_app/
-    ├── phase3_grammar_engine/
-    ├── phase4_rag_knowledge_base/
-    ├── phase5_multi_agent_tutor/
-    └── phase6_production_app/
-```
+Mark a topic mastered only after conceptual explanation, practical work, problem-solving, and interview/design reasoning—not after watching a video. AXIOM should adapt explanations and exercises to these levels, track weak areas, use spaced revision, and distinguish knowledge from demonstrated competency.

@@ -1,8 +1,11 @@
 # 👤 Engineer Profile & Tech Ecosystem
 
-**Target Goal**: Lead AI / ML Engineer (Interview-Ready in 6 Months)  
-**Primary Language**: Python (Advanced, AsyncIO)  
-**Target Capstone**: "Vani / Saheli" — Autonomous Voice & Text English Tutor for Hindi Speakers  
+**Career Goal**: Transition from experienced banking analytics into senior AI and Data leadership while preserving strong analytics-career options.
+**Target Roles**: Lead Analytics Consultant, Lead Data Scientist (Applied AI), Lead AI Engineer, AI/Data Architect, Enterprise AI Lead.
+**Target Regions**: India, Germany, and Europe.
+**2027 Focus**: A twelve-month, one-hour-per-day curriculum, with an interview-readiness checkpoint in June and deeper AI/architecture work through December.
+**Primary Portfolio**: Project Atlas — a synthetic-data banking risk analytics platform extended with a governed enterprise AI assistant. Continue AXIOM as the learning, assessment, and progress-tracking product.
+**Primary Language**: Python, with SQL and PySpark as core interview skills.
 
 ---
 
@@ -17,29 +20,28 @@
 
 ---
 
-## 🎯 Target Role: Lead / Staff AI Engineer Competency Matrix
+## 🎯 Target Role: Senior Banking Analytics and AI/Data Leadership
 
-To be hired as a **Lead / Staff AI Engineer**, interviews assess you on 4 distinct pillars beyond raw coding:
+The target role set spans analytics leadership, applied AI, AI engineering, and enterprise data/AI architecture. Interviews assess engineering depth and business leadership:
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│ 1. Architecture & ML System Design (40%)               │
-│    - RAG topologies, Vector Search latency & scaling   │
-│    - Multi-Agent state machines & reliability          │
-│    - Cloud infra: Azure App Services vs Container Apps │
+│ 1. Analytics & Data Engineering                         │
+│    - Advanced SQL, data modeling, metrics and BI        │
+│    - Python, PySpark, Spark, Fabric and data quality    │
 ├────────────────────────────────────────────────────────┤
-│ 2. Production Engineering & Async Systems (25%)        │
-│    - AsyncIO event loops, streaming SSE, WebSockets    │
-│    - Caching layers (Redis), Rate-limiting, Queues     │
-│    - Linux / Bash scripting, Docker multi-stage builds │
+│ 2. Applied AI & Engineering                             │
+│    - ML/statistics, Transformers, RAG and tool use      │
+│    - Prompt, context and harness engineering            │
 ├────────────────────────────────────────────────────────┤
-│ 3. Core Science & First-Principles Rigor (20%)         │
-│    - Statistical intuition (Bayes, distributions, CLT) │
-│    - Transformers (Attention math, RoPE, KV cache)     │
-│    - Metric selection (ROC-AUC vs PR-AUC, calibration) │
+│ 3. Enterprise Architecture & Operations                 │
+│    - Azure/Fabric, reliability, security and governance │
+│    - Evaluation, observability, cost and deployment     │
 ├────────────────────────────────────────────────────────┤
-│ 4. Technical Leadership & Evaluation (15%)             │
-│    - LLM-as-a-judge, Guardrails, Cost optimization     │
-│    - Enterprise data governance (Fabric / OneLake)     │
+│ 4. Leadership & Business Impact                         │
+│    - Stakeholder alignment and decision ownership       │
+│    - Mentoring, risk management and clear storytelling  │
 └────────────────────────────────────────────────────────┘
 ```
+
+See [`CURRICULUM.md`](CURRICULUM.md) for the January-December sequence, portfolio evidence, and dated LinkedIn posting signals. Never use employer, customer, or employee production data in public projects.

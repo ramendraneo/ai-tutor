@@ -73,6 +73,7 @@ with st.sidebar:
     st.markdown("### 🗺️ Kahan Chalna Hai?")
     NAV_OPTIONS = [
         "🏠 Dashboard (Carrom Board)",
+        "📖 2027 Story Curriculum",
         "🏗️ System Design",
         "🐍 Python 8-Week Plan",
         "📝 Daily Notes",
@@ -97,15 +98,19 @@ with st.sidebar:
     # Dashboard card click se aaya navigation target selectbox render hone se pehle apply karte hain
     if "nav_page" not in st.session_state:
         st.session_state.nav_page = NAV_OPTIONS[0]
+    elif st.session_state.nav_page == "📖 6-Month Story Curriculum":
+        st.session_state.nav_page = "📖 2027 Story Curriculum"
     if "pending_nav" in st.session_state:
         target_nav = st.session_state.pop("pending_nav")
+        if target_nav == "📖 6-Month Story Curriculum":
+            target_nav = "📖 2027 Story Curriculum"
         if target_nav in NAV_OPTIONS:
             st.session_state.nav_page = target_nav
 
     page = st.selectbox("Select module:", NAV_OPTIONS, key="nav_page", label_visibility="collapsed")
     st.markdown("---")
     st.markdown(
-        '<div style="color:#78350f;font-size:12px;font-weight:800;text-align:center;">AXIOM v3.0 · Hinglish Carrom Edition<br>Target: Vani AI Tutor Capstone 🚀</div>',
+        '<div style="color:#78350f;font-size:12px;font-weight:800;text-align:center;">AXIOM v3.0 · Hinglish Carrom Edition<br>2027 Banking Analytics → Enterprise AI Plan</div>',
         unsafe_allow_html=True,
     )
 
@@ -115,10 +120,10 @@ with st.sidebar:
 # ═══════════════════════════════════════════════════════════════════════
 
 def render_dashboard():
-    """Main Dashboard render karta hai: Carrom Board, XP bar, 14 Modules aur 6-Month Roadmap."""
+    """Render the study dashboard, module index, and annual Project Atlas roadmap."""
     st.markdown('<div class="hero-title">🎯 AXIOM CARROM AI TUTOR</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="hero-sub">Hinglish Interactive Masterclass · Lead AI &amp; Cloud Architect + Vani Capstone Prep</div>',
+        '<div class="hero-sub">From trusted banking analytics to governed enterprise AI — one build story, all of 2027</div>',
         unsafe_allow_html=True,
     )
     st.markdown("<br>", unsafe_allow_html=True)
@@ -145,31 +150,33 @@ def render_dashboard():
     sessions = d.get("sessions", 1)
     if sessions <= 1:
         axiom_says(
-            "👋 <b>Namaste Boss! AXIOM Carrom Arena mein swagat hai!</b> Yahan modules <b>live 2026 LinkedIn JDs</b> "
-            "(Lead Analytics Consultant, AI Architect &amp; FDE) ke priority order mein reshuffle kiye gaye hain — "
-            "<b>System Design 🏗️</b> sabse upar! Jaise hi saare <b>15 modules</b> pocket kar loge, tum interview &amp; Vani Capstone ke liye 100% ready ho jaoge! 🚀"
+            "👋 <b>Welcome to Project Atlas.</b> A fictional bank's risk reports do not reconcile. You'll trace the "
+            "data, build a governed analytics platform, evaluate a model, and give analysts a safe AI assistant. "
+            "Every chapter ends with something tested that you can defend in a senior interview."
         )
     else:
         axiom_says(
-            f"🔥 <b>Wapas aane ke liye Kudos!</b> Tumhara current rank hai <b style='color:{lvl_color}'>{lvl_name}</b> "
-            f"(<b>{xp} XP</b> · <b>{d.get('kudos_count', 0)} Kudos</b>). Modules <b>LinkedIn JD Priority Order</b> mein sorted hain — shuru karo <b>🏗️ System Design</b> ya kisi bhi module se!"
+            f"🔥 <b>Good to have you back.</b> Your current rank is <b style='color:{lvl_color}'>{lvl_name}</b> "
+            f"(<b>{xp} XP</b> · <b>{d.get('kudos_count', 0)} Kudos</b>). Continue Project Atlas and turn "
+            "each chapter into tested evidence you can explain in an interview."
         )
 
-    # Quick Kudos + Vani Capstone Readiness Bar
+    # Keep activity progress distinct from interview readiness.
     readiness_pct = int(100 * len(done) / TOTAL_MODULES)
     kudos_box(
-        f"<b>Vani / Lead AI Architect Readiness: {readiness_pct}%</b> ({len(done)}/{TOTAL_MODULES} modules done). "
-        "Order reshuffled by 2026 LinkedIn JDs: System Design → Python &amp; SQL → Async &amp; Cloud → PySpark &amp; Fabric → RAG, LLMs, Guardrails &amp; Evals!"
+        f"<b>Module exposure: {readiness_pct}%</b> ({len(done)}/{TOTAL_MODULES} modules complete). "
+        "This is a study-progress indicator, not an interview-readiness guarantee. Readiness comes from "
+        "the weekly builds, tests, system-design walkthroughs, and mock interviews in the curriculum."
     )
 
     st.markdown("---")
     section_header(
         "📚",
-        "15 Core Modules (Ranked by 2026 LinkedIn JDs)",
-        "Lead Analytics Consultant, GenAI Architect & FDE interview priority order — Medium/Hard/Expert quizzes ke saath",
+        "Core Engineering Modules",
+        "Study the concepts through Project Atlas; use the curriculum for weekly sequencing and proof.",
     )
 
-    # 15 modules ranked by live LinkedIn JD frequency & impact
+    # Modules are the subject index; the story curriculum provides the learning sequence.
     TOPIC_META = [
         ("🏗️", "System Design",      "AI Gateways, CDC-to-Vector, ACLs, VPC & FDE",    "#be123c", "system_design", "🏗️ System Design"),
         ("🐍", "Python Core",        "Closures, decorators, generators, typing",       "#10b981", "python_core",   "🐍 Python Core"),
@@ -197,14 +204,20 @@ def render_dashboard():
                 st.rerun()
 
     st.markdown("<br>", unsafe_allow_html=True)
-    section_header("🗓️", "6-Month JD-Aligned Mastery Roadmap → Architect & Vani Capstone", "Reshuffled for Lead Analytics Consultant, AI Architect & FDE interviews")
+    section_header("🗓️", "Project Atlas: twelve months from analytics to enterprise AI", "Each month adds a capability to a fictional bank's governed analytics and AI platform.")
     plan = [
-        ("Month 1", "Core Code & Data Screening", "Python Core, SQL Advanced, AsyncIO, System Design Foundations", "#10b981"),
-        ("Month 2", "Cloud & Lakehouse Engineering", "Azure/GCP/AWS Cloud, PySpark, Microsoft Fabric (OneLake & Direct Lake)", "#0ea5e9"),
-        ("Month 3", "GenAI Control Plane & RAG", "Enterprise AI Gateways, Hybrid RAG, ACLs, Lakehouse CDC Sync", "#8b5cf6"),
-        ("Month 4", "LLMs, Safety & Evals", "Stanford CS25/CS324 Transformers, Guardrails, RAGAS & CI/CD Gates", "#f59e0b"),
-        ("Month 5", "ML Depth & Compute Engines", "ML Revision (MAP/Drift), Polars, Hugging Face Quantization, Dask", "#ef4444"),
-        ("Month 6", "FDE Mock Loops & Vani Launch", "Air-Gapped VPC Cases, System Design Grills & Vani AI Tutor Deploy!", "#be123c"),
+        ("Jan", "Find the source of the numbers", "Advanced SQL, data modeling, KPI definitions, and banking cases.", "#10b981"),
+        ("Feb", "Make the analysis maintainable", "Python, internals, tests, APIs, and software engineering.", "#0ea5e9"),
+        ("Mar", "Stop losing records", "PySpark, Spark, Fabric/Azure, ETL, plus CS336 and PyTorch foundations.", "#8b5cf6"),
+        ("Apr", "Measure risk responsibly", "Statistics, classical ML, evaluation, and practical banking use cases.", "#f59e0b"),
+        ("May", "Understand language models", "PyTorch, NLP, Transformers, Hugging Face, tokenization, and CS336.", "#ef4444"),
+        ("Jun", "Ground the first assistant", "Prompt/context/harness engineering, RAG, vectors, and an HR AI prototype.", "#be123c"),
+        ("Jul", "Add bounded agent workflows", "Agent fundamentals, tool calling, state, limits, and LangGraph.", "#10b981"),
+        ("Aug", "Connect protocols safely", "MCP, approvals, authentication, read-only tools, and audit trails.", "#0ea5e9"),
+        ("Sep", "Prove quality and readiness", "Evaluation, LLMOps, observability, governance, and system architecture.", "#8b5cf6"),
+        ("Oct", "Design the enterprise system", "Distributed systems, AI architecture, reliability, security, and cost.", "#f59e0b"),
+        ("Nov", "Turn experience into leadership", "BI, banking use cases, stakeholder stories, mentoring, and portfolio.", "#ef4444"),
+        ("Dec", "Prove readiness", "Mock interviews, CV/GitHub, polished demos, and role-market research.", "#be123c"),
     ]
     mcols = st.columns(3)
     for i, (m, stage_title, topics, col) in enumerate(plan):
@@ -218,6 +231,10 @@ def render_dashboard():
 </div>""",
                 unsafe_allow_html=True,
             )
+
+    if st.button("📖 Open the full 2027 story curriculum", type="primary"):
+        st.session_state.pending_nav = "📖 2027 Story Curriculum"
+        st.rerun()
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -777,7 +794,7 @@ def render_achievements():
                 )
 
     st.markdown("<br>")
-    section_header("📈", "15 Modules Progress Checklist (JD-Prioritized Launch Checklist)")
+    section_header("📈", "15 Learning Modules: Progress Checklist")
     TOPIC_KEYS = [
         "system_design", "python_core", "sql", "async", "cloud", "pyspark",
         "fabric", "rag", "llm", "guardrails", "llm_eval", "ml",
@@ -847,10 +864,35 @@ def render_code_showcase():
 
 
 # ═══════════════════════════════════════════════════════════════════════
-# 8. PAGE ROUTING (Sidebar selection ke hisab se view render karta hai)
+# 8. SIX-MONTH STORY CURRICULUM
+# ═══════════════════════════════════════════════════════════════════════
+
+def render_story_curriculum():
+    """Render the repository curriculum as the app's 2027 learning path."""
+    st.markdown('<div class="hero-title">📖 Project Atlas: From Analytics to Enterprise AI</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="hero-sub">January-December · one focused hour each day · evidence at every stage</div>',
+        unsafe_allow_html=True,
+    )
+    axiom_says(
+        "Project Atlas uses fictional banking data to connect SQL, PySpark, Fabric, analytics, and governed GenAI. "
+        "Learn the principle, build it, test failure modes, and practise explaining the decision. A completed "
+        "module is exposure—not mastery."
+    )
+    curriculum_path = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "CURRICULUM.md")
+    )
+    with open(curriculum_path, encoding="utf-8") as curriculum_file:
+        st.markdown(curriculum_file.read())
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# 9. PAGE ROUTING (Sidebar selection ke hisab se view render karta hai)
 # ═══════════════════════════════════════════════════════════════════════
 if page == "🏠 Dashboard (Carrom Board)":
     render_dashboard()
+elif page == "📖 2027 Story Curriculum":
+    render_story_curriculum()
 elif page == "🏗️ System Design":
     render_topic_page({}, module=system_design)
 elif page == "🐍 Python 8-Week Plan":

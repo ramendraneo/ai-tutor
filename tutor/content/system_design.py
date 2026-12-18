@@ -1,8 +1,8 @@
 """
-Content: System Design & AI Architecture — Lead Analytics Consultant, AI Architect & FDE Track
+Content: System Design & AI Architecture — Senior Analytics and Enterprise AI Track
 =============================================================================================
-Built from live 2026 LinkedIn Job Descriptions (Lead Analytics Consultant, GenAI Architect,
-and Forward Deployed Engineer at Databricks / Palantir / OpenAI / Anthropic / Big-4 Consulting).
+Interview scenarios reflect common senior analytics, data-platform, and applied-AI design challenges.
+See the dated LinkedIn posting review in the repository's CURRICULUM.md for market context.
 
 Covers:
 - 4-Phase Staff/Architect System Design Framework + Back-of-the-Envelope Capacity Math

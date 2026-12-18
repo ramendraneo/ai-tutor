@@ -1,46 +1,34 @@
-# 🎯 AXIOM — Hinglish Carrom AI Tutor (Lead AI & Cloud Architect Track)
+# AXIOM — Project Atlas Learning Story
 
-**AXIOM** ek interactive, gamified AI Tutor hai jo Python + Streamlit se build kiya gaya hai — **Hinglish interface** aur **Carrom Board + Kudos** game theme ke saath, taaki tum **Lead AI / Cloud Architect** interviews aur apna **Vani / Saheli English Tutor Capstone** confidently ship kar sako!
+AXIOM is a Hinglish-friendly, gamified Streamlit tutor and interview-preparation lab. Its year-long curriculum follows Project Atlas: a fictional bank moves from disputed analytics to a governed enterprise AI assistant.
 
----
+## Run locally
 
-## 🚀 Launch Kaise Karein
+Use the repository's project `.venv`:
 
-PowerShell mein `c:\Users\ramen\OneDrive\Desktop\ai` folder se:
-
-```powershell
-.\start_tutor.ps1
+```bash
+# macOS / Linux
+./.venv/bin/python -m streamlit run tutor/app.py --server.port 8501
 ```
-Ya directly:
+
 ```powershell
+# Windows PowerShell
 .\.venv\Scripts\python.exe -m streamlit run tutor\app.py --server.port 8501
 ```
-Browser mein kholo: **http://localhost:8501**
 
----
+Then open http://localhost:8501.
 
-## 🎮 Carrom & Kudos Game System
-- **Medium Quizzes (`⚪ White Goti`)**: +25 XP + 1 Kudos
-- **Hard Quizzes (`⚫ Black Goti`)**: +40 XP + 2 Kudos
-- **Expert Quizzes (`🔴 Red Queen + Cover`)**: +60 XP + 3 Kudos + Queen Badge!
-- **Ranks**: `🥚 Gully Striker` se lekar `👑 Grand Slam Architect` tak!
-- **Kudos Wall & Badges**: Streak, fast speed (`<10s`), daily notes, aur module completion par badges + Kudos unlock hote hain (`tutor/progress.json` mein auto-save).
+## Learn through the product story
 
----
+Open **2027 Story Curriculum** in the sidebar for the January-December learning plan. The first six months build an interview-ready foundation; the second half deepens agentic AI, production architecture, leadership, and portfolio evidence. Each stage follows the same loop: learn the internals, build a Project Atlas slice, test failure modes, and defend the trade-offs.
 
-## 📚 14 Modules + App Code Viewer
-1. **🐍 Python Core**
-2. **⚡ Async Python**
-3. **☁️ Cloud Architecture (Azure, GCP & AWS)** — Compute, Zero-Secret Managed Identity, Hybrid AI Search, Redis Semantic Cache, FinOps & Multi-Region Failover
-4. **🐻‍❄️ Polars**
-5. **🌊 Dask**
-6. **💥 PySpark**
-7. **🧵 Microsoft Fabric**
-8. **🤖 ML Revision**
-9. **🗄️ SQL Advanced**
-10. **🧠 LLM & Transformers**
-11. **🤗 Hugging Face**
-12. **📚 RAG**
-13. **🛡️ Guardrails**
-14. **📊 LLM Evaluation**
-15. **🛠️ App Code (Comments)**: App ke andar hi commented source files (`app.py`, `gamification.py`, `ui.py`, `cloud_architecture.py`, `quizzes_bank.py`, `theme.css`) inspect karo!
+The path covers advanced SQL, Python, PySpark/Spark, Fabric/Azure, statistics and ML, Transformers/CS336, prompt and context engineering, RAG, harness engineering, agents/MCP, safety, evaluation, observability and deployment. The complete plan, weekly deliverables and interview-readiness scorecard are maintained in [`../CURRICULUM.md`](../CURRICULUM.md).
+
+## Carrom & Kudos
+
+- **Medium quizzes:** +25 XP and a White Goti
+- **Hard quizzes:** +40 XP and a Black Goti
+- **Expert quizzes:** +60 XP and a Red Queen
+- Daily notes, streaks and module completion unlock Kudos and badges.
+
+Gamification tracks practice activity only. Interview readiness is measured by tested builds, system-design walkthroughs, and mock interview performance—not XP or module completion alone.

@@ -16,6 +16,28 @@ html, body, [class*="css"] {
     color: #1e293b;
 }
 
+body,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
+    background-color: #fdf8ef;
+    color: #1e293b;
+}
+
+[data-testid="stHeader"] {
+    background: rgba(253, 248, 239, 0.96);
+    border-bottom: 1px solid #e7dcc8;
+}
+
+[data-testid="stMarkdownContainer"] {
+    color: #1e293b;
+}
+
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li {
+    color: #334155;
+    line-height: 1.65;
+}
+
 /* Default Streamlit chrome ko clean rakhne ke liye hide kiya */
 #MainMenu {visibility: hidden;}
 footer {visibility: hidden;}
@@ -23,6 +45,7 @@ footer {visibility: hidden;}
 /* ── CARROM BOARD WARM IVORY BACKGROUND ── */
 .stApp {
     background: linear-gradient(180deg, #fdf8ef 0%, #f8fafc 45%, #fef9ee 100%);
+    color: #1e293b;
     min-height: 100vh;
 }
 
