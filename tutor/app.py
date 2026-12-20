@@ -92,6 +92,19 @@ from learning_intelligence import (
     save_data,
     scorecard_average,
 )
+from ai_tools_academy import (
+    COURSIV_GUIDES,
+    DAILY_PLAN,
+    TOOLS as AI_ACADEMY_TOOLS,
+    load_progress as load_ai_academy_progress,
+    save_progress as save_ai_academy_progress,
+)
+from career_library import (
+    BOOKS,
+    TOOL_CATEGORIES,
+    load_progress as load_career_progress,
+    save_progress as save_career_progress,
+)
 
 # ── 4. Session State & Daily Login Bonus Initialize Karo ─────────────────────
 init()
@@ -108,6 +121,9 @@ with st.sidebar:
         "📖 2027 Story Curriculum",
         "🧭 Learning Intelligence",
         "🎓 CME295 → CS336 Deep Path",
+        "🧑‍🏫 AI Tools Academy",
+        "📚 Career Bookshelf",
+        "🧰 AI Tools & Engineering Stack",
         "🏗️ System Design",
         "🐍 Python 8-Week Plan",
         "📝 Daily Notes",
@@ -1947,6 +1963,439 @@ def render_learning_intelligence():
         )
 
 
+def _save_local_progress(save_function, progress, success_message, rerun=False):
+    try:
+        save_function(progress)
+    except (OSError, ValueError) as exc:
+        st.error(f"Could not save local progress: {exc}")
+        return False
+    st.success(success_message)
+    if rerun:
+        st.rerun()
+    return True
+
+
+def render_career_bookshelf():
+    """Render the curated reading roadmap and its learner-reported evidence."""
+    st.markdown(
+        '<div class="hero-title">📚 Career Bookshelf & Reading Room</div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        '<div class="hero-sub">Read selectively. Turn each topic into an artifact, '
+        'a test, and an interview explanation.</div>',
+        unsafe_allow_html=True,
+    )
+    try:
+        progress = load_career_progress()
+    except ValueError as exc:
+        st.error(str(exc))
+        return
+
+    completed = set(progress["books_done"])
+    first, second, third = st.columns(3)
+    first.metric("Books with evidence", f"{len(completed)}/{len(BOOKS)}")
+    second.metric("Books catalogued", len(BOOKS))
+    third.metric("AI tool domains", len(TOOL_CATEGORIES))
+    st.progress(len(completed) / len(BOOKS))
+    st.info(
+        "Do not buy the whole list. Completion is learner-reported and requires "
+        "a saved application note; it is not an independently verified credential."
+    )
+
+    selected = st.selectbox(
+        "Choose a book",
+        BOOKS,
+        format_func=lambda book: f"{book['priority']} · {book['title']}",
+        key="career_book_select",
+    )
+    st.markdown(f"### {selected['title']}")
+    st.caption(f"{selected['authors']} · {selected['role']}")
+    learn_tab, apply_tab, evidence_tab = st.tabs(
+        ["What to learn", "Apply in a project", "Interview & evidence"]
+    )
+    with learn_tab:
+        st.markdown("**Focus areas**")
+        for topic in selected["topics"]:
+            st.markdown(f"- {topic}")
+        st.markdown("**Suggested reading strategy**")
+        st.write(selected["reading"])
+    with apply_tab:
+        st.markdown("**Build this artifact**")
+        st.write(selected["apply"])
+        st.markdown("**Suggested definition of done**")
+        st.write(
+            "Create a reproducible artifact, test at least two edge or failure "
+            "cases, and explain assumptions and trade-offs."
+        )
+    with evidence_tab:
+        st.markdown("**Interview challenge**")
+        st.write(selected["interview"])
+        note = st.text_area(
+            "3-2-1 flight log / evidence",
+            value=progress["notes"].get(selected["id"], ""),
+            height=180,
+            key=f"book_note_{selected['id']}",
+            max_chars=10000,
+            placeholder=(
+                "3 ideas from memory; 2 implications for your project; "
+                "1 experiment or open question. Add an artifact path if available."
+            ),
+        )
+        marked_complete = st.checkbox(
+            "I can explain the key ideas and completed an applied artifact",
+            value=selected["id"] in completed,
+            key=f"book_done_{selected['id']}",
+        )
+        if st.button(
+            "Save book evidence", type="primary", key=f"save_book_{selected['id']}"
+        ):
+            progress["notes"][selected["id"]] = note.strip()
+            if marked_complete and len(note.strip()) >= 20:
+                completed.add(selected["id"])
+            else:
+                completed.discard(selected["id"])
+                if marked_complete:
+                    st.error("Add at least 20 characters of evidence before marking complete.")
+            progress["books_done"] = sorted(completed)
+            progress["last_updated"] = datetime.datetime.now().isoformat(
+                timespec="seconds"
+            )
+            _save_local_progress(
+                save_career_progress, progress, "Book evidence saved locally.", rerun=True
+            )
+
+    with st.expander("Suggested study order"):
+        st.markdown(
+            "1. **The Data Warehouse Toolkit** and SQL performance refresh.\n"
+            "2. **Fundamentals of Data Engineering**.\n"
+            "3. **Learning Spark**.\n"
+            "4. **Designing Data-Intensive Applications**.\n"
+            "5. **AI Engineering** and Transformer/LLM foundations.\n"
+            "6. **Fundamentals of Software Architecture** and "
+            "**The Staff Engineer's Path**."
+        )
+        st.caption(
+            "Streaming and enterprise data-management titles are specialist references; "
+            "defer them until a project or role calls for them."
+        )
+
+
+def render_ai_tools_academy():
+    """Render practical tool lessons with explicit self-reporting limitations."""
+    st.markdown(
+        '<div class="hero-title">🧑‍🏫 Daily AI Tools Academy</div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        '<div class="hero-sub">Practice transferable workflows across AI tools; '
+        'no paid academy subscription is required.</div>',
+        unsafe_allow_html=True,
+    )
+    try:
+        progress = load_ai_academy_progress()
+    except ValueError as exc:
+        st.error(str(exc))
+        return
+
+    today = date.today()
+    baseline = date(2026, 12, 21)
+    day_number = max(1, (today - baseline).days + 1)
+    daily_index = (day_number - 1) % len(DAILY_PLAN)
+    daily_title, daily_tool_id = DAILY_PLAN[daily_index]
+    tools_by_id = {tool["id"]: tool for tool in AI_ACADEMY_TOOLS}
+    daily_tool = tools_by_id[daily_tool_id]
+    completed = set(progress["completed_lessons"])
+
+    first, second, third = st.columns(3)
+    first.metric("Tool lessons with evidence", f"{len(completed)}/{len(AI_ACADEMY_TOOLS)}")
+    second.metric("Today's sequence position", f"Day {daily_index + 1}/28")
+    third.metric("Catalogue subjects mapped", len(COURSIV_GUIDES))
+    st.progress(len(completed) / len(AI_ACADEMY_TOOLS))
+    st.info(
+        "The 28-day sequence repeats after day 28. Catalogue subjects are mapped "
+        "to related lessons; this is not a claim of equivalent instruction, "
+        "endorsement, or bundled access."
+    )
+    st.warning(
+        "Use synthetic or public data in personal accounts. Never upload employer, "
+        "customer, employee, credential, source-code, or confidential information "
+        "to an unapproved service."
+    )
+
+    st.markdown("### ☀️ Today's guided lesson")
+    st.markdown(f"**{daily_title}**")
+    st.write(daily_tool["purpose"])
+    st.markdown("**Today's task**")
+    st.write(daily_tool["tasks"][0])
+    st.markdown("**Suggested prompt**")
+    st.code(daily_tool["prompt"], language="text")
+    daily_key = today.isoformat()
+    daily_checked = st.checkbox(
+        "I completed today's AI practice",
+        value=progress["daily_done"].get(daily_key, False),
+        key=f"ai_academy_daily_done_{daily_key}",
+    )
+    if st.button("Save today's practice", type="primary", key=f"ai_academy_daily_save_{daily_key}"):
+        progress["daily_done"][daily_key] = daily_checked
+        progress["last_updated"] = datetime.datetime.now().isoformat(
+            timespec="seconds"
+        )
+        _save_local_progress(
+            save_ai_academy_progress,
+            progress,
+            "Today's practice saved locally.",
+        )
+
+    st.divider()
+    st.markdown("### 📚 Guided tool lessons")
+    selected = st.selectbox(
+        "Choose a tool to learn",
+        AI_ACADEMY_TOOLS,
+        format_func=lambda tool: (
+            f"{'✅' if tool['id'] in completed else '○'} "
+            f"{tool['name']} · {tool['track']}"
+        ),
+        key="ai_academy_tool_select",
+    )
+    st.markdown(f"#### {selected['name']}")
+    st.caption(f"{selected['track']} · {selected['level']}")
+    st.write(selected["purpose"])
+    learn_tab, practice_tab, quiz_tab, evidence_tab = st.tabs(
+        ["Learn step by step", "Practice lab", "Safety check", "My evidence"]
+    )
+    with learn_tab:
+        st.markdown("**Step 1 — Official product and learning resources**")
+        st.markdown(
+            f"[Official product/help page]({selected['official']}) · "
+            f"[Learning resources]({selected['learn']})"
+        )
+        st.write(
+            "Create or sign in to an account only if you choose to use the product. "
+            "Access and limits vary by provider, plan, and region."
+        )
+        st.markdown("**Step 2 — Understand the task fit**")
+        st.write(selected["purpose"])
+        st.markdown("**Step 3 — Follow this workflow**")
+        st.write(selected["workflow"])
+        st.markdown("**Step 4 — Try guided tasks**")
+        for index, task in enumerate(selected["tasks"], 1):
+            st.markdown(f"{index}. {task}")
+        st.markdown("**Step 5 — Understand limitations**")
+        st.write(selected["pitfalls"])
+    with practice_tab:
+        st.markdown("**Starter prompt**")
+        st.code(selected["prompt"], language="text")
+        st.markdown("**Practical lab**")
+        st.write(selected["tasks"][0])
+        st.markdown("**Suggested evidence**")
+        st.write(selected["proof"])
+        st.caption(
+            "The app does not execute this tool or inspect your output. "
+            "Save what you tried and what you independently verified."
+        )
+    with quiz_tab:
+        st.markdown("**Interview challenge**")
+        st.write(
+            f"When would you choose {selected['name']} over another tool? "
+            "Explain task fit, quality verification, privacy, cost, and limitations."
+        )
+        st.markdown("**Data-safety check (the same question for every tool)**")
+        st.caption(
+            "This checks one general safety principle only; it does not assess "
+            "product-specific skill or understanding."
+        )
+        answer = st.radio(
+            "Choose the safest approach for an enterprise-style practice task.",
+            [
+                "Paste a real employee workbook to get realistic results",
+                "Use synthetic/public data, verify outputs and follow approved data policies",
+                "Trust the first answer if it includes confident explanations",
+            ],
+            key=f"ai_quiz_{selected['id']}",
+        )
+        prior_result = progress["quiz_scores"].get(selected["id"])
+        if prior_result is not None:
+            st.caption(
+                "Last recorded safety check: "
+                + ("passed" if prior_result else "not passed")
+            )
+        if st.button("Check answer", key=f"ai_quiz_submit_{selected['id']}"):
+            correct = answer.startswith("Use synthetic/public data")
+            progress["quiz_scores"][selected["id"]] = correct
+            progress["last_updated"] = datetime.datetime.now().isoformat(
+                timespec="seconds"
+            )
+            if _save_local_progress(
+                save_ai_academy_progress,
+                progress,
+                "Safety-check result saved locally.",
+            ):
+                if correct:
+                    st.success(
+                        "Correct. Protect data and independently verify AI outputs."
+                    )
+                else:
+                    st.error(
+                        "Not correct. Use synthetic/public data, verify outputs, "
+                        "and follow approved policies."
+                    )
+    with evidence_tab:
+        note = st.text_area(
+            "Learning evidence / 3-2-1 notes",
+            value=progress["notes"].get(selected["id"], ""),
+            height=160,
+            key=f"ai_academy_note_{selected['id']}",
+            max_chars=10000,
+            placeholder=(
+                "3 things learned; 2 things verified; 1 limitation or next "
+                "experiment. Add a path to your safe practice artifact if available."
+            ),
+        )
+        marked_complete = st.checkbox(
+            "I practised the tool and can explain when to use it and its limitations",
+            value=selected["id"] in completed,
+            key=f"ai_academy_complete_{selected['id']}",
+        )
+        if st.button(
+            "Save lesson evidence",
+            type="primary",
+            key=f"ai_academy_save_{selected['id']}",
+        ):
+            progress["notes"][selected["id"]] = note.strip()
+            if marked_complete and len(note.strip()) >= 20:
+                completed.add(selected["id"])
+            else:
+                completed.discard(selected["id"])
+                if marked_complete:
+                    st.error("Add at least 20 characters of evidence before marking complete.")
+            progress["completed_lessons"] = sorted(completed)
+            progress["last_updated"] = datetime.datetime.now().isoformat(
+                timespec="seconds"
+            )
+            _save_local_progress(
+                save_ai_academy_progress,
+                progress,
+                "Lesson evidence saved locally.",
+                rerun=True,
+            )
+
+    with st.expander("Mapped catalogue subjects"):
+        st.write(
+            "These subjects are mapped to related lessons. The list is a coverage "
+            "aid, not a guarantee of matching another provider's course depth."
+        )
+        for guide in COURSIV_GUIDES:
+            st.markdown(f"- {guide}")
+    st.caption(
+        "Tool interfaces, pricing, availability, and capabilities change. "
+        "Check each vendor's official resources for current details."
+    )
+
+
+def render_ai_tools_stack():
+    """Render the tooling domains and track learner-reported lab evidence."""
+    st.markdown(
+        '<div class="hero-title">🧰 AI Tools & Engineering Stack</div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        '<div class="hero-sub">Learn the workflows behind the tools—not every '
+        'brand or feature release.</div>',
+        unsafe_allow_html=True,
+    )
+    try:
+        progress = load_career_progress()
+    except ValueError as exc:
+        st.error(str(exc))
+        return
+
+    completed = set(progress["tools_done"])
+    st.warning(
+        "Use synthetic/public data in personal accounts. Do not enter employer, "
+        "customer, employee, credential, source-code, or confidential data in "
+        "unapproved AI tools."
+    )
+    st.markdown("#### Suggested learning sequence")
+    st.markdown(
+        "- **Now:** coding-agent workflows, general assistants, and "
+        "prompt/context/harness engineering.\n"
+        "- **Next:** enterprise data platforms, MCP, and agent/workflow design.\n"
+        "- **Then:** RAG, retrieval evaluation, observability, and LLMOps.\n"
+        "- **Compare selectively:** tools when a target role or project justifies them."
+    )
+    st.progress(len(completed) / len(TOOL_CATEGORIES))
+    st.caption(f"Domains with learner-reported lab evidence: {len(completed)}/{len(TOOL_CATEGORIES)}")
+    selected = st.selectbox(
+        "Choose a tool domain",
+        TOOL_CATEGORIES,
+        format_func=lambda item: f"{item['priority']} · {item['name']}",
+        key="ai_tool_domain",
+    )
+    st.markdown(f"### {selected['name']}")
+    st.write(selected["why"])
+    with st.expander("Tools in this category", expanded=True):
+        for tool in selected["tools"]:
+            st.markdown(f"- {tool}")
+    with st.expander("Skills to develop", expanded=True):
+        for skill in selected["skills"]:
+            st.markdown(f"- {skill}")
+    st.markdown("**Hands-on lab**")
+    st.write(selected["lab"])
+    interview_prompts = {
+        "coding_agents": "How do you safely delegate a multi-file change to an AI coding agent and verify the result?",
+        "general_models": "How do you select an LLM for a task and validate its answer rather than trusting fluency?",
+        "enterprise_data_ai": "Design an enterprise AI solution and explain identity, retrieval, governance, and evaluation.",
+        "data_engineering_ai": "How would you validate AI-generated SQL and data transformations before production?",
+        "agents_mcp": "When is an agent justified over a deterministic workflow, and how should tool permissions work?",
+        "rag_search": "How do you measure retrieval quality separately from answer quality?",
+        "eval_observability": "What should be traced and evaluated in a production RAG or agent application?",
+        "context_harness": "What belongs in a coding-agent harness beyond a prompt?",
+    }
+    st.markdown("**Interview prompt**")
+    st.write(interview_prompts[selected["id"]])
+    note_id = f"tool_{selected['id']}"
+    note = st.text_area(
+        "Record what you tried, evidence, and lessons",
+        value=progress["notes"].get(note_id, ""),
+        height=140,
+        key=f"tool_note_{selected['id']}",
+        max_chars=10000,
+        placeholder="What did you build? What failed? What did you verify? What would you change?",
+    )
+    marked_complete = st.checkbox(
+        "I completed the lab and can explain the trade-offs",
+        value=selected["id"] in completed,
+        key=f"tool_done_{selected['id']}",
+    )
+    if st.button(
+        "Save tool-learning evidence",
+        type="primary",
+        key=f"save_tool_{selected['id']}",
+    ):
+        progress["notes"][note_id] = note.strip()
+        if marked_complete and len(note.strip()) >= 20:
+            completed.add(selected["id"])
+        else:
+            completed.discard(selected["id"])
+            if marked_complete:
+                st.error("Add at least 20 characters of evidence before marking complete.")
+        progress["tools_done"] = sorted(completed)
+        progress["last_updated"] = datetime.datetime.now().isoformat(
+            timespec="seconds"
+        )
+        _save_local_progress(
+            save_career_progress,
+            progress,
+            "Tool-learning evidence saved locally.",
+            rerun=True,
+        )
+    st.caption(
+        "Progress is stored locally and is self-reported; AXIOM does not execute "
+        "the lab or independently grade its result."
+    )
+
+
 # ═══════════════════════════════════════════════════════════════════════
 # 9. PAGE ROUTING (Sidebar selection ke hisab se view render karta hai)
 # ═══════════════════════════════════════════════════════════════════════
@@ -1960,6 +2409,12 @@ elif page == "🧭 Learning Intelligence":
     render_learning_intelligence()
 elif page == "🎓 CME295 → CS336 Deep Path":
     render_cme295_pathway()
+elif page == "🧑‍🏫 AI Tools Academy":
+    render_ai_tools_academy()
+elif page == "📚 Career Bookshelf":
+    render_career_bookshelf()
+elif page == "🧰 AI Tools & Engineering Stack":
+    render_ai_tools_stack()
 elif page == "🏗️ System Design":
     render_topic_page({}, module=system_design)
 elif page == "🐍 Python 8-Week Plan":

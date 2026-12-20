@@ -47,6 +47,10 @@ tutor/daily_learning.json
 tutor/daily_learning.json.tmp
 tutor/cme295_progress.json
 tutor/cme295_progress.json.tmp
+tutor/ai_tools_academy_progress.json
+tutor/ai_tools_academy_progress.json.tmp
+tutor/career_library_progress.json
+tutor/career_library_progress.json.tmp
 
 # Test / lint / tool caches
 htmlcov/

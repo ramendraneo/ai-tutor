@@ -30,6 +30,12 @@ The **Learning Intelligence** page adds an evidence ledger, 1-day / 1-week / 1-m
 
 Use synthetic evidence only. Do not enter passwords, customer/employee data, or confidential employer information. The JSON file is local to this app instance and is not an account-isolated multi-user store; do not commit it or share it.
 
+## AI tools and career library
+
+The **AI Tools Academy** contains 19 guided lessons across AI tools, framed around transferable workflows, and a repeating 28-day practice sequence. The **Career Bookshelf** provides an applied reading roadmap, and **AI Tools & Engineering Stack** groups practical AI/data-engineering domains. Notes and completion are learner-reported; the generic safety quiz does not grade product-specific skill, and AXIOM does not run external tools or verify submitted artifacts. Local progress is stored in the Git-ignored `tutor/ai_tools_academy_progress.json` and `tutor/career_library_progress.json` files.
+
+## Tests
+
 Run the focused unit tests from the repository root with the project environment:
 
 ```bash

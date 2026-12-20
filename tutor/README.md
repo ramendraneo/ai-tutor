@@ -32,6 +32,10 @@ Open **CME295 → CS336 Deep Path** for five prerequisite units, nine CME295 lec
 
 The **Learning Intelligence** page tracks demonstrated competency separately from XP. It includes evidence notes, spaced reviews, an interview self-assessment, CS336 progress, weekly artifacts, a SQL drill, and a prompt/context/harness checklist. Entries are stored locally in the Git-ignored `tutor/learning_intelligence.json`; use synthetic examples and do not enter sensitive personal or employer data.
 
+## AI tools and career library
+
+The **AI Tools Academy** offers 19 guided tool lessons, a repeating 28-day practice sequence, and saved learner notes. The **Career Bookshelf** links reading to project artifacts and interview prompts. **AI Tools & Engineering Stack** organizes tool domains, skills, labs, and interview questions. Completion and notes remain self-reported: the shared safety quiz is not a product-skills assessment, and AXIOM does not execute external tools or verify artifacts. Progress is kept locally in Git-ignored `tutor/ai_tools_academy_progress.json` and `tutor/career_library_progress.json`.
+
 ## Carrom & Kudos
 
 - **Medium quizzes:** +25 XP and a White Goti
