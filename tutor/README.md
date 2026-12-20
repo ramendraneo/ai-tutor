@@ -24,6 +24,14 @@ Open **2027 Story Curriculum** in the sidebar for the January-December learning 
 
 The path covers advanced SQL, Python, PySpark/Spark, Fabric/Azure, statistics and ML, Transformers/CS336, prompt and context engineering, RAG, harness engineering, agents/MCP, safety, evaluation, observability and deployment. The complete plan, weekly deliverables and interview-readiness scorecard are maintained in [`../CURRICULUM.md`](../CURRICULUM.md).
 
+## CME295 → CS336 Deep Path
+
+Open **CME295 → CS336 Deep Path** for five prerequisite units, nine CME295 lecture-topic units, and one CS336 implementation bridge. Units include conceptual explanations, foundations, worked examples, illustrative code, common pitfalls, practice and interview prompts. Teach-back notes and completion markers are saved locally to the Git-ignored `tutor/cme295_progress.json`, separate from Carrom XP. Completion and confidence are learner-reported; this page does not auto-grade explanations or execute code examples. The [Stanford CME295 syllabus](https://cme295.stanford.edu/syllabus/) and [Stanford CS336 course](https://cs336.stanford.edu/) remain the authoritative course sources.
+
+## Learning Intelligence
+
+The **Learning Intelligence** page tracks demonstrated competency separately from XP. It includes evidence notes, spaced reviews, an interview self-assessment, CS336 progress, weekly artifacts, a SQL drill, and a prompt/context/harness checklist. Entries are stored locally in the Git-ignored `tutor/learning_intelligence.json`; use synthetic examples and do not enter sensitive personal or employer data.
+
 ## Carrom & Kudos
 
 - **Medium quizzes:** +25 XP and a White Goti

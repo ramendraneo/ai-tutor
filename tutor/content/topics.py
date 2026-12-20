@@ -261,7 +261,7 @@ spark = (
 )
 
 # Lazy DataFrame transformation
-df = spark.read.parquet("wasbs://lake@corp.blob.core.windows.net/telemetry/")
+df = spark.read.parquet("wasbs://lake@<your-storage-account>.blob.core.windows.net/telemetry/")
 df_filtered = df.filter(df["response_time"] > 2.5)
 
 # DAG is only executed when an ACTION is called:

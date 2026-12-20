@@ -7,7 +7,7 @@ Run karne ka command:
 Architecture Overview (Yeh file kaise kaam karti hai):
 1. Page Config & CSS Injection: `theme.css` load karke Carrom Board + Kudos styling lagata hai.
 2. Gamification Init: `progress.json` se user ka XP, Carrom Coins, Kudos aur Badges load karta hai.
-3. Sidebar Navigation: 14 learning modules + Python Plan + Daily Notes + Interview Prep + Code Viewer.
+3. Sidebar Navigation: learning modules, annual curriculum, Learning Intelligence, notes, interview prep, and code viewer.
 4. Topic Renderer: Har module ko 4 tabs mein dikhata hai, aur Quizzes ko 3 difficulty tiers
    (Medium ⚪, Hard ⚫, Expert 🔴) mein divide karta hai.
 5. Behind-The-Scenes Code Viewer: User ko app ka commented source code UI ke andar hi dikhata hai!
@@ -17,6 +17,7 @@ import os
 import sys
 import json
 import datetime
+from datetime import date
 import streamlit as st
 
 # Local `tutor/` folder ko sys.path mein add kar rahe hain taaki relative module imports clean chalein
@@ -46,6 +47,7 @@ from components.gamification import (
     mark_topic_complete,
     add_xp,
     give_kudos,
+    record_lesson_read,
 )
 from components.ui import (
     axiom_says,
@@ -61,6 +63,35 @@ from components.ui import (
 )
 from content import python_core, async_python, cloud_architecture, system_design
 from content.topics import ALL_TOPICS
+from daily_learning import (
+    EVIDENCE_TASK_XP,
+    FOCUS_BY_ID,
+    FOCUS_SEQUENCE,
+    TASK_STATUSES,
+    ensure_daily_plan,
+    load_data as load_daily_data,
+    record_mistake,
+    save_data as save_daily_data,
+    set_daily_focus,
+    set_session_length,
+    update_task,
+    weekly_report,
+)
+from cme295_pathway import (
+    UNITS as CME295_UNITS,
+    load_progress as load_cme295_progress,
+    save_progress as save_cme295_progress,
+)
+from learning_intelligence import (
+    AREAS,
+    MASTERY_LEVELS,
+    complete_review,
+    due_reviews,
+    load_data,
+    record_evidence,
+    save_data,
+    scorecard_average,
+)
 
 # ── 4. Session State & Daily Login Bonus Initialize Karo ─────────────────────
 init()
@@ -72,8 +103,11 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("### 🗺️ Kahan Chalna Hai?")
     NAV_OPTIONS = [
+        "🛰️ Daily Command Centre",
         "🏠 Dashboard (Carrom Board)",
         "📖 2027 Story Curriculum",
+        "🧭 Learning Intelligence",
+        "🎓 CME295 → CS336 Deep Path",
         "🏗️ System Design",
         "🐍 Python 8-Week Plan",
         "📝 Daily Notes",
@@ -98,8 +132,14 @@ with st.sidebar:
     # Dashboard card click se aaya navigation target selectbox render hone se pehle apply karte hain
     if "nav_page" not in st.session_state:
         st.session_state.nav_page = NAV_OPTIONS[0]
+    elif (
+        st.session_state.nav_page == "🏠 Dashboard (Carrom Board)"
+        and not st.session_state.get("daily_landing_migrated", False)
+    ):
+        st.session_state.nav_page = NAV_OPTIONS[0]
     elif st.session_state.nav_page == "📖 6-Month Story Curriculum":
         st.session_state.nav_page = "📖 2027 Story Curriculum"
+    st.session_state.daily_landing_migrated = True
     if "pending_nav" in st.session_state:
         target_nav = st.session_state.pop("pending_nav")
         if target_nav == "📖 6-Month Story Curriculum":
@@ -115,31 +155,388 @@ with st.sidebar:
     )
 
 
+def render_daily_command_centre():
+    """Render the evidence-based daily learning plan and review dashboard."""
+    today = date.today()
+    try:
+        daily_data = load_daily_data()
+    except ValueError as exc:
+        st.error(f"Daily learning data could not be loaded: {exc}")
+        st.info("Resolve or restore the local daily learning file, then reload this page.")
+        return
+
+    due_topics = []
+    weak_topics = []
+    learning_data = None
+    try:
+        learning_data = load_data()
+        due_topics = list(dict.fromkeys(
+            review["topic"] for review in due_reviews(learning_data)
+        ))
+        weak_topics = [
+            area for area, entry in sorted(
+                learning_data["topics"].items(),
+                key=lambda item: (item[1]["level"], item[0]),
+            )
+            if entry["level"] <= 2
+        ]
+    except ValueError as exc:
+        st.warning(
+            "Learning Intelligence could not be used for due-review or weak-topic "
+            f"prioritization: {exc}"
+        )
+
+    day_key = today.isoformat()
+    is_new_plan = day_key not in daily_data["days"]
+    plan = ensure_daily_plan(daily_data, today, due_topics, weak_topics)
+    if is_new_plan:
+        save_daily_data(daily_data)
+    focus = FOCUS_BY_ID[plan["focus_id"]]
+
+    day_number = st.session_state.gdata.get("sessions", 1)
+    if type(day_number) is not int or day_number < 1:
+        day_number = 1
+    st.markdown(
+        f"""
+<section class="dashboard-hero">
+  <div class="dashboard-hero__eyebrow">AXIOM · STUDY DAY {day_number} · {today:%A, %d %B %Y}</div>
+  <h1>Daily Command Centre</h1>
+  <p>{focus['mission']} · {focus['area']}</p>
+</section>
+""",
+        unsafe_allow_html=True,
+    )
+    st.markdown(f"**Why this matters:** {focus['why']}")
+    st.caption(plan["reason"])
+
+    duration_key = f"daily_duration_{day_key}"
+    if duration_key not in st.session_state:
+        st.session_state[duration_key] = plan["session_minutes"]
+
+    def save_duration_selection():
+        try:
+            set_session_length(daily_data, st.session_state[duration_key], today)
+            save_daily_data(daily_data)
+            st.session_state.pop("daily_plan_error", None)
+        except ValueError as exc:
+            st.session_state["daily_plan_error"] = str(exc)
+            st.session_state[duration_key] = plan["session_minutes"]
+
+    task_has_started = any(
+        task["status"] != "not_started"
+        or task["actual_minutes"] is not None
+        or task["evidence"]
+        or task["notes"]
+        for task in plan["tasks"]
+    )
+    has_carryover = any(task.get("carryover_from") for task in plan["tasks"])
+    focus_key = f"daily_focus_{day_key}"
+    if focus_key not in st.session_state:
+        st.session_state[focus_key] = plan["focus_id"]
+
+    def save_focus_selection():
+        try:
+            set_daily_focus(daily_data, st.session_state[focus_key], today)
+            save_daily_data(daily_data)
+            st.session_state.pop("daily_plan_error", None)
+        except ValueError as exc:
+            st.session_state["daily_plan_error"] = str(exc)
+            st.session_state[focus_key] = plan["focus_id"]
+
+    settings_left, settings_right = st.columns(2)
+    settings_left.selectbox(
+        "Available study time",
+        options=[20, 30, 60],
+        format_func=lambda value: {
+            20: "20 min · Minimum win",
+            30: "30 min · Focus session",
+            60: "60 min · Full routine",
+        }[value],
+        key=duration_key,
+        on_change=save_duration_selection,
+    )
+    settings_right.selectbox(
+        "Today's focus",
+        options=[item["id"] for item in FOCUS_SEQUENCE],
+        format_func=lambda key: (
+            f"{FOCUS_BY_ID[key]['area']} · {FOCUS_BY_ID[key]['mission']}"
+        ),
+        key=focus_key,
+        disabled=task_has_started or has_carryover,
+        on_change=save_focus_selection,
+    )
+    if st.session_state.get("daily_plan_error"):
+        st.warning(st.session_state["daily_plan_error"])
+    if has_carryover:
+        st.info(
+            "One priority item is carried into today's routine. The planner keeps the "
+            "selected session length instead of adding missed work on top."
+        )
+
+    completed_count = sum(task["status"] == "completed" for task in plan["tasks"])
+    actual_minutes = sum(task["actual_minutes"] or 0 for task in plan["tasks"])
+    due_count = len(due_topics)
+    metric_a, metric_b, metric_c, metric_d = st.columns(4)
+    metric_a.metric("Tasks evidenced", f"{completed_count}/{len(plan['tasks'])}")
+    metric_b.metric("Planned time", f"{plan['session_minutes']} min")
+    metric_c.metric("Time logged", f"{actual_minutes} min")
+    metric_d.metric("Reviews due", due_count)
+    st.progress(
+        completed_count / len(plan["tasks"]),
+        text=f"{completed_count} of {len(plan['tasks'])} tasks completed with evidence",
+    )
+    if due_topics:
+        st.caption("Due review included in today's recall block: " + ", ".join(due_topics))
+
+    today_tab, week_tab, mistakes_tab = st.tabs(
+        ["🛰️ Today's plan", "📊 Weekly debrief", "🧠 Mistake notebook"]
+    )
+    with today_tab:
+        st.markdown(
+            f"**Mission:** {focus['mission']}  ·  **Curriculum module:** {focus['module']}"
+        )
+        if st.button(
+            f"Open {focus['module']} lessons →",
+            key="daily_open_focus_module",
+        ):
+            st.session_state.pending_nav = focus["navigation"]
+            st.rerun()
+
+        status_labels = {
+            "not_started": "Not started",
+            "in_progress": "In progress",
+            "completed": "Completed",
+            "skipped": "Skipped",
+        }
+        status_options = list(TASK_STATUSES)
+        for task in plan["tasks"]:
+            with st.container(border=True):
+                task_left, task_right = st.columns([5, 1])
+                task_left.markdown(f"#### {task['title']}")
+                task_right.caption(
+                    f"{task['planned_minutes']} min · {status_labels[task['status']]}"
+                )
+                st.write(task["instructions"])
+                st.caption("Evidence to record: " + task["expected_evidence"])
+                if task["status"] == "completed":
+                    st.success(
+                        f"Completed {task['completed_on']} · "
+                        f"{task['actual_minutes']} minutes logged."
+                    )
+                    st.caption("Evidence: " + task["evidence"])
+                    if task["notes"]:
+                        st.caption("Notes: " + task["notes"])
+                    continue
+                with st.form(f"daily_task_{day_key}_{task['id']}"):
+                    status = st.selectbox(
+                        "Task status",
+                        options=status_options,
+                        index=status_options.index(task["status"]),
+                        format_func=lambda value: status_labels[value],
+                        key=f"daily_status_{day_key}_{task['id']}",
+                    )
+                    actual = st.number_input(
+                        "Actual minutes",
+                        min_value=0,
+                        max_value=600,
+                        value=task["actual_minutes"] or 0,
+                        step=1,
+                        key=f"daily_actual_{day_key}_{task['id']}",
+                    )
+                    evidence = st.text_area(
+                        "Learning evidence (required to complete)",
+                        value=task["evidence"],
+                        max_chars=4000,
+                        height=90,
+                        key=f"daily_evidence_{day_key}_{task['id']}",
+                    )
+                    notes = st.text_area(
+                        "Notes / questions",
+                        value=task["notes"],
+                        max_chars=4000,
+                        height=70,
+                        key=f"daily_notes_{day_key}_{task['id']}",
+                    )
+                    score = None
+                    if task["id"] == "assessment":
+                        score_options = [None, *range(101)]
+                        current_score = task["assessment_score"]
+                        score = st.selectbox(
+                            "Self-assessed score (0-100)",
+                            options=score_options,
+                            index=score_options.index(current_score),
+                            format_func=lambda value: (
+                                "Not scored" if value is None else f"{value}%"
+                            ),
+                            key=f"daily_score_{day_key}",
+                        )
+                        st.caption(
+                            "This score is learner-entered; AXIOM does not automatically "
+                            "grade the written answer."
+                        )
+                    elif task["id"] == "coding":
+                        st.caption(
+                            "This form stores your evidence; AXIOM does not execute or "
+                            "validate the submitted code."
+                        )
+                    submitted = st.form_submit_button("Save task update")
+                if submitted:
+                    try:
+                        result = update_task(
+                            daily_data,
+                            today,
+                            task["id"],
+                            status,
+                            int(actual),
+                            evidence,
+                            notes,
+                            score,
+                        )
+                        save_daily_data(daily_data)
+                        if result["completed_now"]:
+                            add_xp(
+                                EVIDENCE_TASK_XP,
+                                f"Evidence recorded: {task['title']}",
+                            )
+                        if result["day_completed_now"]:
+                            give_kudos(
+                                "Daily mission completed with evidence.",
+                                count=1,
+                            )
+                        st.rerun()
+                    except ValueError as exc:
+                        st.error(str(exc))
+
+    with week_tab:
+        report = weekly_report(daily_data, today)
+        report_a, report_b, report_c, report_d = st.columns(4)
+        report_a.metric(
+            "Sessions completed",
+            f"{report['completed_sessions']}/{report['planned_sessions']}",
+        )
+        report_b.metric(
+            "Study time",
+            f"{report['actual_minutes']}/{report['planned_minutes']} min",
+        )
+        report_c.metric("Tasks completed", report["completed_tasks"])
+        report_d.metric(
+            "Self-assessed average",
+            f"{report['average_assessment']}%"
+            if report["average_assessment"] is not None
+            else "Not assessed",
+        )
+        st.caption(f"Rolling seven days · {report['week_start']} to {report['week_end']}")
+        if learning_data:
+            week_artifacts = [
+                item for item in learning_data["weekly_artifacts"]
+                if report["week_start"] <= item.get("date", "") <= report["week_end"]
+            ]
+            st.metric("Weekly artifacts logged", len(week_artifacts))
+        if report["strong_topics"]:
+            st.success(
+                "Strong recent assessment areas: "
+                + ", ".join(FOCUS_BY_ID[item]["area"] for item in report["strong_topics"])
+            )
+        if report["weak_topics"]:
+            st.info(
+                "Revisit after a score below 70%: "
+                + ", ".join(FOCUS_BY_ID[item]["area"] for item in report["weak_topics"])
+            )
+        for day_key in sorted(daily_data["days"], reverse=True):
+            if not report["week_start"] <= day_key <= report["week_end"]:
+                continue
+            prior_plan = daily_data["days"][day_key]
+            with st.expander(
+                f"{day_key} · {FOCUS_BY_ID[prior_plan['focus_id']]['area']} · "
+                f"{sum(task['status'] == 'completed' for task in prior_plan['tasks'])}/"
+                f"{len(prior_plan['tasks'])} tasks evidenced"
+            ):
+                for task in prior_plan["tasks"]:
+                    st.caption(
+                        f"{status_labels[task['status']]} · {task['title']} · "
+                        f"{task['actual_minutes'] or 0} min"
+                    )
+                    if task["evidence"]:
+                        st.write(task["evidence"])
+
+    with mistakes_tab:
+        st.caption(
+            "Record a specific mistake and its correction. The planner will bring the "
+            "most recent mistake back as a future focus."
+        )
+        with st.form("daily_mistake_form"):
+            mistake_focus = st.selectbox(
+                "Topic",
+                options=[item["id"] for item in FOCUS_SEQUENCE],
+                format_func=lambda key: FOCUS_BY_ID[key]["area"],
+            )
+            mistake_prompt = st.text_input("Question or problem")
+            mistake_attempt = st.text_area("What did you try or believe?")
+            mistake_correction = st.text_area("Correct explanation / next approach")
+            mistake_submitted = st.form_submit_button("Save mistake")
+        if mistake_submitted:
+            try:
+                record_mistake(
+                    daily_data,
+                    mistake_focus,
+                    mistake_prompt,
+                    mistake_attempt,
+                    mistake_correction,
+                    today,
+                )
+                save_daily_data(daily_data)
+                st.success("Mistake and correction saved locally.")
+                st.rerun()
+            except ValueError as exc:
+                st.error(str(exc))
+        if not daily_data["mistakes"]:
+            st.info("No mistakes recorded yet. Log one when an attempt exposes a gap.")
+        for mistake in daily_data["mistakes"][:8]:
+            with st.expander(
+                f"{mistake['date']} · {FOCUS_BY_ID[mistake['focus_id']]['area']} · "
+                f"{mistake['prompt'][:90]}"
+            ):
+                st.markdown(f"**Attempt:** {mistake['attempt']}")
+                st.markdown(f"**Correction:** {mistake['correction']}")
+        st.caption(
+            "Daily plans, notes, and mistake entries are stored locally in a Git-ignored file. "
+            "Use synthetic or explicitly authorized data only."
+        )
+
+
 # ═══════════════════════════════════════════════════════════════════════
 # 1. DASHBOARD (CARROM ARENA + MODULE GRID + VANI READINESS)
 # ═══════════════════════════════════════════════════════════════════════
 
 def render_dashboard():
     """Render the study dashboard, module index, and annual Meridian Relay roadmap."""
-    st.markdown('<div class="hero-title">🎯 AXIOM CARROM AI TUTOR</div>', unsafe_allow_html=True)
+    d = st.session_state.gdata
+    study_day = d.get("sessions", 1)
+    if type(study_day) is not int or study_day < 1:
+        study_day = 1
+
     st.markdown(
-        '<div class="hero-sub">An original space-opera campaign for mastering banking analytics and enterprise AI in 2027</div>',
+        f"""
+<section class="dashboard-hero">
+  <div class="dashboard-hero__eyebrow">AXIOM · STUDY DAY {study_day} · THE MERIDIAN RELAY CAMPAIGN</div>
+  <h1>Build the skills to lead AI systems.</h1>
+  <p>A twelve-month mission through banking analytics, software engineering, and production AI.</p>
+  <div class="dashboard-hero__footer"><span>LEARN</span><i></i><span>BUILD</span><i></i><span>TEST</span><i></i><span>LEAD</span></div>
+</section>
+""",
         unsafe_allow_html=True,
     )
-    st.markdown("<br>", unsafe_allow_html=True)
 
-    d = st.session_state.gdata
     xp = d.get("xp", 0)
     _, lvl_name, _ = get_level(xp)
     done = d.get("completed_topics", [])
 
-    # Key metrics strip (5 columns)
-    c1, c2, c3, c4, c5 = st.columns(5)
+    # Keep the primary score strip compact; the scoreboard below carries Kudos detail.
+    c1, c2, c3, c4 = st.columns(4)
     c1.metric("⚡ Total XP", xp)
     c2.metric("🎖️ Carrom Rank", lvl_name.split(" ", 1)[1] if " " in lvl_name else lvl_name)
     c3.metric("✅ Modules Pocketed", f"{len(done)}/{TOTAL_MODULES}")
     c4.metric("🔥 Striker Streak", d.get("quiz_streak", 0))
-    c5.metric("👏 Kudos", d.get("kudos_count", 0))
 
     st.markdown("<br>", unsafe_allow_html=True)
     st.markdown(xp_progress_html(xp), unsafe_allow_html=True)
@@ -326,7 +723,8 @@ def render_topic_page(topic_data: dict, module=None):
             st.info("🚧 Is module ke lessons update ho rahe hain.")
         for i, lesson in enumerate(lessons):
             with st.expander(f"📖 Lesson {i+1}: {lesson['title']}  (+{lesson['xp']} XP)", expanded=(i == 0)):
-                lesson_key = f"{key}_lesson_{lesson['id']}_read"
+                lesson_key = f"{key}:{lesson['id']}"
+                completed_lessons = st.session_state.gdata.setdefault("completed_lessons", [])
                 st.markdown(lesson["content"])
                 if lesson.get("code"):
                     code_example(lesson["code"], title="Production Code Pattern (Comments ke saath)")
@@ -337,17 +735,21 @@ def render_topic_page(topic_data: dict, module=None):
 
                 col1, _ = st.columns([1, 4])
                 with col1:
-                    if lesson_key not in st.session_state:
+                    if lesson_key not in completed_lessons:
                         if st.button(f"✅ Padh Liya (+{lesson['xp']} XP)", key=f"btn_{lesson_key}"):
-                            st.session_state[lesson_key] = True
-                            add_xp(lesson["xp"], f"Padh liya: {lesson['title']}")
+                            if record_lesson_read(st.session_state.gdata, key, lesson["id"]):
+                                add_xp(lesson["xp"], f"Padh liya: {lesson['title']}")
                             st.rerun()
                     else:
                         st.markdown('<span class="badge badge-green">✓ Padh Liya</span>', unsafe_allow_html=True)
 
         if lessons:
             st.markdown("---")
-            all_read = all(f"{key}_lesson_{l['id']}_read" in st.session_state for l in lessons)
+            completed_lessons = st.session_state.gdata.setdefault("completed_lessons", [])
+            all_read = all(
+                f"{key}:{lesson['id']}" in completed_lessons
+                for lesson in lessons
+            )
             if all_read and not is_done:
                 if st.button("🏆 Module Complete Karo — Red Queen 🔴 + 100 XP + Badge!", key=f"complete_{key}"):
                     mark_topic_complete(key)
@@ -484,7 +886,7 @@ def render_python_start_plan():
         "Har week ka build task zarur code karo — sirf padhne se interview clear nahi hota."
     )
 
-    tab1, tab2, tab3 = st.tabs(["📅 8-Week Roadmap", "⏱️ Daily 90-Min Loop", "🧪 Python Diagnostic (Med/Hard/Exp)"])
+    tab1, tab2, tab3 = st.tabs(["📅 8-Week Roadmap", "⏱️ Daily 60-Min Loop", "🧪 Python Diagnostic (Med/Hard/Exp)"])
 
     with tab1:
         section_header("📅", "Tumhara 8-Week Curriculum", "Sequence mein complete karo; har week ka build task zaruri hai")
@@ -523,15 +925,15 @@ def render_python_start_plan():
             json.dump(st.session_state.gdata, f, indent=2, ensure_ascii=False)
 
     with tab2:
-        section_header("⏱️", "Daily 90-Minute Study Formula")
+        section_header("⏱️", "Daily 60-Minute Study Formula")
         st.markdown("""
 | Minutes | Kaam | Success Check |
 |---:|---|---|
-| 10 | Kal ka Recall | Bina notes dekhe 3 concepts explain karo |
-| 25 | Lesson / Docs Padho | Ek architecture rule aur ek trade-off note karo |
-| 35 | Code From Scratch | Ek working script + edge-case assertion likho |
-| 10 | Interview Drill | 3-5 crisp sentences mein aloud answer do |
-| 10 | Daily Notes Save | Aaj kya seekha, blocker aur kal ka target save karo |
+| 5 | Previous learning recall | Bina notes dekhe 3 concepts explain karo |
+| 20 | Deep lesson | Mechanism samjho; ek example apne words mein likho |
+| 15 | Hands-on practice | Ek unseen problem ya practical exercise solve karo |
+| 10 | Coding / problem solving | Ek small artifact, query, or test banao |
+| 10 | Assessment and reflection | Closed-book check, mistake, and next step record karo |
 
 **Weekly Target:** 5 study days, 1 build/deploy day, 1 mock-interview/revision day.
 """)
@@ -588,7 +990,7 @@ def render_daily_notes():
     tab1, tab2 = st.tabs(["✍️ Aaj Ki Entry", "📚 Purane Notes"])
     with tab1:
         topic = st.text_input("Aaj ka focus topic", value=existing.get("topic", "Python Core"), key=f"notes_topic_{date_key}")
-        minutes = st.number_input("Kitne minutes padhai ki?", 0, 600, int(existing.get("minutes", 90)), step=5, key=f"notes_minutes_{date_key}")
+        minutes = st.number_input("Kitne minutes padhai ki?", 0, 600, int(existing.get("minutes", 60)), step=5, key=f"notes_minutes_{date_key}")
         learned = st.text_area("Aaj kya seekha? (Apne Hinglish/simple words mein likho)", value=existing.get("learned", ""), height=130, key=f"notes_learned_{date_key}")
         evidence = st.text_area("Kya code build ya test kiya?", value=existing.get("evidence", ""), height=95, key=f"notes_evidence_{date_key}")
         blocker = st.text_area("Kahan atke? (Exact error ya doubt likho)", value=existing.get("blocker", ""), height=95, key=f"notes_blocker_{date_key}")
@@ -1050,13 +1452,514 @@ def render_story_curriculum():
     )
 
 
+def render_cme295_pathway():
+    """Render a deep-learning prerequisite bridge with locally saved teach-back notes."""
+    st.markdown(
+        '<div class="hero-title">🎓 CME295 → CS336 Deep Path</div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        '<div class="hero-sub">Build the math, derive the ideas, implement small examples, '
+        'and explain the trade-offs.</div>',
+        unsafe_allow_html=True,
+    )
+    try:
+        progress = load_cme295_progress()
+    except ValueError as exc:
+        st.error(f"CME295 progress could not be loaded: {exc}")
+        st.info("Back up the local progress file before attempting any repair.")
+        return
+
+    completed = set(progress["completed"])
+    total = len(CME295_UNITS)
+    completion = len(completed) / total if total else 0
+    metric_a, metric_b, metric_c = st.columns(3)
+    metric_a.metric("Units completed", f"{len(completed)}/{total}")
+    metric_b.metric("Pathway progress", f"{completion:.0%}")
+    metric_c.metric("Interview prompts", total)
+    st.progress(completion)
+    st.info(
+        "Suggested order: prerequisite bridge → CME295 lecture sequence → CS336 bridge. "
+        "Completion is self-reported from your teach-back and practice; AXIOM does not "
+        "automatically grade the explanation or run these code examples."
+    )
+
+    stages = list(dict.fromkeys(unit["stage"] for unit in CME295_UNITS))
+    stage = st.selectbox("Learning stage", stages, key="cme295_stage")
+    stage_units = [unit for unit in CME295_UNITS if unit["stage"] == stage]
+    unit_ids = [unit["id"] for unit in stage_units]
+    last_unit = progress["last_unit"]
+    selected_index = unit_ids.index(last_unit) if last_unit in unit_ids else 0
+    unit_title = st.selectbox(
+        "Select a unit",
+        [unit["title"] for unit in stage_units],
+        index=selected_index,
+        key=f"cme295_unit_{stage}",
+    )
+    unit = next(unit for unit in stage_units if unit["title"] == unit_title)
+    is_complete = unit["id"] in completed
+    status = "✅ Completed (self-reported)" if is_complete else "🟡 In progress"
+    st.markdown(f"### {unit['title']} · {status}")
+    st.caption(f"{unit['stage']} · Learning objective: {unit['goal']}")
+
+    intuition_tab, foundations_tab, worked_tab, code_tab, practice_tab, teachback_tab = st.tabs(
+        [
+            "1 · Intuition",
+            "2 · Foundations",
+            "3 · Worked example",
+            "4 · Code lab",
+            "5 · Interview & practice",
+            "6 · Teach-back",
+        ]
+    )
+    with intuition_tab:
+        st.markdown("#### Start with the mental model")
+        st.write(unit["intuition"])
+        st.markdown("**Why this matters**")
+        st.write(unit["goal"])
+    with foundations_tab:
+        st.markdown("#### Definitions, equations, and dimensions")
+        st.write(unit["foundations"])
+        st.markdown("#### Common misconceptions")
+        st.warning(unit["pitfalls"])
+    with worked_tab:
+        st.markdown("#### Work through the example")
+        st.write(unit["worked"])
+        st.markdown("#### Try it yourself")
+        st.write(unit["practice"])
+    with code_tab:
+        st.markdown("#### Small implementation example")
+        st.code(unit["code"], language="python")
+        st.caption(
+            "This is displayed code, not a sandbox. Predict the output, run it in your "
+            "own environment, vary the inputs, and verify your result."
+        )
+    with practice_tab:
+        st.markdown("#### Interview prompt")
+        st.write(unit["interview"])
+        st.markdown("#### Practice task")
+        st.write(unit["practice"])
+        st.markdown("#### Evidence to aim for")
+        st.success(unit["mastery"])
+        if unit.get("video"):
+            st.markdown(f"[Open the lecture / course resource]({unit['video']})")
+    with teachback_tab:
+        st.markdown("#### Explain it without notes")
+        st.caption(
+            "Write your explanation, derivation, example, limitation, and unresolved "
+            "question. Completion remains a learner assertion, not an automatic grade."
+        )
+        teachback = st.text_area(
+            "Teach-back and practice evidence",
+            value=progress["notes"].get(unit["id"], ""),
+            height=220,
+            max_chars=10000,
+            key=f"cme295_teachback_{unit['id']}",
+            placeholder=(
+                "Explain the concept, derive the key equation, walk through the example, "
+                "state a limitation, and summarize the fresh practice you attempted."
+            ),
+        )
+        confidence = st.slider(
+            "Self-rated confidence explaining this without notes",
+            min_value=1,
+            max_value=5,
+            value=progress["confidence"].get(unit["id"], 1),
+            key=f"cme295_confidence_{unit['id']}",
+        )
+        done = st.checkbox(
+            "I completed the teach-back and attempted a fresh practice problem",
+            value=is_complete,
+            key=f"cme295_completed_{unit['id']}",
+        )
+        if st.button("Save pathway evidence", type="primary", key=f"cme295_save_{unit['id']}"):
+            progress["notes"][unit["id"]] = teachback.strip()
+            progress["confidence"][unit["id"]] = confidence
+            progress["last_unit"] = unit["id"]
+            if done and len(teachback.strip()) >= 80:
+                completed.add(unit["id"])
+            else:
+                completed.discard(unit["id"])
+            progress["completed"] = sorted(completed)
+            try:
+                save_cme295_progress(progress)
+                if done and unit["id"] not in completed:
+                    st.warning(
+                        "Draft and confidence saved, but completion needs at least "
+                        "80 characters of teach-back evidence."
+                    )
+                else:
+                    st.success("Pathway evidence saved locally, separately from Carrom XP.")
+                st.rerun()
+            except (OSError, ValueError) as exc:
+                st.error(f"Could not save CME295 pathway progress: {exc}")
+
+    st.divider()
+    st.markdown("#### Course source and sequence")
+    st.write(
+        "The pathway adds five math/PyTorch prerequisites, nine CME295 lecture units, "
+        "and one CS336 implementation-readiness unit. Use the official syllabus for "
+        "authoritative lecture order and course materials."
+    )
+    st.markdown(
+        "[Stanford CME295 syllabus](https://cme295.stanford.edu/syllabus/) · "
+        "[Stanford CS336 course](https://cs336.stanford.edu/)"
+    )
+    st.caption(
+        "AXIOM's explanations and exercises are supplementary original study aids, "
+        "not Stanford course materials. Progress is local and is not account-isolated."
+    )
+
+
+def render_learning_intelligence():
+    """Track demonstrated competency separately from XP and quiz activity."""
+    st.markdown('<div class="hero-title">🧭 Learning Intelligence</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="hero-sub">Turn study activity into demonstrable skill. XP is motivation; evidence is mastery.</div>',
+        unsafe_allow_html=True,
+    )
+    try:
+        data = load_data()
+    except ValueError as exc:
+        st.error(f"Learning Intelligence data could not be loaded: {exc}")
+        st.info("Resolve or restore the local learning data file, then reload this page.")
+        return
+
+    topics = data["topics"]
+    assessed = len(topics)
+    average = (
+        sum(item["level"] for item in topics.values()) / assessed
+        if assessed
+        else 0
+    )
+    due = due_reviews(data)
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Competencies assessed", f"{assessed}/{len(AREAS)}")
+    c2.metric("Evidence level average", f"{average:.1f}/5" if assessed else "Not assessed")
+    c3.metric("Reviews due", len(due))
+    score_average = scorecard_average(data)
+    c4.metric(
+        "Interview scorecard",
+        f"{score_average}/5" if score_average is not None else "Not assessed",
+    )
+    st.warning(
+        "This page stores entries locally in an ignored JSON file. Use synthetic project evidence; "
+        "do not enter passwords, customer/employee data, or confidential employer information."
+    )
+    st.info(
+        "A level needs concrete evidence: an artifact, solved problem, test, or defensible design. "
+        "Watching a lecture or earning XP alone does not count."
+    )
+
+    tab1, tab2, tab3, tab4, tab5 = st.tabs(
+        [
+            "📈 Competency evidence",
+            "🔁 Spaced revision",
+            "🎤 Interview scorecard",
+            "🛰️ Weekly mission & CS336",
+            "🧪 Practice labs",
+        ]
+    )
+    with tab1:
+        st.subheader("Record demonstrated competency")
+        with st.form("axiom_evidence_form"):
+            area = st.selectbox("Competency area", AREAS)
+            level = st.select_slider(
+                "Demonstrated level",
+                options=[1, 2, 3, 4, 5],
+                value=2,
+                format_func=lambda value: f"L{value} · {MASTERY_LEVELS[value]}",
+            )
+            evidence = st.text_area(
+                "Evidence (required)",
+                placeholder="Example: solved 3 unseen window-function problems; explained the query plan and tested edge cases.",
+            )
+            submitted = st.form_submit_button(
+                "Save evidence & schedule 1d / 7d / 30d reviews",
+                type="primary",
+            )
+        if submitted:
+            try:
+                record_evidence(data, area, level, evidence)
+                save_data(data)
+                st.success(f"Evidence saved for {area}. Three spaced reviews are scheduled.")
+                st.rerun()
+            except ValueError as exc:
+                st.error(str(exc))
+
+        st.markdown("#### Current evidence ledger")
+        if not topics:
+            st.caption("No competency evidence recorded yet. Start with SQL or Python.")
+        for area_name in AREAS:
+            item = topics.get(area_name)
+            if item:
+                level_number = item["level"]
+                st.markdown(
+                    f"**{area_name} — L{level_number} · {MASTERY_LEVELS[level_number]}**"
+                )
+                st.caption(
+                    f"Assessed {item['assessed_on']} · {item['evidence']}"
+                )
+            else:
+                st.caption(f"○ {area_name} — not yet assessed")
+
+    with tab2:
+        st.subheader("Spaced repetition queue")
+        st.caption(
+            "After recording evidence, revisit it after 1 day, 1 week and 1 month. "
+            "Explain from memory, solve a fresh problem, then mark complete."
+        )
+        if not data["reviews"]:
+            st.info("Your review queue will appear after the first evidence entry.")
+        else:
+            for index, review in enumerate(
+                sorted(
+                    data["reviews"],
+                    key=lambda entry: (entry.get("due", ""), entry.get("topic", "")),
+                )
+            ):
+                is_due = (
+                    review["due"] <= date.today().isoformat()
+                    and review["status"] != "done"
+                )
+                label = (
+                    f"{'🔔 DUE' if is_due else '🗓️'} {review['topic']} · "
+                    f"{review['interval_days']}-day review · due {review['due']}"
+                )
+                if review["status"] == "done":
+                    st.caption("✅ " + label)
+                elif not is_due:
+                    st.caption(label)
+                else:
+                    col_a, col_b = st.columns([5, 1])
+                    col_a.write(label)
+                    if col_b.button("Complete", key=f"review_done_{index}"):
+                        complete_review(
+                            data,
+                            review["topic"],
+                            review["interval_days"],
+                        )
+                        save_data(data)
+                        st.rerun()
+
+    with tab3:
+        st.subheader("Senior-role interview readiness")
+        st.caption(
+            "Rate yourself only after a timed practice answer or mock. "
+            "1 = needs work; 5 = can defend trade-offs under follow-ups."
+        )
+        score_labels = [
+            "SQL / analytical problem solving",
+            "Python / PySpark coding",
+            "System design & architecture",
+            "Applied ML / GenAI",
+            "Evaluation, security & governance",
+            "Cloud / data platform trade-offs",
+            "Leadership & stakeholder communication",
+        ]
+        for label in score_labels:
+            current = data["scorecard"].get(label, "Not assessed")
+            options = ["Not assessed", 1, 2, 3, 4, 5]
+            value = st.selectbox(
+                label,
+                options,
+                index=options.index(current) if current in options else 0,
+                key="score_" + label,
+                format_func=lambda selected: (
+                    "Not assessed"
+                    if selected == "Not assessed"
+                    else f"{selected}/5"
+                ),
+            )
+            if value == "Not assessed":
+                data["scorecard"].pop(label, None)
+            else:
+                data["scorecard"][label] = value
+        score_average = scorecard_average(data)
+        if score_average is not None:
+            st.metric("Current self-assessed average", f"{score_average}/5")
+        if st.button("Save interview scorecard", type="primary"):
+            save_data(data)
+            st.success("Scorecard saved. Re-rate after your next mock interview.")
+        st.warning(
+            "This is a self-assessment, not a validated hiring prediction. "
+            "Keep mock notes synthetic and avoid confidential or personal data."
+        )
+
+    with tab4:
+        st.subheader("Your one-hour weekly rotation")
+        schedule = [
+            ("Monday", "Advanced SQL", "One timed query + explain the query plan."),
+            ("Tuesday", "Python / PySpark", "Implement one function or transformation; add tests."),
+            ("Wednesday", "SQL interview practice", "One analytics case; explain KPI semantics."),
+            ("Thursday", "GenAI practical", "Build one small RAG / agent / evaluation component."),
+            ("Friday", "Stanford CS336", "Watch one lecture; write a 3-2-1 flight log."),
+            ("Saturday", "System design", "Draw one architecture and defend failure/security/cost trade-offs."),
+            ("Sunday", "CS336 revision & review", "Recall from memory, review due topics, update evidence."),
+        ]
+        for day_name, focus, task in schedule:
+            st.markdown(f"**{day_name} · {focus}** — {task}")
+
+        st.markdown("#### CS336 lecture tracker")
+        lectures = [
+            "Language modeling overview & tokenization",
+            "PyTorch / tensor foundations",
+            "Transformers and attention",
+            "Training data and data pipelines",
+            "Optimization and training dynamics",
+            "GPU computation and kernels",
+            "Distributed training and scaling",
+            "Evaluation and model analysis",
+        ]
+        completed_lectures = set(data["cs336"]["completed_lectures"])
+        selected_lectures = st.multiselect(
+            "Lectures studied (tick only after watching and taking notes)",
+            lectures,
+            default=[lecture for lecture in lectures if lecture in completed_lectures],
+            key="cs336_lectures",
+        )
+        flight_log = st.text_area(
+            "CS336 3-2-1 flight log",
+            value=data["cs336"]["notes"],
+            placeholder="3 ideas recalled · 2 implications for the project · 1 experiment/question",
+        )
+        if st.button("Save weekly / CS336 update"):
+            data["cs336"] = {
+                "completed_lectures": selected_lectures,
+                "notes": flight_log.strip(),
+            }
+            save_data(data)
+            st.success("Learning update saved.")
+
+        st.markdown("#### Weekly proof of work")
+        with st.form("weekly_artifact_form"):
+            artifact = st.text_input(
+                "Artifact built this week",
+                placeholder="e.g. SQL reconciliation query + tests",
+            )
+            artifact_type = st.selectbox(
+                "Evidence type",
+                [
+                    "Code / notebook",
+                    "SQL problem set",
+                    "Architecture diagram",
+                    "Evaluation report",
+                    "Mock interview",
+                    "Technical write-up",
+                ],
+            )
+            reflection = st.text_area("What did it prove? What remains weak?")
+            save_artifact = st.form_submit_button("Log weekly artifact")
+        if save_artifact:
+            if not artifact.strip():
+                st.error("Add the artifact name first.")
+            else:
+                data["weekly_artifacts"].insert(
+                    0,
+                    {
+                        "date": date.today().isoformat(),
+                        "name": artifact.strip(),
+                        "type": artifact_type,
+                        "reflection": reflection.strip(),
+                    },
+                )
+                data["weekly_artifacts"] = data["weekly_artifacts"][:30]
+                save_data(data)
+                st.success("Weekly proof of work logged.")
+        for item in data["weekly_artifacts"][:8]:
+            st.caption(
+                f"{item.get('date')} · {item.get('type')} · {item.get('name')} "
+                f"— {item.get('reflection', '')}"
+            )
+
+    with tab5:
+        st.subheader("Banking analytics SQL drill")
+        st.markdown(
+            "**Scenario:** `transactions(account_id, txn_date, amount, status)` contains "
+            "duplicate retries. Produce one monthly row per account using only successful "
+            "transactions, excluding duplicate transaction IDs if present in your real schema. "
+            "Calculate monthly debit/credit totals, prior-month movement, and a 3-month rolling "
+            "total. State how you handle missing months and late-arriving records."
+        )
+        st.markdown(
+            "**Your answer should demonstrate:** grain definition → deduplication rule → "
+            "conditional aggregation → calendar spine / missing months → window frame → "
+            "reconciliation checks → query-plan considerations."
+        )
+        sql_answer = st.text_area(
+            "Write your SQL solution",
+            height=180,
+            key="axiom_sql_drill_answer",
+            placeholder="WITH ...",
+        )
+        sql_review = st.text_area(
+            "Self-review: edge cases, indexes/partitioning, and correctness tests",
+            key="axiom_sql_drill_review",
+        )
+        if st.button("Save SQL drill to weekly evidence", key="save_sql_drill"):
+            if not sql_answer.strip():
+                st.error("Write a SQL attempt before saving this drill.")
+            else:
+                data["weekly_artifacts"].insert(
+                    0,
+                    {
+                        "date": date.today().isoformat(),
+                        "name": "Monthly account transaction analytics SQL drill",
+                        "type": "SQL problem set",
+                        "reflection": (
+                            sql_review.strip()
+                            + " | SQL: "
+                            + sql_answer.strip()[:1200]
+                        ),
+                    },
+                )
+                data["weekly_artifacts"] = data["weekly_artifacts"][:30]
+                save_data(data)
+                st.success(
+                    "SQL drill saved. Compare against an independently tested solution "
+                    "before claiming mastery."
+                )
+        st.divider()
+        st.subheader("Prompt, context & harness engineering checklist")
+        checklist = [
+            "Define the task contract: user, goal, allowed actions, refusal / escalation conditions.",
+            "Separate trusted instructions from retrieved or user-provided untrusted content.",
+            "Build context deliberately: retrieve, rank, deduplicate, compress, and preserve source metadata / ACLs.",
+            "Specify tool schemas, input validation, least privilege, idempotency, timeouts and retry budgets.",
+            "Bound agent loops with step limits, budgets, stop conditions and human approval for consequential actions.",
+            "Add traces for prompt/version, retrieval, tool calls, latency, token/cost, errors and final outcome.",
+            "Create golden and adversarial test sets; measure task success, groundedness, safety and regressions.",
+            "Version prompts, models, tools, retrieval settings and datasets; define rollback and incident ownership.",
+        ]
+        checks = [
+            st.checkbox(item, key=f"harness_check_{index}")
+            for index, item in enumerate(checklist)
+        ]
+        st.caption(
+            f"Harness design coverage in this session: {sum(checks)}/{len(checklist)}. "
+            "This is a checklist, not an automated quality score."
+        )
+        st.markdown(
+            "**Portfolio build:** implement a read-only banking policy assistant with "
+            "authorization-aware retrieval, citations, prompt-injection tests, a bounded tool "
+            "workflow, offline evaluation set, trace review and a release/rollback note. "
+            "Use synthetic or explicitly authorized data only."
+        )
+
+
 # ═══════════════════════════════════════════════════════════════════════
 # 9. PAGE ROUTING (Sidebar selection ke hisab se view render karta hai)
 # ═══════════════════════════════════════════════════════════════════════
-if page == "🏠 Dashboard (Carrom Board)":
+if page == "🛰️ Daily Command Centre":
+    render_daily_command_centre()
+elif page == "🏠 Dashboard (Carrom Board)":
     render_dashboard()
 elif page == "📖 2027 Story Curriculum":
     render_story_curriculum()
+elif page == "🧭 Learning Intelligence":
+    render_learning_intelligence()
+elif page == "🎓 CME295 → CS336 Deep Path":
+    render_cme295_pathway()
 elif page == "🏗️ System Design":
     render_topic_page({}, module=system_design)
 elif page == "🐍 Python 8-Week Plan":

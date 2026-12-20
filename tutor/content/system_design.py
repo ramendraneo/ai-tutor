@@ -2,7 +2,7 @@
 Content: System Design & AI Architecture — Senior Analytics and Enterprise AI Track
 =============================================================================================
 Interview scenarios reflect common senior analytics, data-platform, and applied-AI design challenges.
-See the dated LinkedIn posting review in the repository's CURRICULUM.md for market context.
+See the hiring signals in the repository's CURRICULUM.md for market context.
 
 Covers:
 - 4-Phase Staff/Architect System Design Framework + Back-of-the-Envelope Capacity Math
@@ -118,7 +118,7 @@ class EnterpriseAIGateway:
         "title": "Lakehouse CDC-to-Vector Sync & Document-Level Security (DLS)",
         "xp": 15,
         "content": """
-Real LinkedIn AI Architect & Databricks/Fabric JDs test the **bridge between the Data Plane (Lakehouse) and AI Plane (Vector Store)**. Two silent failures ruin production RAG:
+Senior AI Architect and Databricks/Fabric job descriptions often test the **bridge between the Data Plane (Lakehouse) and AI Plane (Vector Store)**. Two silent failures ruin production RAG:
 
 **1. Stale Vector Indexes (The Sync Lag Problem):**
 - Re-embedding 10 million SharePoint/Confluence PDFs nightly wastes compute and leaves deleted/edited policies active for 24 hours.

@@ -193,3 +193,63 @@ For each answer, lead with constraints, state the recommendation, compare altern
 - **L5 — Architecture and leadership:** make cross-system decisions, explain risks to stakeholders, mentor others, and defend the design under changed constraints.
 
 Mark a topic mastered only after conceptual explanation, practical work, problem-solving, and interview/design reasoning—not after watching a video. AXIOM should adapt explanations and exercises to these levels, track weak areas, use spaced revision, and distinguish knowledge from demonstrated competency.
+
+## Implementation track: turn the roadmap into portfolio evidence
+
+Use this sequence alongside the monthly Meridian Relay missions. Keep one focused study session per day; do not add a second parallel course when a build is unfinished.
+
+### Advanced SQL and analytics (January-February, then weekly)
+
+1. Reconfirm grain, keys, null semantics, duplicate handling, and slowly changing dimensions before writing a query.
+2. Practise window frames, conditional aggregation, gaps-and-islands, recursive CTEs, anti/semi joins, deduplication, and date spines for missing periods.
+3. Read execution plans; explain cardinality estimates, scan vs. seek, join order, partition pruning, and why an index may not help.
+4. Build a bank-style reconciliation case: ledger vs. transaction totals, late arrivals, reversals, retry duplicates, and month-end snapshots. Add tests for boundary dates, nulls, duplicates, and zero-activity accounts.
+5. Deliver a portfolio pack: schema/grain note, query, test data, expected outputs, performance explanation, and a 3-minute verbal walkthrough.
+
+### Python engineering and Spark depth (February-April)
+
+- Python: functions and data structures → iterators/generators → decorators/context managers → typing/dataclasses → exceptions and logging → pytest/mocking → profiling and memory → asyncio/concurrency where I/O makes it useful.
+- PySpark: DataFrame/SQL fundamentals → lazy evaluation and plans → partitioning/shuffles → join strategies → skew/AQE → caching and file sizing → Delta/ACID and schema evolution → incremental/idempotent pipelines → observability and recovery.
+- Use small synthetic datasets first. For each optimization, record a baseline, the changed plan/metrics, correctness checks, and trade-offs. Do not claim performance gains without measuring them.
+- Fabric: map OneLake/Lakehouse/Warehouse, Data Factory orchestration, semantic models/Direct Lake, identity/permissions, capacity, lineage, and operational monitoring to one end-to-end design.
+
+### Prompt, context, and harness engineering (June-September)
+
+Treat the harness as the controlled runtime around a model, not just a clever prompt:
+
+1. **Task contract:** define user intent, output schema, success criteria, permitted actions, and escalation/refusal rules.
+2. **Prompt design:** separate stable instructions from task data; define precedence, examples, constraints, and structured-output validation.
+3. **Context engineering:** select trusted sources, apply authorization before retrieval, rank and deduplicate, manage token budgets, preserve citations, and label untrusted content.
+4. **Tool design:** narrow typed schemas, input validation, least privilege, idempotency, timeouts, bounded retries, and auditable outputs.
+5. **Agent control:** explicit state transitions, maximum steps, budget limits, stop conditions, approval gates, and deterministic fallbacks. Prefer a workflow over an agent when the task is predictable.
+6. **Evaluation:** golden tasks, edge cases, adversarial prompt-injection tests, retrieval metrics, groundedness, task completion, latency, and cost. Evaluate components separately before end-to-end scoring.
+7. **Operations:** traces, prompt/model/tool versioning, feedback, drift and failure monitoring, incident playbooks, rollback, and ownership.
+
+Portfolio build: a read-only, authorization-aware banking policy assistant over synthetic policy documents. Include source citations, retrieval tests, prompt-injection tests, a bounded read-only tool, offline evaluation, traces, a cost/latency budget, and a release decision. Require human approval before consequential write actions.
+
+### Agents, protocols, and integration (July-August)
+
+Start with a single bounded tool workflow, then compare a state machine/graph with a free-form agent. Study tool calling, structured outputs, memory boundaries, human-in-the-loop approval, protocol concepts such as MCP, identity propagation, tool authorization, audit trails, and failure recovery. Explain why an agent is or is not justified for each use case; do not build a multi-agent system merely to make a demo look advanced.
+
+### LLMOps and production readiness (September-October)
+
+Deliver a release checklist covering model and prompt registry/versioning, dataset lineage, offline/online evaluation, traces, token and latency budgets, rate limits, caching, retries, privacy/retention, access controls, safety incidents, canary rollout, rollback, and service ownership. Keep infrastructure depth relevant to architecture decisions; the goal is not to become a DevOps specialist.
+
+### AXIOM evidence rules
+
+- Carrom XP, streaks, and badges reward participation; they are not mastery evidence.
+- Record a competency level only with an artifact or timed performance: code plus tests, an unseen SQL problem, a measured Spark optimization, an evaluation report, a diagram and trade-off defense, or mock-interview notes.
+- Revisit each evidence item after 1 day, 1 week, and 1 month. If recall fails, lower the level or record the gap rather than hiding it.
+- Interview readiness is a separate scorecard across SQL, coding, system design, applied AI, evaluation/security, platform trade-offs, and leadership. Reassess after timed mocks, not after course completion.
+
+## Deep-learning pathway: CME295 to CS336
+
+The **CME295 → CS336 Deep Path** page provides a prerequisite bridge before the CME295 lecture sequence and a small-model implementation bridge afterward. The 15 units cover:
+
+1. **Five prerequisites:** vectors and dimensions; matrix multiplication; probability and softmax; derivatives and gradients; tensors, broadcasting, and PyTorch.
+2. **Nine CME295 lecture topics:** Transformers; modern LLM architectures; training and preference tuning; reinforcement learning; systems and performance; agents and RAG; evaluation; diffusion language models; multimodality and research directions.
+3. **One CS336 bridge:** tensor shapes, model components, training, testing, profiling, and a tiny language-model project.
+
+Each unit includes an intuition, foundations, a worked example, a code example, pitfalls, an interview prompt, practice, and evidence-to-aim-for. This is supplementary study material, not a substitute for the official Stanford syllabus, recordings, or assignments. Use the linked official course pages in AXIOM to confirm current lecture materials and order.
+
+Pathway progress, confidence ratings, and teach-back notes are stored locally in the Git-ignored `tutor/cme295_progress.json`, separately from Carrom progress and Learning Intelligence. Completion is self-reported: AXIOM requires a non-trivial teach-back note and a learner confirmation that a fresh practice problem was attempted, but it does not grade the explanation or execute the code. A confidence rating is not mastery evidence.

@@ -41,6 +41,12 @@ ENV/
 # Local AI Tutor runtime state
 tutor/progress.json
 tutor/daily_notes.json
+tutor/learning_intelligence.json
+tutor/learning_intelligence.json.tmp
+tutor/daily_learning.json
+tutor/daily_learning.json.tmp
+tutor/cme295_progress.json
+tutor/cme295_progress.json.tmp
 
 # Test / lint / tool caches
 htmlcov/

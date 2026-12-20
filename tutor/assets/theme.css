@@ -2,7 +2,7 @@
    AXIOM AI TUTOR — Carrom & Kudos Hinglish Theme (CSS)
    =========================================================
    Is CSS file mein pure app ka visual look-and-feel defined hai:
-   - Polished Carrom Board (birchwood/ivory) color palette
+   - Carrom scoreboard with a navy, brass, and starfield palette
    - Carrom coins (White ⚪, Black ⚫, Red Queen 🔴) & Striker 🎯
    - Kudos celebration banners & Difficulty badges (Medium/Hard/Expert)
    - High-contrast code blocks & readable callout boxes
@@ -504,3 +504,385 @@ section[data-testid="stSidebar"] {
 ::-webkit-scrollbar-track { background: #fdf8ef; }
 ::-webkit-scrollbar-thumb { background: #d6c5a7; border-radius: 4px; }
 ::-webkit-scrollbar-thumb:hover { background: #b45309; }
+
+/* ── MERIDIAN RELAY: MISSION-CONTROL VISUAL SYSTEM ── */
+:root {
+    --relay-ink: #17243b;
+    --relay-muted: #52627a;
+    --relay-navy: #14243d;
+    --relay-blue: #1d4ed8;
+    --relay-teal: #0f766e;
+    --relay-gold: #f4b942;
+    --relay-line: #d8e1ec;
+    --relay-surface: #ffffff;
+}
+
+.stApp {
+    background:
+        radial-gradient(ellipse at 86% 0%, rgba(191, 219, 254, 0.34), transparent 34rem),
+        linear-gradient(180deg, #f3f6fb 0%, #f8fafc 48%, #f3f6fb 100%);
+    color: var(--relay-ink);
+}
+
+body,
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"] {
+    background-color: #f3f6fb;
+}
+
+[data-testid="stHeader"] {
+    background: rgba(243, 246, 251, 0.88);
+    border-bottom: 1px solid rgba(216, 225, 236, 0.8);
+}
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 1440px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+section[data-testid="stSidebar"] {
+    background: #f8fafc !important;
+    border-right: 1px solid var(--relay-line) !important;
+}
+
+.dashboard-hero {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(1.6rem, 4vw, 3rem);
+    margin: 0 0 1.4rem;
+    border: 1px solid #2e4566;
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 82% 18%, rgba(56, 189, 248, 0.2), transparent 17rem),
+        radial-gradient(circle at 100% 100%, rgba(244, 185, 66, 0.12), transparent 24rem),
+        linear-gradient(120deg, #101c31 0%, #172b49 58%, #263756 100%);
+    box-shadow: 0 18px 42px rgba(20, 36, 61, 0.18);
+}
+
+.dashboard-hero::after {
+    position: absolute;
+    right: 7%;
+    bottom: -7rem;
+    width: 17rem;
+    height: 17rem;
+    border: 1px solid rgba(191, 219, 254, 0.16);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2rem rgba(191, 219, 254, 0.035), 0 0 0 4rem rgba(191, 219, 254, 0.025);
+    content: "";
+    pointer-events: none;
+}
+
+.dashboard-hero__eyebrow {
+    color: #f4c968;
+    font-size: 0.73rem;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+}
+
+.dashboard-hero h1 {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0.8rem 0 0.45rem;
+    color: #f8fafc !important;
+    font-family: 'Orbitron', 'Nunito', sans-serif !important;
+    font-size: clamp(1.65rem, 3.2vw, 2.7rem);
+    font-weight: 900 !important;
+    letter-spacing: -0.035em;
+    line-height: 1.16;
+}
+
+.dashboard-hero p {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0;
+    color: #d7e2f0 !important;
+    font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+    line-height: 1.65;
+}
+
+.dashboard-hero__footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 1.35rem;
+    color: #f4c968;
+    font-size: 0.68rem;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+}
+
+.dashboard-hero__footer i {
+    width: 1.5rem;
+    height: 1px;
+    background: rgba(244, 201, 104, 0.55);
+}
+
+[data-testid="stMetric"] {
+    min-height: 108px;
+    padding: 14px 16px;
+    border: 1px solid var(--relay-line);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 6px 18px rgba(20, 36, 61, 0.055);
+}
+
+section[data-testid="stSidebar"] [data-testid="stMetric"] {
+    min-height: 72px;
+    padding: 9px 11px;
+}
+
+[data-testid="stMetricLabel"] {
+    color: var(--relay-muted) !important;
+    font-size: 0.78rem !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+}
+
+[data-testid="stMetricLabel"] .stMarkdownEllipsis,
+[data-testid="stMetricValue"] .stMarkdownEllipsis {
+    display: block !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: normal !important;
+    -webkit-line-clamp: unset !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: var(--relay-ink) !important;
+    font-size: clamp(1.15rem, 1.7vw, 1.65rem) !important;
+    line-height: 1.2 !important;
+    overflow-wrap: anywhere;
+}
+
+[data-testid="stMetricLabel"] p,
+[data-testid="stMetricValue"] p {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+}
+
+.carrom-board {
+    background:
+        radial-gradient(circle, rgba(226, 238, 255, 0.34) 0.7px, transparent 1.5px) 0 0 / 43px 43px,
+        radial-gradient(circle at 50% 40%, #203756 0%, #14253e 48%, #0b1528 100%);
+    border: 7px solid #d29b35;
+    outline: 2px solid #7890b2;
+    border-radius: 20px;
+    box-shadow:
+        0 16px 34px rgba(8, 18, 35, 0.28),
+        inset 0 0 26px rgba(103, 133, 176, 0.15);
+}
+
+.carrom-pockets-row {
+    gap: 12px;
+}
+
+.carrom-pocket {
+    flex: 0 0 24px;
+    border-color: #d29b35;
+    box-shadow:
+        inset 0 3px 7px rgba(0, 0, 0, 0.8),
+        0 0 12px rgba(210, 155, 53, 0.2);
+}
+
+.carrom-heading {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    text-align: center;
+}
+
+.carrom-pockets-row > div:nth-child(2) {
+    color: #f8fafc !important;
+    text-align: center;
+}
+
+.carrom-pockets-row > div:nth-child(2) span {
+    display: inline-block;
+    color: #f4c968 !important;
+    white-space: nowrap;
+}
+
+.carrom-scoreboard-title {
+    color: #f8fafc;
+    font-size: clamp(0.82rem, 1.5vw, 1.05rem);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    line-height: 1.35;
+    text-shadow: 0 2px 10px rgba(4, 10, 20, 0.7);
+}
+
+.carrom-rank {
+    padding: 3px 10px;
+    border: 1px solid rgba(244, 201, 104, 0.52);
+    border-radius: 999px;
+    background: rgba(8, 17, 31, 0.7);
+    color: #f4c968;
+    font-size: 0.74rem;
+    font-weight: 800;
+}
+
+.carrom-center-ring {
+    border: 1px solid rgba(244, 201, 104, 0.55);
+    background: rgba(8, 17, 31, 0.78);
+    box-shadow: inset 0 0 24px rgba(72, 103, 150, 0.16);
+}
+
+.carrom-board-rule {
+    margin-top: 8px;
+    color: #dce8f8;
+    font-size: 0.84rem;
+    font-weight: 700;
+    line-height: 1.55;
+    text-align: center;
+}
+
+.carrom-center-ring > div[style*="text-align:center"] {
+    color: #dce8f8 !important;
+}
+
+.carrom-board-rule b {
+    color: #f4c968;
+}
+
+.carrom-board-footer {
+    margin: 10px 0 0;
+}
+
+.carrom-board > .carrom-pockets-row:last-child > div:nth-child(2) {
+    color: #dce8f8 !important;
+}
+
+.carrom-footer-text {
+    color: #dce8f8;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    .carrom-board {
+        padding: 16px 12px;
+    }
+
+    .carrom-board .carrom-pocket {
+        flex-basis: 18px;
+        width: 18px;
+        height: 18px;
+    }
+
+    .carrom-scoreboard-title {
+        letter-spacing: 0.02em;
+    }
+
+    .carrom-board .coin-pill {
+        font-size: 0.78rem;
+        padding: 5px 9px;
+    }
+}
+
+.mission-brief {
+    border-color: #314969;
+    border-left-color: var(--relay-gold);
+    box-shadow: 0 14px 30px rgba(20, 36, 61, 0.14);
+}
+
+.topic-card,
+.resource-card,
+.quiz-box,
+[data-testid="stExpander"] {
+    border-color: var(--relay-line);
+    box-shadow: 0 6px 18px rgba(20, 36, 61, 0.055);
+}
+
+.topic-card {
+    min-height: 154px;
+    border-width: 1px;
+    border-radius: 16px;
+}
+
+.topic-card:hover {
+    border-color: #7394c4;
+    box-shadow: 0 14px 28px rgba(29, 78, 216, 0.12);
+}
+
+.stButton > button {
+    border-radius: 11px !important;
+    background: linear-gradient(120deg, var(--relay-blue), var(--relay-teal)) !important;
+    box-shadow: 0 5px 13px rgba(29, 78, 216, 0.18) !important;
+}
+
+.stButton > button:hover {
+    background: linear-gradient(120deg, #1e40af, #115e59) !important;
+    box-shadow: 0 8px 18px rgba(29, 78, 216, 0.24) !important;
+}
+
+.stButton > button:focus-visible,
+[data-baseweb="select"]:focus-within,
+input:focus,
+textarea:focus {
+    outline: 3px solid rgba(29, 78, 216, 0.28) !important;
+    outline-offset: 2px;
+}
+
+.stTabs [data-baseweb="tab-list"] {
+    background: #e8eef6 !important;
+}
+
+.stTabs [data-baseweb="tab"] {
+    color: #334864 !important;
+}
+
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(120deg, var(--relay-blue), var(--relay-teal)) !important;
+}
+
+[data-testid="stTextInput"] input,
+[data-testid="stTextArea"] textarea,
+[data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stNumberInput"] input {
+    border-color: #cbd6e4 !important;
+    border-radius: 10px !important;
+    background-color: #ffffff !important;
+}
+
+.kudos-banner {
+    border-color: #e6bd60;
+    border-left-color: #c78d1b;
+    background: linear-gradient(110deg, #fff8df, #fffdf5);
+}
+
+@media (max-width: 768px) {
+    [data-testid="stMainBlockContainer"] {
+        padding: 1rem 1rem 2rem;
+    }
+
+    .dashboard-hero {
+        border-radius: 18px;
+    }
+
+    .dashboard-hero__footer {
+        flex-wrap: wrap;
+    }
+
+    [data-testid="stMetric"] {
+        min-height: 92px;
+        padding: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

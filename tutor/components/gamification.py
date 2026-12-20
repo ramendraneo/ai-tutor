@@ -87,6 +87,7 @@ def _default_data() -> dict:
         "correct_quizzes": 0,
         "sessions": 0,
         "python_plan_complete": [],
+        "completed_lessons": [],
         # Carrom & Kudos counters
         "carrom_white": 0,
         "carrom_black": 0,
@@ -103,20 +104,26 @@ def _load() -> dict:
         try:
             with open(SAVE_FILE, "r", encoding="utf-8") as f:
                 loaded = json.load(f)
-            # Purani progress.json files ko seamlessly upgrade karne ke liye defaults merge karte hain
-            for key, val in defaults.items():
-                loaded.setdefault(key, val)
-            return loaded
-        except Exception:
-            pass
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError(
+                f"Unable to read Carrom progress file ({type(exc).__name__})."
+            ) from exc
+        if not isinstance(loaded, dict):
+            raise ValueError("Carrom progress data must be a JSON object.")
+        # Merge defaults to upgrade older progress files without discarding saved values.
+        for key, val in defaults.items():
+            loaded.setdefault(key, val)
+        return loaded
     return defaults
 
 
 def _save(data: dict):
     """Updated progress dict ko safely disk par write karta hai."""
     os.makedirs(os.path.dirname(SAVE_FILE), exist_ok=True)
-    with open(SAVE_FILE, "w", encoding="utf-8") as f:
+    temporary_file = f"{SAVE_FILE}.tmp"
+    with open(temporary_file, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
+    os.replace(temporary_file, SAVE_FILE)
 
 
 def init():
@@ -161,6 +168,18 @@ def add_xp(amount: int, reason: str = ""):
     _save(d)
     if reason:
         st.toast(f"⚡ +{amount} XP — {reason}", icon="🎯")
+
+
+def record_lesson_read(data: dict, topic_key: str, lesson_id: str) -> bool:
+    """Persist a lesson completion marker once, so reloads cannot award XP again."""
+    if not topic_key.strip() or not lesson_id.strip():
+        raise ValueError("Topic and lesson identifiers are required.")
+    completed = data.setdefault("completed_lessons", [])
+    lesson_key = f"{topic_key}:{lesson_id}"
+    if lesson_key in completed:
+        return False
+    completed.append(lesson_key)
+    return True
 
 
 def give_kudos(message: str, count: int = 1):
@@ -275,8 +294,9 @@ def carrom_board_html(d: dict) -> str:
 <div class="carrom-board">
   <div class="carrom-pockets-row">
     <div class="carrom-pocket" title="Top-Left Pocket"></div>
-    <div style="font-weight:900;color:#78350f;font-size:1.05rem;letter-spacing:0.4px;">
-      🎯 CARROM ARENA &amp; KUDOS SCOREBOARD &nbsp;·&nbsp; <span style="color:#be123c;">{lvl_name}</span>
+    <div class="carrom-heading">
+      <div class="carrom-scoreboard-title">🎯 CARROM ARENA &amp; KUDOS SCOREBOARD</div>
+      <span class="carrom-rank">{lvl_name}</span>
     </div>
     <div class="carrom-pocket" title="Top-Right Pocket"></div>
   </div>
@@ -288,13 +308,13 @@ def carrom_board_html(d: dict) -> str:
       <span class="coin-pill coin-kudos">👏 Kudos Points: {kudos}</span>
       <span class="coin-pill coin-white" style="border-color:#d97706;">🔥 Striker Streak: {streak}</span>
     </div>
-    <div style="text-align:center;color:#78350f;font-size:0.84rem;font-weight:700;margin-top:8px;">
+    <div class="carrom-board-rule">
       Rule simple hai Boss: <b>Medium</b> se White Goti, <b>Hard</b> se Black Goti, aur <b>Expert</b> crack karke <b>Red Queen 🔴 + Cover</b> jeeto!
     </div>
   </div>
-  <div class="carrom-pockets-row" style="margin-bottom:0;margin-top:8px;">
+  <div class="carrom-pockets-row carrom-board-footer">
     <div class="carrom-pocket" title="Bottom-Left Pocket"></div>
-    <div style="color:#92400e;font-size:0.78rem;font-weight:800;">⚡ Har sahi shot par XP + Carrom Goti + Kudos milte hain!</div>
+    <div class="carrom-footer-text">⚡ Har sahi shot par XP + Carrom Goti + Kudos milte hain!</div>
     <div class="carrom-pocket" title="Bottom-Right Pocket"></div>
   </div>
 </div>
