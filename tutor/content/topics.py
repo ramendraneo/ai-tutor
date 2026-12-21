@@ -899,8 +899,8 @@ SELECT * FROM streaks WHERE streak_length >= 7 ORDER BY streak_length DESC;
         },
     ],
     "YOUTUBE_RESOURCES": [
-        ("YouTube search", "YouTube search: Advanced SQL window functions CTEs LAG LEAD RANK tutorial", "https://www.youtube.com/results?search_query=Advanced+SQL+window+functions+CTEs+LAG+LEAD+RANK+tutorial", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
-        ("YouTube search", "YouTube search: SQL window functions PARTITION BY window frames LAG LEAD RANK tutorial", "https://www.youtube.com/results?search_query=SQL+window+functions+PARTITION+BY+window+frames+LAG+LEAD+RANK+tutorial", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+        ("techTFQ", "SQL Window Function: RANK, DENSE_RANK, LEAD and LAG", "https://www.youtube.com/watch?v=Ww71knvhQ-s", "Direct video from techTFQ covering ranking and value window functions; its title and channel were checked against YouTube's current search results."),
+        ("techTFQ", "SQL Window Function: Frame Clause and CUME_DIST", "https://www.youtube.com/watch?v=zAmJPdZu8Rg", "Direct video from techTFQ covering window frames and distribution; listed in the channel's Advanced SQL course playlist."),
     ],
     "EBOOK_RESOURCES": [
         ("Use The Index, Luke! — READ ONLY CHAPTERS 1 & 5", "Markus Winand (Free Online Guide)", "https://use-the-index-luke.com/", "• Read Ch 1: Anatomy of an Index (B-Tree structure, leaf nodes, root seeks).\n• Read Ch 5: Join Operations (Nested Loops, Hash Joins, Sort-Merge). Skip Oracle-specific syntax chapters!"),

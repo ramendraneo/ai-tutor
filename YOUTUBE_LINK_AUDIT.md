@@ -7,7 +7,7 @@
 
 - **54 YouTube URL references** found across the project.
 - **53 distinct URL strings** after correction (one search URL is reused in more than one relevant module).
-- **14 direct video links**, **7 channel links**, **2 playlists**, and **31 topic-specific YouTube search links**.
+- **16 direct video links**, **7 channel links**, **2 playlists**, and **29 topic-specific YouTube search links**.
 - Every URL was reviewed. Direct video links were retained only when a reliable source confirmed the URL-to-subject mapping. Where an exact video could not be independently substantiated, the resource now opens an explicitly labelled YouTube search page instead of claiming to be a specific video.
 
 ## What was corrected
@@ -19,11 +19,13 @@
 - Corrected the `Xbl7XjFYsN4` attribution: Python's official documentation references it as an asyncio tutorial by Łukasz Langa.
 - Repointed Stanford CS224N to the Winter 2025 playlist announced by Stanford Online.
 - Corrected channel links so channel homepages are labelled as channels, not as individual tutorials.
+- Replaced the two SQL Advanced search links with direct techTFQ videos for ranking/value functions and window frames. Their titles and channel were checked against YouTube's current results; both direct video URLs returned HTTP 200 on the audit date.
 - Replaced unverified exact-video and playlist claims with visibly labelled YouTube search links. These links are described as search results—not as hand-picked video URLs.
 
 ## Direct-video verification sources
 
 - **CME295 lectures 1–9:** Stanford's official Autumn 2026 syllabus lists the lecture topics and their video links: https://cme295.stanford.edu/syllabus/
+- **SQL window functions:** techTFQ's verified channel results list **SQL Window Function: RANK, DENSE RANK, LEAD/LAG** and **SQL Window Function: Frame Clause, CUME_DIST** in its Advanced SQL course: https://www.youtube.com/watch?v=Ww71knvhQ-s and https://www.youtube.com/watch?v=zAmJPdZu8Rg
 - **Raymond Hettinger talk:** title and content cross-checked against the PyCon talk reference: https://keshp.com/05-python/100-fav-python-talks/
 - **Apache Spark Core deep dive:** video title and subject cross-checked in Databricks Community: https://community.databricks.com/t5/data-engineering/how-to-make-the-write-operation-faster-for-writing-a-spark/td-p/111344
 - **Building Large Language Models:** Stanford CS229 guest lecture by Yann Dubois, confirmed by course-related references: https://sungsoo.github.io/2024/09/02/building-llm.html
