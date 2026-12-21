@@ -379,6 +379,55 @@ def _latest_day(data: dict[str, Any], before: date) -> tuple[str, dict[str, Any]
     return latest, data["days"][latest]
 
 
+def _task_has_activity(task: dict[str, Any]) -> bool:
+    return (
+        task["status"] != "not_started"
+        or task["actual_minutes"] is not None
+        or bool(task["evidence"])
+        or bool(task["notes"])
+    )
+
+
+def _can_remove_unstarted_carryover(
+    data: dict[str, Any],
+    plan: dict[str, Any],
+    day_key: str,
+) -> bool:
+    if plan["focus_source"] != "carryover" or any(
+        _task_has_activity(task) for task in plan["tasks"]
+    ):
+        return False
+
+    references = [
+        reference
+        for task in plan["tasks"]
+        for reference in task.get("carryover_from") or []
+    ]
+    if not references:
+        return False
+
+    source_tasks = []
+    for reference in references:
+        source_plan = data["days"].get(reference["date"])
+        if not source_plan:
+            return False
+        source_task = next(
+            (
+                task for task in source_plan["tasks"]
+                if task["id"] == reference["task_id"]
+            ),
+            None,
+        )
+        if source_task is None or _task_has_activity(source_task):
+            return False
+        source_tasks.append(source_task)
+
+    for source_task in source_tasks:
+        if source_task.get("rescheduled_to") == day_key:
+            source_task["rescheduled_to"] = None
+    return True
+
+
 def _carryover_candidate(
     day_key: str,
     plan: dict[str, Any],
@@ -388,6 +437,7 @@ def _carryover_candidate(
         task for task in plan["tasks"]
         if task["status"] not in {"completed", "skipped"}
         and task.get("rescheduled_to") is None
+        and _task_has_activity(task)
     ]
     if not unfinished:
         return None
@@ -421,7 +471,9 @@ def ensure_daily_plan(
     day_key = on.isoformat()
     existing = data["days"].get(day_key)
     if existing is not None:
-        return existing
+        if not _can_remove_unstarted_carryover(data, existing, day_key):
+            return existing
+        del data["days"][day_key]
 
     previous = _latest_day(data, on)
     carryover = _carryover_candidate(*previous) if previous else None

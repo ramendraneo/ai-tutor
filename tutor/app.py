@@ -121,6 +121,7 @@ from career_library import (
     load_progress as load_career_progress,
     save_progress as save_career_progress,
 )
+from curriculum_catalog import CORE_MODULES, LEARNING_PATHS, NAV_OPTIONS
 from story_library import (
     TRACKS as STORY_TRACKS,
     all_chapters as all_story_chapters,
@@ -144,40 +145,6 @@ progress_sidebar()
 with st.sidebar:
     st.markdown("---")
     st.markdown("### 🗺️ Kahan Chalna Hai?")
-    NAV_OPTIONS = [
-        "🛰️ Daily Command Centre",
-        "🏠 Dashboard (Carrom Board)",
-        "📖 2027 Story Curriculum",
-        "🧭 Learning Intelligence",
-        "🎓 CME295 → CS336 Deep Path",
-        "🧑‍🏫 AI Tools Academy",
-        "📚 Career Bookshelf",
-        "🧰 AI Tools & Engineering Stack",
-        "📚 Meridian Technical Library",
-        "🧭 SQL Foundations",
-        "🔄 SQL Refresher",
-        "🏗️ System Design",
-        "🎛️ Prompt, Context & Harness",
-        "🐍 Python 8-Week Plan",
-        "📝 Daily Notes",
-        "🎯 Interview Prep",
-        "🐍 Python Core",
-        "🗄️ SQL Advanced",
-        "⚡ Async Python",
-        "☁️ Cloud Architecture",
-        "💥 PySpark",
-        "🧵 Microsoft Fabric",
-        "📚 RAG",
-        "🧠 LLM & Transformers",
-        "🛡️ Guardrails",
-        "📊 LLM Evaluation",
-        "🤖 ML Revision",
-        "🐻‍❄️ Polars",
-        "🤗 Hugging Face",
-        "🌊 Dask",
-        "🏆 Achievements & Kudos",
-        "🛠️ App Code (Comments)",
-    ]
     # Dashboard card click se aaya navigation target selectbox render hone se pehle apply karte hain
     if "nav_page" not in st.session_state:
         st.session_state.nav_page = NAV_OPTIONS[0]
@@ -236,9 +203,9 @@ def render_daily_command_centre():
         )
 
     day_key = today.isoformat()
-    is_new_plan = day_key not in daily_data["days"]
+    previous_plan = daily_data["days"].get(day_key)
     plan = ensure_daily_plan(daily_data, today, due_topics, weak_topics)
-    if is_new_plan:
+    if previous_plan is not plan:
         save_daily_data(daily_data)
     focus = FOCUS_BY_ID[plan["focus_id"]]
 
@@ -344,7 +311,27 @@ def render_daily_command_centre():
         st.markdown(
             f"**Mission:** {focus['mission']}  ·  **Curriculum module:** {focus['module']}"
         )
-        if st.button(
+        if focus["id"] == "sql_analytics":
+            sql_lesson_col, sql_refresher_col, sql_foundations_col = st.columns(3)
+            if sql_lesson_col.button(
+                "Open SQL Advanced lessons →",
+                key="daily_open_focus_module",
+            ):
+                st.session_state.pending_nav = focus["navigation"]
+                st.rerun()
+            if sql_refresher_col.button(
+                "Open SQL Refresher →",
+                key="daily_open_sql_refresher",
+            ):
+                st.session_state.pending_nav = "🔄 SQL Refresher"
+                st.rerun()
+            if sql_foundations_col.button(
+                "Open SQL Foundations →",
+                key="daily_open_sql_foundations",
+            ):
+                st.session_state.pending_nav = "🧭 SQL Foundations"
+                st.rerun()
+        elif st.button(
             f"Open {focus['module']} lessons →",
             key="daily_open_focus_module",
         ):
@@ -432,7 +419,7 @@ def render_daily_command_centre():
                                 st.rerun()
 
         st.markdown("---")
-        with st.expander("📝 Optional: Log today's 5-task routine & evidence", expanded=False):
+        with st.expander("📝 Today's 5-task routine & evidence", expanded=True):
             status_labels = {
                 "not_started": "Not started",
                 "in_progress": "In progress",
@@ -710,35 +697,34 @@ def render_dashboard():
     st.markdown("---")
     section_header(
         "📚",
-        "Core Engineering Modules",
+        f"Core Engineering Modules ({TOTAL_MODULES})",
         "Train the skills the Meridian Relay crew needs; use the curriculum for weekly sequencing and proof.",
     )
 
     # Modules are the subject index; the story curriculum provides the learning sequence.
-    TOPIC_META = [
-        ("🏗️", "System Design",      "AI Gateways, CDC-to-Vector, ACLs, VPC & FDE",    "#be123c", "system_design", "🏗️ System Design"),
-        ("🎛️", "Prompt, Context & Harness", "P0: Task contracts, ACL context, safe runtime", "#0f766e", "prompt_context_harness", "🎛️ Prompt, Context & Harness"),
-        ("🐍", "Python Core",        "Closures, decorators, generators, typing",       "#10b981", "python_core",   "🐍 Python Core"),
-        ("🗄️", "SQL Advanced",       "Window functions, recursive CTEs, EXPLAIN",      "#f59e0b", "sql",           "🗄️ SQL Advanced"),
-        ("⚡", "Async Python",       "asyncio, TaskGroup, semaphores, queues",         "#f59e0b", "async",         "⚡ Async Python"),
-        ("☁️", "Cloud Architecture", "Azure, GCP, AWS, Managed Identity, FinOps",      "#0ea5e9", "cloud",         "☁️ Cloud Architecture"),
-        ("💥", "PySpark",            "Catalyst, skew tuning, broadcast, Delta Lake",   "#ef4444", "pyspark",       "💥 PySpark"),
-        ("🧵", "Microsoft Fabric",   "OneLake shortcuts, Direct Lake, V-Order",        "#8b5cf6", "fabric",        "🧵 Microsoft Fabric"),
-        ("📚", "RAG",                "Hybrid search, Reranking, CRAG, Lost-in-Middle", "#06b6d4", "rag",           "📚 RAG"),
-        ("🧠", "LLM & Transformers", "Attention math, KV Cache, FlashAttn, QLoRA",     "#a855f7", "llm",           "🧠 LLM & Transformers"),
-        ("🛡️", "Guardrails",         "PII masking, prompt injection, constrained JSON","#ef4444", "guardrails",    "🛡️ Guardrails"),
-        ("📊", "LLM Evaluation",     "RAGAS, Judge alignment, CI/CD eval gates",       "#ec4899", "llm_eval",      "📊 LLM Evaluation"),
-        ("🤖", "ML Revision",        "Bias-variance, Lasso/Ridge, ensembles, metrics", "#10b981", "ml",            "🤖 ML Revision"),
-        ("🐻‍❄️", "Polars",             "Rust LazyFrames, window functions, streaming",   "#06b6d4", "polars",        "🐻‍❄️ Polars"),
-        ("🤗", "Hugging Face",       "Pipelines, SFTTrainer, dynamic padding, PEFT",   "#eab308", "huggingface",   "🤗 Hugging Face"),
-        ("🌊", "Dask",               "Parallel DataFrames, delayed DAGs, clusters",    "#3b82f6", "dask",          "🌊 Dask"),
-    ]
-
     cols = st.columns(4)
-    for i, (em, ttl, desc, col, key, nav_target) in enumerate(TOPIC_META):
+    for i, (em, ttl, desc, col, key, nav_target) in enumerate(CORE_MODULES):
         with cols[i % 4]:
             card(em, ttl, desc, col, done=(key in done))
             if st.button(f"{em} {ttl} Kholo →", key=f"dash_open_{key}", width="stretch"):
+                st.session_state.pending_nav = nav_target
+                st.rerun()
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    section_header(
+        "🧭",
+        f"More courses & learning paths ({len(LEARNING_PATHS)})",
+        "Specialized courses, refreshers, and practice hubs added to AXIOM.",
+    )
+    path_cols = st.columns(3)
+    for index, (emoji, title, description, color, nav_target) in enumerate(LEARNING_PATHS):
+        with path_cols[index % 3]:
+            card(emoji, title, description, color)
+            if st.button(
+                f"Open {title} →",
+                key=f"dash_path_{index}",
+                width="stretch",
+            ):
                 st.session_state.pending_nav = nav_target
                 st.rerun()
 

@@ -15,6 +15,7 @@ import json
 import os
 import datetime
 import streamlit as st
+from tutor.curriculum_catalog import TOTAL_MODULES
 
 # Progress file ka absolute/relative path resolve kar rahe hain
 SAVE_FILE = os.path.join(os.path.dirname(__file__), "..", "progress.json")
@@ -70,10 +71,6 @@ TOPIC_XP = {
     "topic_complete": 100,
     "daily_login": 30,
 }
-
-# Total curriculum modules count (ab 16 hain: core + System Design + Prompt, Context & Harness)
-TOTAL_MODULES = 16
-
 
 def _default_data() -> dict:
     """Naya user profile dict return karta hai safe defaults ke saath."""

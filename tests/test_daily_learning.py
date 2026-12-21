@@ -128,6 +128,40 @@ class DailyLearningTests(unittest.TestCase):
         self.assertEqual(previous["tasks"][3]["status"], "completed")
         self.assertEqual(carried["status"], "completed")
 
+    def test_untouched_old_plan_does_not_create_carryover_or_lock_focus(self):
+        first_day = ensure_daily_plan(self.data, self.today)
+        next_day = self.today + timedelta(days=3)
+
+        plan = ensure_daily_plan(self.data, next_day)
+
+        self.assertEqual(plan["focus_source"], "curriculum")
+        self.assertFalse(any(task["carryover_from"] for task in plan["tasks"]))
+        set_daily_focus(self.data, "python_engineering", next_day)
+        self.assertEqual(plan["focus_id"], "python_engineering")
+        self.assertIsNone(first_day["tasks"][3]["rescheduled_to"])
+
+    def test_stale_carryover_from_untouched_work_is_repaired_on_reopen(self):
+        first_day = ensure_daily_plan(self.data, self.today)
+        coding_task = first_day["tasks"][3]
+        coding_task["status"] = "in_progress"
+        coding_task["actual_minutes"] = 1
+        next_day = self.today + timedelta(days=3)
+        stale_plan = ensure_daily_plan(self.data, next_day)
+        self.assertEqual(stale_plan["focus_source"], "carryover")
+
+        coding_task.update(
+            status="not_started",
+            actual_minutes=None,
+            evidence="",
+            notes="",
+        )
+        repaired = ensure_daily_plan(self.data, next_day)
+
+        self.assertIsNot(repaired, stale_plan)
+        self.assertEqual(repaired["focus_source"], "curriculum")
+        self.assertFalse(any(task["carryover_from"] for task in repaired["tasks"]))
+        self.assertIsNone(coding_task["rescheduled_to"])
+
     def test_completion_requires_evidence_time_and_assessment_score(self):
         plan = ensure_daily_plan(self.data, self.today)
         with self.assertRaisesRegex(ValueError, "evidence"):

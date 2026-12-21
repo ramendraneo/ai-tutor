@@ -40,6 +40,8 @@ The **Meridian Technical Library** adds 17 tracks and 85 long-form chapters, inc
 
 The separate **SQL Foundations** page contains a 12-question diagnostic, eight guided missions, and an in-memory SQLite practice lab. The lab uses synthetic data, permits only read-only queries, limits execution, and returns at most 200 rows. Both pages store progress locally in Git-ignored `tutor/story_library_progress.json` and `tutor/sql_foundations_progress.json`. Invalid or unreadable progress is reported instead of being silently reset.
 
+The dashboard lists the 16 badge-tracked core modules separately from additional courses and learning paths, so the module-completion denominator does not count practice hubs as mastered modules. The sidebar, dashboard cards, and core-module count use a shared catalog. SQL-focused daily plans link directly to SQL Advanced, SQL Refresher, and SQL Foundations. An unfinished task is carried forward only after work was started; untouched plans no longer lock the next day's focus.
+
 ## Tests
 
 Run the focused unit tests from the repository root with the project environment:
