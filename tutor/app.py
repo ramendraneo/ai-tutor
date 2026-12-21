@@ -61,8 +61,23 @@ from components.ui import (
     progress_sidebar,
     card,
 )
-from content import python_core, async_python, cloud_architecture, system_design
+from content import (
+    python_core,
+    async_python,
+    cloud_architecture,
+    system_design,
+    prompt_context_harness,
+)
 from content.topics import ALL_TOPICS
+from diagnostic_quiz import (
+    DIAGNOSTIC_BANK,
+    LEVEL_BEGINNER,
+    LEVEL_INTERMEDIATE,
+    REFRESHER_COURSES,
+    evaluate_diagnostic,
+    load_results as load_diagnostic_results,
+    save_results as save_diagnostic_results,
+)
 from daily_learning import (
     EVIDENCE_TASK_XP,
     FOCUS_BY_ID,
@@ -140,6 +155,7 @@ with st.sidebar:
         "📚 Meridian Technical Library",
         "🧭 SQL Foundations",
         "🏗️ System Design",
+        "🎛️ Prompt, Context & Harness",
         "🐍 Python 8-Week Plan",
         "📝 Daily Notes",
         "🎯 Interview Prep",
@@ -333,110 +349,185 @@ def render_daily_command_centre():
             st.session_state.pending_nav = focus["navigation"]
             st.rerun()
 
-        status_labels = {
-            "not_started": "Not started",
-            "in_progress": "In progress",
-            "completed": "Completed",
-            "skipped": "Skipped",
-        }
-        status_options = list(TASK_STATUSES)
-        for task in plan["tasks"]:
-            with st.container(border=True):
-                task_left, task_right = st.columns([5, 1])
-                task_left.markdown(f"#### {task['title']}")
-                task_right.caption(
-                    f"{task['planned_minutes']} min · {status_labels[task['status']]}"
+        # ── No-Typing Diagnostic Questionnaire & Auto Beginner Refresher ──
+        diag_questions = DIAGNOSTIC_BANK.get(focus["id"], [])
+        if diag_questions:
+            diag_store = {"schema_version": 1, "results": {}}
+            try:
+                diag_store = load_diagnostic_results()
+            except ValueError as exc:
+                st.warning(f"Diagnostic history could not be loaded: {exc}")
+
+            st.markdown("---")
+            st.subheader(f"🧪 Quick Level Check: {focus['area']}")
+            st.caption(
+                "No typing needed — answer these quick multiple-choice questions and AXIOM will judge your level. "
+                "If you score below 50% (Beginner), a refresher course unlocks automatically right below."
+            )
+
+            with st.form(f"diag_form_{focus['id']}"):
+                chosen_map = {}
+                for idx, item in enumerate(diag_questions, start=1):
+                    choice = st.radio(
+                        f"**Q{idx}. {item['q']}**",
+                        options=list(range(len(item["options"]))),
+                        format_func=lambda opt_i, opts=item["options"]: opts[opt_i],
+                        index=None,
+                        key=f"diag_q_{focus['id']}_{item['id']}",
+                    )
+                    if choice is not None:
+                        chosen_map[item["id"]] = choice
+                diag_submitted = st.form_submit_button(
+                    "Judge my level →",
+                    type="primary",
                 )
-                st.write(task["instructions"])
-                st.caption("Evidence to record: " + task["expected_evidence"])
-                if task["status"] == "completed":
-                    st.success(
-                        f"Completed {task['completed_on']} · "
-                        f"{task['actual_minutes']} minutes logged."
+
+            if diag_submitted:
+                if len(chosen_map) < len(diag_questions):
+                    st.warning("Please select an answer for every question before judging your level.")
+                else:
+                    verdict = evaluate_diagnostic(focus["id"], chosen_map)
+                    diag_store.setdefault("results", {})[focus["id"]] = verdict
+                    save_diagnostic_results(diag_store)
+                    st.session_state[f"diag_verdict_{focus['id']}"] = verdict
+
+            verdict = st.session_state.get(f"diag_verdict_{focus['id']}") or diag_store.get("results", {}).get(focus["id"])
+            if verdict:
+                lvl = verdict["level"]
+                score_line = f"**Judged Level: {lvl}** ({verdict['correct']}/{verdict['total']} · {verdict['pct']}%)"
+                if lvl == LEVEL_BEGINNER:
+                    st.error(f"🌱 {score_line} — {verdict['summary']}")
+                elif lvl == LEVEL_INTERMEDIATE:
+                    st.warning(f"🛠️ {score_line} — {verdict['summary']}")
+                else:
+                    st.success(f"🚀 {score_line} — {verdict['summary']}")
+
+                if verdict.get("missed"):
+                    with st.expander(f"Review missed questions ({len(verdict['missed'])})", expanded=(lvl == LEVEL_BEGINNER)):
+                        for m in verdict["missed"]:
+                            st.markdown(f"- **{m['q']}**\n  - ✅ Correct: *{m['correct_option']}*\n  - 💡 {m['explanation']}")
+
+                if verdict.get("needs_refresher") and focus["id"] in REFRESHER_COURSES:
+                    ref = REFRESHER_COURSES[focus["id"]]
+                    with st.expander(f"📘 Beginner Refresher Course: {ref['title']}", expanded=True):
+                        st.info(ref["mental_model"])
+                        for mod_title, mod_body in ref["modules"]:
+                            st.markdown(f"**{mod_title}:** {mod_body}")
+                        st.code(ref["snippet"])
+                        st.warning(f"**Common pitfall to avoid:** {ref['avoid']}")
+                        if st.button(
+                            f"Open full {focus['module']} module →",
+                            key=f"refresher_open_{focus['id']}",
+                        ):
+                            st.session_state.pending_nav = focus["navigation"]
+                            st.rerun()
+
+        st.markdown("---")
+        with st.expander("📝 Optional: Log today's 5-task routine & evidence", expanded=False):
+            status_labels = {
+                "not_started": "Not started",
+                "in_progress": "In progress",
+                "completed": "Completed",
+                "skipped": "Skipped",
+            }
+            status_options = list(TASK_STATUSES)
+            for task in plan["tasks"]:
+                with st.container(border=True):
+                    task_left, task_right = st.columns([5, 1])
+                    task_left.markdown(f"#### {task['title']}")
+                    task_right.caption(
+                        f"{task['planned_minutes']} min · {status_labels[task['status']]}"
                     )
-                    st.caption("Evidence: " + task["evidence"])
-                    if task["notes"]:
-                        st.caption("Notes: " + task["notes"])
-                    continue
-                with st.form(f"daily_task_{day_key}_{task['id']}"):
-                    status = st.selectbox(
-                        "Task status",
-                        options=status_options,
-                        index=status_options.index(task["status"]),
-                        format_func=lambda value: status_labels[value],
-                        key=f"daily_status_{day_key}_{task['id']}",
-                    )
-                    actual = st.number_input(
-                        "Actual minutes",
-                        min_value=0,
-                        max_value=600,
-                        value=task["actual_minutes"] or 0,
-                        step=1,
-                        key=f"daily_actual_{day_key}_{task['id']}",
-                    )
-                    evidence = st.text_area(
-                        "Learning evidence (required to complete)",
-                        value=task["evidence"],
-                        max_chars=4000,
-                        height=90,
-                        key=f"daily_evidence_{day_key}_{task['id']}",
-                    )
-                    notes = st.text_area(
-                        "Notes / questions",
-                        value=task["notes"],
-                        max_chars=4000,
-                        height=70,
-                        key=f"daily_notes_{day_key}_{task['id']}",
-                    )
-                    score = None
-                    if task["id"] == "assessment":
-                        score_options = [None, *range(101)]
-                        current_score = task["assessment_score"]
-                        score = st.selectbox(
-                            "Self-assessed score (0-100)",
-                            options=score_options,
-                            index=score_options.index(current_score),
-                            format_func=lambda value: (
-                                "Not scored" if value is None else f"{value}%"
-                            ),
-                            key=f"daily_score_{day_key}",
+                    st.write(task["instructions"])
+                    st.caption("Evidence to record: " + task["expected_evidence"])
+                    if task["status"] == "completed":
+                        st.success(
+                            f"Completed {task['completed_on']} · "
+                            f"{task['actual_minutes']} minutes logged."
                         )
-                        st.caption(
-                            "This score is learner-entered; AXIOM does not automatically "
-                            "grade the written answer."
+                        st.caption("Evidence: " + task["evidence"])
+                        if task["notes"]:
+                            st.caption("Notes: " + task["notes"])
+                        continue
+                    with st.form(f"daily_task_{day_key}_{task['id']}"):
+                        status = st.selectbox(
+                            "Task status",
+                            options=status_options,
+                            index=status_options.index(task["status"]),
+                            format_func=lambda value: status_labels[value],
+                            key=f"daily_status_{day_key}_{task['id']}",
                         )
-                    elif task["id"] == "coding":
-                        st.caption(
-                            "This form stores your evidence; AXIOM does not execute or "
-                            "validate the submitted code."
+                        actual = st.number_input(
+                            "Actual minutes",
+                            min_value=0,
+                            max_value=600,
+                            value=task["actual_minutes"] or 0,
+                            step=1,
+                            key=f"daily_actual_{day_key}_{task['id']}",
                         )
-                    submitted = st.form_submit_button("Save task update")
-                if submitted:
-                    try:
-                        result = update_task(
-                            daily_data,
-                            today,
-                            task["id"],
-                            status,
-                            int(actual),
-                            evidence,
-                            notes,
-                            score,
+                        evidence = st.text_area(
+                            "Learning evidence (required to complete)",
+                            value=task["evidence"],
+                            max_chars=4000,
+                            height=90,
+                            key=f"daily_evidence_{day_key}_{task['id']}",
                         )
-                        save_daily_data(daily_data)
-                        if result["completed_now"]:
-                            add_xp(
-                                EVIDENCE_TASK_XP,
-                                f"Evidence recorded: {task['title']}",
+                        notes = st.text_area(
+                            "Notes / questions",
+                            value=task["notes"],
+                            max_chars=4000,
+                            height=70,
+                            key=f"daily_notes_{day_key}_{task['id']}",
+                        )
+                        score = None
+                        if task["id"] == "assessment":
+                            score_options = [None, *range(101)]
+                            current_score = task["assessment_score"]
+                            score = st.selectbox(
+                                "Self-assessed score (0-100)",
+                                options=score_options,
+                                index=score_options.index(current_score),
+                                format_func=lambda value: (
+                                    "Not scored" if value is None else f"{value}%"
+                                ),
+                                key=f"daily_score_{day_key}",
                             )
-                        if result["day_completed_now"]:
-                            give_kudos(
-                                "Daily mission completed with evidence.",
-                                count=1,
+                            st.caption(
+                                "This score is learner-entered; AXIOM does not automatically "
+                                "grade the written answer."
                             )
-                        st.rerun()
-                    except ValueError as exc:
-                        st.error(str(exc))
+                        elif task["id"] == "coding":
+                            st.caption(
+                                "This form stores your evidence; AXIOM does not execute or "
+                                "validate the submitted code."
+                            )
+                        submitted = st.form_submit_button("Save task update")
+                    if submitted:
+                        try:
+                            result = update_task(
+                                daily_data,
+                                today,
+                                task["id"],
+                                status,
+                                int(actual),
+                                evidence,
+                                notes,
+                                score,
+                            )
+                            save_daily_data(daily_data)
+                            if result["completed_now"]:
+                                add_xp(
+                                    EVIDENCE_TASK_XP,
+                                    f"Evidence recorded: {task['title']}",
+                                )
+                            if result["day_completed_now"]:
+                                give_kudos(
+                                    "Daily mission completed with evidence.",
+                                    count=1,
+                                )
+                            st.rerun()
+                        except ValueError as exc:
+                            st.error(str(exc))
 
     with week_tab:
         report = weekly_report(daily_data, today)
@@ -617,6 +708,7 @@ def render_dashboard():
     # Modules are the subject index; the story curriculum provides the learning sequence.
     TOPIC_META = [
         ("🏗️", "System Design",      "AI Gateways, CDC-to-Vector, ACLs, VPC & FDE",    "#be123c", "system_design", "🏗️ System Design"),
+        ("🎛️", "Prompt, Context & Harness", "P0: Task contracts, ACL context, safe runtime", "#0f766e", "prompt_context_harness", "🎛️ Prompt, Context & Harness"),
         ("🐍", "Python Core",        "Closures, decorators, generators, typing",       "#10b981", "python_core",   "🐍 Python Core"),
         ("🗄️", "SQL Advanced",       "Window functions, recursive CTEs, EXPLAIN",      "#f59e0b", "sql",           "🗄️ SQL Advanced"),
         ("⚡", "Async Python",       "asyncio, TaskGroup, semaphores, queues",         "#f59e0b", "async",         "⚡ Async Python"),
@@ -2780,6 +2872,8 @@ elif page == "🧭 SQL Foundations":
     render_sql_foundations()
 elif page == "🏗️ System Design":
     render_topic_page({}, module=system_design)
+elif page == "🎛️ Prompt, Context & Harness":
+    render_topic_page({}, module=prompt_context_harness)
 elif page == "🐍 Python 8-Week Plan":
     render_python_start_plan()
 elif page == "📝 Daily Notes":

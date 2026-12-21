@@ -93,6 +93,18 @@ FOCUS_SEQUENCE = (
         "check": "Separate retrieval quality from answer quality and explain how you would measure each.",
     },
     {
+        "id": "prompt_context_harness",
+        "area": "Prompt, context & harness engineering",
+        "mission": "Harden the control harness",
+        "module": "Prompt, Context & Harness",
+        "navigation": "🎛️ Prompt, Context & Harness",
+        "why": "P0 architecture skill: a prompt asks the model to behave well; a harness guarantees the system fails safely even when the model misbehaves.",
+        "lesson": "Design versioned task contracts, pre-retrieval ACL context assembly, typed tool schemas, hard step/cost limits, and human approval gates.",
+        "practice": "Review one agent/RAG flow and isolate instruction precedence, untrusted data boundaries, and tool blast radius.",
+        "build": "Write a bounded tool runner with max_steps, token cap, approval gate, and citation validation.",
+        "check": "Explain why ACL filtering and loop caps must live in harness code rather than prompt text.",
+    },
+    {
         "id": "evaluation_safety",
         "area": "Evaluation, safety & LLMOps",
         "mission": "Face the review council",

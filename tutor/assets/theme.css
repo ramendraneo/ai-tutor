@@ -842,6 +842,13 @@ textarea:focus {
 
 .stTabs [aria-selected="true"] {
     background: linear-gradient(120deg, var(--relay-blue), var(--relay-teal)) !important;
+    color: #ffffff !important;
+}
+
+.stTabs [aria-selected="true"] p,
+.stTabs [aria-selected="true"] span,
+.stTabs [aria-selected="true"] div {
+    color: #ffffff !important;
 }
 
 [data-testid="stTextInput"] input,

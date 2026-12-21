@@ -55,6 +55,8 @@ tutor/story_library_progress.json
 tutor/story_library_progress.json.tmp
 tutor/sql_foundations_progress.json
 tutor/sql_foundations_progress.json.tmp
+tutor/diagnostic_results.json
+tutor/diagnostic_results.json.tmp
 
 # Test / lint / tool caches
 htmlcov/

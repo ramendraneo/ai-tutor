@@ -34,6 +34,7 @@ LEVELS = [
 # Sabhi 15 Modules + Carrom/Kudos Skill Badges (Hinglish descriptions ke saath)
 BADGES = {
     "system_design":  ("🏗️", "System Architect",    "Enterprise AI System Design & FDE architecture mastered!"),
+    "prompt_context_harness": ("🎛️", "Harness Architect", "Prompt contracts, authorized context & safe harnesses mastered!"),
     "python_core":    ("🐍", "Python Ustad",        "Python Core module complete kar liya!"),
     "async":          ("⚡", "Async Ninja",         "Async Python ka event loop jeet liya!"),
     "polars":         ("🐻‍❄️", "Polar Explorer",      "Polars DataFrames ko speed se pocket kiya!"),
@@ -70,8 +71,8 @@ TOPIC_XP = {
     "daily_login": 30,
 }
 
-# Total curriculum modules count (ab 15 hain: 14 core + System Design & AI Architecture)
-TOTAL_MODULES = 15
+# Total curriculum modules count (ab 16 hain: core + System Design + Prompt, Context & Harness)
+TOTAL_MODULES = 16
 
 
 def _default_data() -> dict:
