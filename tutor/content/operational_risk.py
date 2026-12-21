@@ -196,7 +196,7 @@ QUIZZES = [
 ]
 
 YOUTUBE_RESOURCES = [
-    ("Bionic Turtle (FRM)", "Operational Risk: LDA, Basel SMA & RCSA Deep Dive", "https://www.youtube.com/@BionicTurtle", "Quantitative operational risk modeling, Poisson-Lognormal aggregation, and Basel rules."),
+    ("YouTube search", "YouTube search: Bionic Turtle operational risk LDA Basel SMA RCSA", "https://www.youtube.com/results?search_query=Bionic+Turtle+operational+risk+LDA+Basel+SMA+RCSA", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
 ]
 
 EBOOK_RESOURCES = [

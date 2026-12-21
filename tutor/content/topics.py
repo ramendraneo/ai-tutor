@@ -96,9 +96,9 @@ print(df_windowed)
         },
     ],
     "YOUTUBE_RESOURCES": [
-        ("Ritchie Vink (Polars Creator)", "Ritchie Vink: Polars — The Rust-Powered DataFrame Library", "https://www.youtube.com/watch?v=0kFhyb2KqR8", "In-depth presentation by the creator of Polars on memory models, query optimization, and Apache Arrow integration."),
-        ("Rob Mulla", "Polars vs Pandas: Which is Faster and Why?", "https://www.youtube.com/watch?v=VHqn7wf74bE", "Comprehensive benchmark comparison on real-world datasets with code walkthrough."),
-        ("DataCamp", "Polars Crash Course for Data Engineers", "https://www.youtube.com/watch?v=t_gS_jYm5qM", "Complete lazy API, window expressions, and expression context tutorial."),
+        ("YouTube search", "YouTube search: Ritchie Vink Polars Apache Arrow query optimization", "https://www.youtube.com/results?search_query=Ritchie+Vink+Polars+Apache+Arrow+query+optimization", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+        ("YouTube search", "YouTube search: Polars vs Pandas benchmark performance Rob Mulla", "https://www.youtube.com/results?search_query=Polars+vs+Pandas+benchmark+performance+Rob+Mulla", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+        ("YouTube search", "YouTube search: Polars lazy API query optimization window expressions tutorial", "https://www.youtube.com/results?search_query=Polars+lazy+API+query+optimization+window+expressions+tutorial", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
     ],
     "EBOOK_RESOURCES": [
         ("Official Polars User Guide — READ ONLY: Lazy API & Streaming", "Polars Development Team", "https://docs.pola.rs/user-guide/", "• Read Section: 'Lazy API' (Query plan optimization, scan vs read).\n• Read Section: 'Streaming API' (Processing larger-than-memory data). Skip the basic data types chapters!"),
@@ -216,8 +216,8 @@ print(result)
         },
     ],
     "YOUTUBE_RESOURCES": [
-        ("Matthew Rocklin (Creator of Dask)", "Dask: Parallel and Distributed Computing in Python", "https://www.youtube.com/watch?v=RA_2qdipVng", "Keynote by Dask creator on architecture, distributed scheduling, and task graphs."),
-        ("Coiled", "Debugging Distributed Systems with Dask Dashboard", "https://www.youtube.com/watch?v=0kFhyb2KqR8", "Visualizing memory bottlenecks, worker spills, and distributed task optimization."),
+        ("YouTube search", "YouTube search: Dask distributed computing parallel task graphs Matthew Rocklin", "https://www.youtube.com/results?search_query=Dask+distributed+computing+parallel+task+graphs+Matthew+Rocklin", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+        ("YouTube search", "YouTube search: Dask Dashboard worker memory spill distributed task diagnostics Coiled", "https://www.youtube.com/results?search_query=Dask+Dashboard+worker+memory+spill+distributed+task+diagnostics+Coiled", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
     ],
     "EBOOK_RESOURCES": [
         ("Official Dask Documentation — READ ONLY: Best Practices", "Dask Development Team", "https://docs.dask.org/en/stable/best-practices.html", "• Read Section: 'Dask DataFrame Best Practices' (Partition sizing, avoid large graphs).\n• Read Section: 'Delayed Best Practices'. Skip the low-level API chapters!"),
@@ -385,9 +385,9 @@ df_fact_salted = df_transactions.withColumn(
         },
     ],
     "YOUTUBE_RESOURCES": [
-        ("Databricks", "A Deep Dive into the Apache Spark Catalyst Optimizer", "https://www.youtube.com/watch?v=kYv_3M190Hk", "Official Databricks tech talk explaining rule-based and cost-based query optimization inside the JVM."),
+        ("YouTube search", "YouTube search: Apache Spark Catalyst optimizer Databricks technical deep dive", "https://www.youtube.com/results?search_query=Apache+Spark+Catalyst+optimizer+Databricks+technical+deep+dive", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
         ("Daniel Tomes (Databricks)", "Apache Spark Core — Tuning and Best Practices", "https://www.youtube.com/watch?v=daXEp4HmS-E", "The premier masterclass on Spark UI, executor core-to-memory ratios, and shuffle optimization."),
-        ("Advancing Analytics", "PySpark Tutorial for Beginners to Pro", "https://www.youtube.com/watch?v=_C8kWso4ne4", "Pragmatic corporate analytics engineering using PySpark DataFrames."),
+        ("YouTube search", "YouTube search: PySpark tutorial DataFrames ETL Advancing Analytics", "https://www.youtube.com/results?search_query=PySpark+tutorial+DataFrames+ETL+Advancing+Analytics", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
     ],
     "EBOOK_RESOURCES": [
         ("Learning Spark 2nd Edition — READ ONLY CHAPTERS 3 & 8", "Damji, Wenig, Das, Lee (O'Reilly Free eBook)", "https://www.databricks.com/p/ebook/learning-spark-2nd-edition", "• Read Ch 3: Apache Spark's Structured APIs (DataFrames & Datasets).\n• Read Ch 8: Tuning and Optimizing Apache Spark (AQE, Caching, Broadcast Joins). Skip GraphX and Streaming for now!"),
@@ -553,9 +553,9 @@ print(f"Total Enterprise Workspaces governed: {len(workspaces.get('value', []))}
         },
     ],
     "YOUTUBE_RESOURCES": [
-        ("Microsoft Mechanics", "Microsoft Fabric Architecture & Vision End-to-End", "https://www.youtube.com/watch?v=33Kk_w0y95A", "Official Microsoft deep-dive on OneLake, unified SaaS governance, and multi-engine analytics."),
-        ("Guy in a Cube", "Power BI Direct Lake Mode: Full Architecture & Setup", "https://www.youtube.com/watch?v=FjC31_oN6C4", "Adam & Patrick walk through Direct Lake vs Import vs DirectQuery performance and semantic model setup."),
-        ("Will Needham", "Microsoft Fabric Complete Beginner to Architect Guide", "https://www.youtube.com/watch?v=s0K5Z64Dk9g", "Comprehensive 3-hour walkthrough of Capacities, Lakehouse vs Warehouse, and Data Factory pipelines."),
+        ("YouTube search", "YouTube search: Microsoft Fabric architecture OneLake Microsoft Mechanics", "https://www.youtube.com/results?search_query=Microsoft+Fabric+architecture+OneLake+Microsoft+Mechanics", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+        ("YouTube search", "YouTube search: Power BI Direct Lake mode Guy in a Cube", "https://www.youtube.com/results?search_query=Power+BI+Direct+Lake+mode+Guy+in+a+Cube", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+        ("YouTube search", "YouTube search: Microsoft Fabric complete course Lakehouse Warehouse Data Factory Will Needham", "https://www.youtube.com/results?search_query=Microsoft+Fabric+complete+course+Lakehouse+Warehouse+Data+Factory+Will+Needham", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
     ],
     "EBOOK_RESOURCES": [
         ("Microsoft Learn: Fabric Architecture Guide — READ ONLY: OneLake & Direct Lake", "Microsoft Fabric Product Team", "https://learn.microsoft.com/en-us/fabric/get-started/fabric-overview", "• Read Section: 'What is OneLake?' (Shortcuts, tenant lake).\n• Read Section: 'Direct Lake in Power BI'. Skip the manual UI button-clicking tutorials!"),
@@ -726,8 +726,8 @@ print(f"PR-AUC:  {pr_auc:.3f} (reflects true minority class performance)")
         },
     ],
     "YOUTUBE_RESOURCES": [
-        ("StatQuest with Josh Starmer", "StatQuest ML Playlist: Bias-Variance, Ridge, Lasso, Trees", "https://www.youtube.com/c/joshstarmer", "The gold standard visual explanations for Bias-Variance, Ridge, Lasso, and ROC curves."),
-        ("Andrew Ng (Stanford CS229)", "CS229: Machine Learning — Supervised Learning & Regularization", "https://www.youtube.com/watch?v=jGwO_UgTS7I&list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU", "Rigorous mathematical derivations of MLE, MAP, logistic regression, and loss surfaces."),
+        ("StatQuest with Josh Starmer", "StatQuest — official statistics and machine-learning channel", "https://www.youtube.com/user/joshstarmer", "Channel link. Search within the channel for bias-variance, Ridge, Lasso, trees, ROC curves and statistical foundations."),
+        ("Stanford Online", "CS229 Autumn 2018 — Andrew Ng full lecture playlist", "https://www.youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU", "Full Stanford CS229 lecture series. The old title implied the first video alone covered supervised learning and regularisation; it is the course welcome video plus playlist."),
     ],
     "EBOOK_RESOURCES": [
         ("An Introduction to Statistical Learning (ISLR2) — READ ONLY CHAPTERS 3.3 & 6.2", "James, Witten, Hastie, Tibshirani (Free PDF)", "https://www.statlearning.com/", "• Read Ch 3.3: Multiple Linear Regression Diagnostics (Collinearity, Heteroskedasticity).\n• Read Ch 6.2: Shrinkage Methods (Ridge Regression & Lasso derivation). Skip the R-code sections!"),
@@ -899,8 +899,8 @@ SELECT * FROM streaks WHERE streak_length >= 7 ORDER BY streak_length DESC;
         },
     ],
     "YOUTUBE_RESOURCES": [
-        ("freeCodeCamp", "Advanced SQL Course — Window Functions & CTEs", "https://www.youtube.com/watch?v=7S_tz1z_5bA", "4-hour practical SQL masterclass covering complex joins, subqueries, and window frames."),
-        ("Mode Analytics", "SQL Window Functions Tutorial by Derek Steer", "https://www.youtube.com/watch?v=0kFhyb2KqR8", "Visual explanation of partitions, orderings, and cumulative moving aggregations."),
+        ("YouTube search", "YouTube search: Advanced SQL window functions CTEs LAG LEAD RANK tutorial", "https://www.youtube.com/results?search_query=Advanced+SQL+window+functions+CTEs+LAG+LEAD+RANK+tutorial", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+        ("YouTube search", "YouTube search: SQL window functions PARTITION BY window frames LAG LEAD RANK tutorial", "https://www.youtube.com/results?search_query=SQL+window+functions+PARTITION+BY+window+frames+LAG+LEAD+RANK+tutorial", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
     ],
     "EBOOK_RESOURCES": [
         ("Use The Index, Luke! — READ ONLY CHAPTERS 1 & 5", "Markus Winand (Free Online Guide)", "https://use-the-index-luke.com/", "• Read Ch 1: Anatomy of an Index (B-Tree structure, leaf nodes, root seeks).\n• Read Ch 5: Join Operations (Nested Loops, Hash Joins, Sort-Merge). Skip Oracle-specific syntax chapters!"),
@@ -1038,9 +1038,9 @@ Serving LLMs in production is memory-bandwidth bound, not compute bound.
         },
     ],
     "YOUTUBE_RESOURCES": [
-        ("Stanford CS25", "Transformers United: Lecture 1 — Introduction to Self-Attention", "https://www.youtube.com/watch?v=XfpMkf4FZWY", "Official Stanford course: First-principles explanation of queries, keys, values, and multi-head attention."),
-        ("Stanford CS25", "Transformers United: Lecture 4 — Scaling Laws & Chinchilla Optimal Models", "https://www.youtube.com/watch?v=0kFhyb2KqR8", "Stanford faculty covering compute-optimal training tokens vs parameter size ratios."),
-        ("Stanford CS324", "Large Language Models: Data Curation & Pretraining (Percy Liang)", "https://www.youtube.com/watch?v=9vM4p9NN0Ts", "Stanford Center for Research on Foundation Models (CRFM) lecture on foundational architecture decisions."),
+        ("YouTube search", "YouTube search: Stanford CS25 Transformers United self attention lecture", "https://www.youtube.com/results?search_query=Stanford+CS25+Transformers+United+self+attention+lecture", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+        ("YouTube search", "YouTube search: Stanford CS25 scaling laws Chinchilla compute optimal training", "https://www.youtube.com/results?search_query=Stanford+CS25+scaling+laws+Chinchilla+compute+optimal+training", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+        ("Yann Dubois — Stanford CS229 guest lecture", "Building Large Language Models: pretraining, post-training and evaluation", "https://www.youtube.com/watch?v=9vM4p9NN0Ts", "Verified Stanford guest lecture on building ChatGPT-like LLMs, covering pretraining and post-training (SFT/RLHF). It is not a CS324 lecture by Percy Liang."),
         ("Andrej Karpathy", "Let's build GPT: from scratch, in code, spelled out", "https://www.youtube.com/watch?v=kCc8FmEb1nY", "The single best technical walkthrough of Transformer architecture, attention, and autoregressive decoding."),
     ],
     "EBOOK_RESOURCES": [
@@ -1165,8 +1165,8 @@ model = AutoModelForCausalLM.from_pretrained(
         },
     ],
     "YOUTUBE_RESOURCES": [
-        ("Stanford CS224N", "CS224N: Natural Language Processing with Deep Learning (Christopher Manning)", "https://www.youtube.com/playlist?list=PLoROMvodv4rOSH4v6133s9LFPRHjEmbmJ", "Stanford's premier course covering word embeddings, sequence-to-sequence, Transformers, and pretraining."),
-        ("Hugging Face Official", "Hugging Face Full NLP Course Playlist (Beginner to Expert)", "https://www.youtube.com/playlist?list=PLo2EIpI_JMQvWfQndUesu0nPBAtZ9gP1o", "Official modular course covering Transformers, Tokenizers, Datasets, and Trainer API."),
+        ("Stanford CS224N", "CS224N: Natural Language Processing with Deep Learning — Winter 2025 playlist", "https://www.youtube.com/playlist?list=PLoROMvodv4rOaMFbaqxPDoLWjDaRAdP9D", "Stanford Online playlist, announced by the Stanford Online channel in March 2025; course topics include word vectors, neural NLP and Transformers."),
+        ("YouTube search", "YouTube search: Hugging Face official NLP LLM course Transformers tokenizers datasets", "https://www.youtube.com/results?search_query=Hugging+Face+official+NLP+LLM+course+Transformers+tokenizers+datasets", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
     ],
     "EBOOK_RESOURCES": [
         ("Official Hugging Face Course — READ CHAPTERS 1, 2 & 3 ONLY", "Hugging Face Team (Free)", "https://huggingface.co/learn/nlp-course", "• Ch 1: Transformer Models.\n• Ch 2: Using Transformers (AutoModel, AutoTokenizer).\n• Ch 3: Fine-tuning a Pretrained Model. Skip chapters 4-9 for now!"),
@@ -1302,8 +1302,8 @@ retriever = ParentDocumentRetriever(
         },
     ],
     "YOUTUBE_RESOURCES": [
-        ("James Briggs", "Advanced RAG Masterclass (Hybrid Search, Reranking, CRAG)", "https://www.youtube.com/watch?v=kl6NWnhhCMY", "Complete production tutorial on building resilient RAG pipelines with Pinecone, Cohere rerankers, and LangChain."),
-        ("Stanford CS25", "Retrieval-Augmented Language Models by Stanford CRFM", "https://www.youtube.com/watch?v=0kFhyb2KqR8", "Stanford faculty lecture on retrieval augmented architectures and hallucination reduction."),
+        ("YouTube search", "YouTube search: James Briggs Advanced RAG hybrid search reranking CRAG", "https://www.youtube.com/results?search_query=James+Briggs+Advanced+RAG+hybrid+search+reranking+CRAG", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+        ("YouTube search", "YouTube search: Stanford CRFM retrieval augmented language models RAG lecture", "https://www.youtube.com/results?search_query=Stanford+CRFM+retrieval+augmented+language+models+RAG+lecture", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
     ],
     "EBOOK_RESOURCES": [
         ("RAG for Large Language Models: A Survey — READ SECTIONS 2 & 3 ONLY", "Gao et al. (ArXiv Paper)", "https://arxiv.org/abs/2312.10997", "• Read Section 2: Main Components of RAG (Chunking, Vector Indexes).\n• Read Section 3: Advanced RAG Paradigms (Pre-retrieval, Post-retrieval reranking). Skip the experimental appendix!"),
@@ -1417,7 +1417,7 @@ class CustomerServiceResponse(BaseModel):
         },
     ],
     "YOUTUBE_RESOURCES": [
-        ("NVIDIA Developer", "NeMo Guardrails: Building Safe and Secure LLM Applications", "https://www.youtube.com/watch?v=1F2b_Vp5tFs", "Official architectural deep dive into Colang dialogue flows and hallucination prevention."),
+        ("YouTube search", "YouTube search: NVIDIA NeMo Guardrails Colang safe LLM applications", "https://www.youtube.com/results?search_query=NVIDIA+NeMo+Guardrails+Colang+safe+LLM+applications", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
     ],
     "EBOOK_RESOURCES": [
         ("OWASP Top 10 for LLMs — READ VULNERABILITIES 1 & 6 ONLY", "OWASP Foundation (Free Whitepaper)", "https://genai.owasp.org/llm-top-10/", "• Read LLM01: Prompt Injection (Direct & Indirect attacks).\n• Read LLM06: Sensitive Information Disclosure (PII leakage). Skip the other vulnerabilities for now!"),
@@ -1536,8 +1536,8 @@ The primary bottleneck in enterprise LLM evaluation is the lack of high-quality 
         },
     ],
     "YOUTUBE_RESOURCES": [
-        ("Weights & Biases", "Evaluating LLM Applications: LLM-as-a-Judge & Beyond", "https://www.youtube.com/watch?v=L2GZ2nJ29lA", "Industry panel on scoring rubrics, benchmark saturation, and production telemetry."),
-        ("Stanford CS324", "LLM Evaluation, Truthfulness, and Calibration (Percy Liang)", "https://www.youtube.com/watch?v=0kFhyb2KqR8", "Stanford lecture on HELM (Holistic Evaluation of Language Models) benchmark design."),
+        ("YouTube search", "YouTube search: Weights and Biases LLM evaluation LLM as a judge production", "https://www.youtube.com/results?search_query=Weights+and+Biases+LLM+evaluation+LLM+as+a+judge+production", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+        ("YouTube search", "YouTube search: Stanford HELM LLM evaluation truthfulness calibration Percy Liang", "https://www.youtube.com/results?search_query=Stanford+HELM+LLM+evaluation+truthfulness+calibration+Percy+Liang", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
     ],
     "EBOOK_RESOURCES": [
         ("RAGAS: Automated Evaluation of RAG — READ SECTION 3 ONLY", "Shahul Es et al. (ArXiv Paper)", "https://arxiv.org/abs/2309.15217", "• Read Section 3: Metrics (Faithfulness, Answer Relevance, Context Precision mathematical definitions). Skip the experimental benchmark appendix!"),

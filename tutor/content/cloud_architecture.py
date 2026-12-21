@@ -327,9 +327,9 @@ QUIZZES = [
 ]
 
 YOUTUBE_RESOURCES = [
-    ("John Savill's Technical Training", "Azure Architecture, Entra ID & Container Apps Masterclass", "https://www.youtube.com/@NTFAQGuy", "Industry gold-standard whiteboard deep dives on Azure networking, Managed Identity, and AKS/ACA."),
-    ("ByteByteGo", "Cloud Design Patterns, Load Balancing & Caching Systems", "https://www.youtube.com/@ByteByteGo", "Crisp visual explanations of API gateways, rate limiters, CDN, and multi-region failover."),
-    ("Google Cloud Tech", "Production AI on Cloud Run & Vertex AI", "https://www.youtube.com/@googlecloudtech", "Serverless GPU/container scaling, Gemini API patterns, and FinOps best practices."),
+    ("John Savill's Technical Training", "John Savill — official Azure and cloud architecture channel", "https://www.youtube.com/@NTFAQGuy", "Channel link. Search within it for Azure architecture, identity, networking, Container Apps and platform design."),
+    ("YouTube search", "YouTube search: ByteByteGo system design cloud architecture load balancing caching", "https://www.youtube.com/results?search_query=ByteByteGo+system+design+cloud+architecture+load+balancing+caching", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+    ("Google Cloud Tech", "Google Cloud Tech — official technical channel", "https://www.youtube.com/@googlecloudtech", "Verified Google Cloud technical channel with developer tutorials, demos, architecture and product guidance."),
 ]
 
 EBOOK_RESOURCES = [

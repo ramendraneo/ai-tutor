@@ -343,10 +343,10 @@ QUIZZES = [
 
 # EXACT HIGH-YIELD VIDEOS (NO FLUFF)
 YOUTUBE_RESOURCES = [
-    ("ArjanCodes", "Design Patterns in Modern Python — Clean Architecture", "https://www.youtube.com/c/ArjanCodes", "Enterprise OOP, SOLID principles, dependency injection, and clean architecture."),
-    ("Raymond Hettinger (Core Dev)", "Super considered super! & Python Concurrency", "https://www.youtube.com/watch?v=EiOglTERPEo", "Deep dive into CPython MRO, descriptors, and object model by Python core developer."),
-    ("mCoding", "Python Typing Masterclass (Generics, ParamSpec, Protocols)", "https://www.youtube.com/c/mCodingWithJamesMurphy", "Advanced static typing, Metaclasses, and CPython internals."),
-    ("Corey Schafer", "Python OOP & Decorators Playlist (Exact High-Yield Videos)", "https://www.youtube.com/playlist?list=PL-osiE80TeTsqhI9F379YA4wDAn7s4w-Y", "Short, sharp 15-minute lessons specifically on @property, classmethods, and closures."),
+    ("ArjanCodes", "ArjanCodes — Python software design and architecture channel", "https://www.youtube.com/@ArjanCodes", "Channel link for Python design, architecture, testing and maintainability lessons."),
+    ("Raymond Hettinger", "Super considered super! — Python MRO and cooperative multiple inheritance", "https://www.youtube.com/watch?v=EiOglTERPEo", "Verified PyCon talk focused on super(), method resolution order and cooperative multiple inheritance; it is not a concurrency talk."),
+    ("mCoding", "mCoding — Python and computer science channel", "https://www.youtube.com/channel/UCaiL2GDNpLYH6Wokkk1VNcg", "Channel link. Search within the channel for typing, protocols, decorators, generators and Python internals."),
+    ("YouTube search", "YouTube search: Corey Schafer Python OOP decorators closures", "https://www.youtube.com/results?search_query=Corey+Schafer+Python+OOP+decorators+closures", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
 ]
 
 # EXACT CHAPTERS TO READ (SKIP THE REST OF THE 500 PAGES!)

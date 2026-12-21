@@ -105,6 +105,19 @@ from career_library import (
     load_progress as load_career_progress,
     save_progress as save_career_progress,
 )
+from story_library import (
+    TRACKS as STORY_TRACKS,
+    all_chapters as all_story_chapters,
+    load_progress as load_story_progress,
+    save_progress as save_story_progress,
+)
+from sql_foundations import (
+    CHAPTERS as SQL_CHAPTERS,
+    DIAGNOSTIC as SQL_DIAGNOSTIC,
+    load_progress as load_sql_progress,
+    run_query as run_sql_query,
+    save_progress as save_sql_progress,
+)
 
 # ── 4. Session State & Daily Login Bonus Initialize Karo ─────────────────────
 init()
@@ -124,6 +137,8 @@ with st.sidebar:
         "🧑‍🏫 AI Tools Academy",
         "📚 Career Bookshelf",
         "🧰 AI Tools & Engineering Stack",
+        "📚 Meridian Technical Library",
+        "🧭 SQL Foundations",
         "🏗️ System Design",
         "🐍 Python 8-Week Plan",
         "📝 Daily Notes",
@@ -2396,6 +2411,350 @@ def render_ai_tools_stack():
     )
 
 
+def render_meridian_technical_library():
+    """Render the long-form technical library and evidence-backed chapter progress."""
+    st.markdown(
+        '<div class="hero-title">📚 Meridian Technical Library</div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        '<div class="hero-sub">Follow the Meridian case files from first principles '
+        'to practical engineering decisions.</div>',
+        unsafe_allow_html=True,
+    )
+    try:
+        progress = load_story_progress()
+    except ValueError as exc:
+        st.error(f"Technical library progress could not be loaded: {exc}")
+        return
+
+    chapters_all = all_story_chapters()
+    completed = set(progress["completed"])
+    st.progress(len(completed) / len(chapters_all))
+    st.caption(
+        f"Chapters with saved quiz and lab evidence: "
+        f"{len(completed)}/{len(chapters_all)}"
+    )
+    st.info(
+        "A correct quiz is only a knowledge check. Completion also requires your "
+        "confirmation that you did the lab and a saved explanation or artifact note."
+    )
+
+    track = st.selectbox(
+        "Choose a technical track",
+        STORY_TRACKS,
+        format_func=lambda item: f"{item['title']} · {item['category']}",
+        key="meridian_track",
+    )
+    chapters = track["chapters"]
+    selected_chapter = st.selectbox(
+        "Choose a chapter",
+        chapters,
+        format_func=lambda item: (
+            f"{'✅' if item['id'] in completed else '○'} {item['title']}"
+        ),
+        key=f"meridian_chapter_{track['id']}",
+    )
+    chapter_id = selected_chapter["id"]
+    st.markdown(f"### {selected_chapter['title']}")
+    st.caption(
+        f"{track['title']} · "
+        f"{selected_chapter.get('level', track.get('category', 'Technical'))}"
+    )
+
+    scene = selected_chapter.get("scene") or selected_chapter.get("story")
+    if scene:
+        st.info(scene)
+    lesson = selected_chapter.get("lesson") or selected_chapter.get("idea")
+    if lesson:
+        st.markdown("#### First principles")
+        st.markdown(lesson)
+    worked = selected_chapter.get("worked") or selected_chapter.get("walk")
+    if worked:
+        st.markdown("#### Worked investigation")
+        st.markdown(worked)
+    code = selected_chapter.get("code") or selected_chapter.get("sql")
+    if code:
+        st.markdown("#### Code or query")
+        st.code(code, language="sql" if track["id"] == "sql" else "python")
+    result = selected_chapter.get("result")
+    if result:
+        st.markdown("#### Expected result")
+        st.write(result)
+    lab = selected_chapter.get("lab") or selected_chapter.get("challenge")
+    if lab:
+        st.markdown("#### Practical lab")
+        st.write(lab)
+    interview = selected_chapter.get("interview")
+    if interview:
+        st.markdown("#### Interview defence")
+        st.write(interview)
+    video = selected_chapter.get("video")
+    if video:
+        st.markdown(f"[Related lecture video]({video})")
+
+    quiz = selected_chapter.get("quiz") or {}
+    question = quiz.get("q") or selected_chapter.get("challenge")
+    options = quiz.get("options") or selected_chapter.get("opts")
+    correct_answer = quiz.get("answer")
+    explanation = quiz.get("why") or selected_chapter.get("explain")
+    if question and options and isinstance(correct_answer, int):
+        st.markdown("#### Knowledge check")
+        st.write(question)
+        answer = st.radio(
+            "Choose one answer",
+            options,
+            index=None,
+            key=f"meridian_quiz_{chapter_id}",
+        )
+        if st.button("Check answer", key=f"meridian_check_{chapter_id}"):
+            is_correct = answer == options[correct_answer]
+            progress["quiz_results"][chapter_id] = is_correct
+            if _save_local_progress(
+                save_story_progress,
+                progress,
+                "Knowledge-check result saved locally.",
+            ):
+                if is_correct:
+                    st.success(explanation or "Correct.")
+                else:
+                    st.error("Not quite. Review the explanation and try again.")
+                    if explanation:
+                        st.info(explanation)
+    elif explanation:
+        st.info(explanation)
+
+    st.divider()
+    note = st.text_area(
+        "Lab evidence / teach-back note",
+        value=progress["notes"].get(chapter_id, ""),
+        height=160,
+        max_chars=10000,
+        key=f"meridian_note_{chapter_id}",
+        placeholder=(
+            "Record what you built or tested, the result, an edge case, and "
+            "what you can now explain without notes."
+        ),
+    )
+    lab_completed = st.checkbox(
+        "I completed the practical lab and can defend my result",
+        value=chapter_id in completed,
+        key=f"meridian_lab_done_{chapter_id}",
+    )
+    if st.button(
+        "Save chapter evidence",
+        type="primary",
+        key=f"meridian_save_{chapter_id}",
+    ):
+        progress["notes"][chapter_id] = note.strip()
+        progress["last_chapter"] = chapter_id
+        quiz_passed = progress["quiz_results"].get(chapter_id) is True
+        if lab_completed and quiz_passed and len(note.strip()) >= 40:
+            completed.add(chapter_id)
+        else:
+            completed.discard(chapter_id)
+            if lab_completed:
+                st.error(
+                    "To complete this chapter, pass its knowledge check and save "
+                    "at least 40 characters of lab evidence."
+                )
+        progress["completed"] = sorted(completed)
+        _save_local_progress(
+            save_story_progress,
+            progress,
+            "Chapter evidence saved locally.",
+            rerun=True,
+        )
+
+
+def render_sql_foundations():
+    """Render SQL foundations, objective diagnostic, missions and read-only sandbox."""
+    st.markdown(
+        '<div class="hero-title">🧭 SQL Foundations</div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        '<div class="hero-sub">Build reliable SQL from grain and joins through '
+        'windows, cohorts and query plans.</div>',
+        unsafe_allow_html=True,
+    )
+    try:
+        progress = load_sql_progress()
+    except ValueError as exc:
+        st.error(f"SQL Foundations progress could not be loaded: {exc}")
+        return
+
+    completed = set(progress["completed"])
+    first, second = st.columns(2)
+    first.metric("Missions with evidence", f"{len(completed)}/{len(SQL_CHAPTERS)}")
+    score = progress["diagnostic_score"]
+    second.metric(
+        "Diagnostic score",
+        f"{score}/{len(SQL_DIAGNOSTIC)}" if score is not None else "Not taken",
+    )
+    st.progress(len(completed) / len(SQL_CHAPTERS))
+    diagnostic_tab, mission_tab, sandbox_tab = st.tabs(
+        ["Diagnostic", "Mission path", "Read-only SQL lab"]
+    )
+
+    with diagnostic_tab:
+        st.markdown(
+            "Answer all questions to establish a baseline. The score is objective; "
+            "it identifies topics to revisit, not a credential."
+        )
+        diagnostic_answers = {}
+        for index, question in enumerate(SQL_DIAGNOSTIC):
+            previous = progress["diagnostic_answers"].get(str(index))
+            diagnostic_answers[str(index)] = st.radio(
+                f"{index + 1}. {question['q']}",
+                question["opts"],
+                index=previous,
+                key=f"sql_diagnostic_{index}",
+            )
+        if st.button("Grade diagnostic", type="primary", key="sql_grade_diagnostic"):
+            if any(answer is None for answer in diagnostic_answers.values()):
+                st.error("Answer all diagnostic questions before grading.")
+            else:
+                answer_indices = {
+                    str(index): question["opts"].index(
+                        diagnostic_answers[str(index)]
+                    )
+                    for index, question in enumerate(SQL_DIAGNOSTIC)
+                }
+                score = sum(
+                    answer_indices[str(index)] == question["a"]
+                    for index, question in enumerate(SQL_DIAGNOSTIC)
+                )
+                progress["diagnostic_answers"] = answer_indices
+                progress["diagnostic_score"] = score
+                _save_local_progress(
+                    save_sql_progress,
+                    progress,
+                    f"Diagnostic graded: {score}/{len(SQL_DIAGNOSTIC)}.",
+                    rerun=True,
+                )
+        if progress["diagnostic_score"] is not None:
+            st.markdown("#### Answer review")
+            for index, question in enumerate(SQL_DIAGNOSTIC):
+                chosen = progress["diagnostic_answers"].get(str(index))
+                is_correct = chosen == question["a"]
+                st.markdown(
+                    f"**{index + 1}. {'Correct' if is_correct else 'Review'}** — "
+                    f"{question['why']}"
+                )
+
+    with mission_tab:
+        selected = st.selectbox(
+            "Choose a SQL mission",
+            SQL_CHAPTERS,
+            format_func=lambda chapter: (
+                f"{'✅' if chapter['id'] in completed else '○'} "
+                f"{chapter['title']}"
+            ),
+            key="sql_mission_select",
+        )
+        chapter_id = selected["id"]
+        st.markdown(f"### {selected['title']}")
+        st.info(selected["scene"])
+        st.markdown("#### Concept")
+        st.markdown(selected["idea"])
+        st.markdown("#### Worked example")
+        st.markdown(selected["walk"])
+        st.markdown("#### Query")
+        st.code(selected["sql"], language="sql")
+        st.markdown("#### Interpretation")
+        st.write(selected["result"])
+        st.markdown("#### Practical challenge")
+        st.write(selected["challenge"])
+        answer = st.radio(
+            "Knowledge check: " + selected["challenge"],
+            selected["opts"],
+            index=None,
+            key=f"sql_mission_answer_{chapter_id}",
+        )
+        if st.button("Check mission answer", key=f"sql_mission_check_{chapter_id}"):
+            is_correct = answer == selected["opts"][selected["answer"]]
+            progress["quiz_answers"][chapter_id] = is_correct
+            if _save_local_progress(
+                save_sql_progress,
+                progress,
+                "Mission answer saved locally.",
+            ):
+                if is_correct:
+                    st.success(selected["explain"])
+                else:
+                    st.error("Not quite. Review the explanation and try again.")
+                    st.info(selected["explain"])
+        note = st.text_area(
+            "Lab evidence / teach-back note",
+            value=progress["notes"].get(chapter_id, ""),
+            height=140,
+            max_chars=10000,
+            key=f"sql_mission_note_{chapter_id}",
+            placeholder=(
+                "Record your query, expected and actual row grain, edge cases, "
+                "and how you checked the result."
+            ),
+        )
+        lab_completed = st.checkbox(
+            "I completed the mission exercise",
+            value=chapter_id in completed,
+            key=f"sql_mission_done_{chapter_id}",
+        )
+        if st.button(
+            "Save mission evidence",
+            type="primary",
+            key=f"sql_mission_save_{chapter_id}",
+        ):
+            progress["notes"][chapter_id] = note.strip()
+            quiz_passed = progress["quiz_answers"].get(chapter_id) is True
+            if lab_completed and quiz_passed and len(note.strip()) >= 40:
+                completed.add(chapter_id)
+            else:
+                completed.discard(chapter_id)
+                if lab_completed:
+                    st.error(
+                        "To complete this mission, pass its knowledge check and "
+                        "save at least 40 characters of lab evidence."
+                    )
+            progress["completed"] = sorted(completed)
+            _save_local_progress(
+                save_sql_progress,
+                progress,
+                "Mission evidence saved locally.",
+                rerun=True,
+            )
+
+    with sandbox_tab:
+        st.markdown(
+            "The in-memory SQLite lab contains synthetic customer and transaction "
+            "rows. It accepts one read-only query and returns at most 200 rows."
+        )
+        query = st.text_area(
+            "SQL query",
+            value=(
+                "SELECT customer_id, SUM(amount) AS total_spend\n"
+                "FROM transactions\n"
+                "GROUP BY customer_id\n"
+                "ORDER BY total_spend DESC"
+            ),
+            height=180,
+            key="sql_foundations_query",
+            max_chars=10000,
+        )
+        if st.button("Run query", type="primary", key="sql_foundations_run_query"):
+            try:
+                columns, rows = run_sql_query(query)
+            except ValueError as exc:
+                st.error(str(exc))
+            else:
+                st.dataframe(
+                    [dict(zip(columns, row)) for row in rows],
+                    use_container_width=True,
+                )
+                st.caption(f"Returned {len(rows)} row(s), capped at 200.")
+
+
 # ═══════════════════════════════════════════════════════════════════════
 # 9. PAGE ROUTING (Sidebar selection ke hisab se view render karta hai)
 # ═══════════════════════════════════════════════════════════════════════
@@ -2415,6 +2774,10 @@ elif page == "📚 Career Bookshelf":
     render_career_bookshelf()
 elif page == "🧰 AI Tools & Engineering Stack":
     render_ai_tools_stack()
+elif page == "📚 Meridian Technical Library":
+    render_meridian_technical_library()
+elif page == "🧭 SQL Foundations":
+    render_sql_foundations()
 elif page == "🏗️ System Design":
     render_topic_page({}, module=system_design)
 elif page == "🐍 Python 8-Week Plan":

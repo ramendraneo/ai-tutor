@@ -209,8 +209,8 @@ QUIZZES = [
 ]
 
 YOUTUBE_RESOURCES = [
-    ("Bionic Turtle (FRM)", "VaR vs Expected Shortfall & Basel Risk Frameworks", "https://www.youtube.com/@BionicTurtle", "Industry gold-standard quantitative risk management & FRM explanations."),
-    ("NIST Official", "NIST AI Risk Management Framework (AI RMF 1.0) Walkthrough", "https://www.youtube.com/results?search_query=NIST+AI+RMF+overview", "Govern, Map, Measure, Manage framework for enterprise AI."),
+    ("YouTube search", "YouTube search: Bionic Turtle FRM operational market credit risk", "https://www.youtube.com/results?search_query=Bionic+Turtle+FRM+operational+market+credit+risk", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+    ("YouTube search", "YouTube search: NIST AI RMF overview", "https://www.youtube.com/results?search_query=NIST+AI+RMF+overview", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
 ]
 
 EBOOK_RESOURCES = [

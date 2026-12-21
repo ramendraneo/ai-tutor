@@ -227,9 +227,9 @@ QUIZZES = [
 
 # EXACT HIGH-YIELD VIDEOS (NO FLUFF)
 YOUTUBE_RESOURCES = [
-    ("Łukasz Langa (Python Release Manager)", "AsyncIO in Python 3.11+: Structured Concurrency & TaskGroups", "https://www.youtube.com/watch?v=2ZUX6XfJj_E", "The definitive 45-min PyCon keynote explaining why TaskGroups replaced gather()."),
-    ("ArjanCodes", "AsyncIO in Python — Full Tutorial & When NOT to use it", "https://www.youtube.com/watch?v=2IW-QT9dzx4", "Practical enterprise architecture on event loops, coroutines, and debugging."),
-    ("mCoding", "Python Asyncio Demystified — How it Really Works under the Hood", "https://www.youtube.com/watch?v=Xbl7XjFYsN4", "Visual breakdown of epoll, kqueue, generator frames, and task scheduling."),
+    ("YouTube search", "YouTube search: Python asyncio TaskGroup structured concurrency Python 3.11", "https://www.youtube.com/results?search_query=Python+asyncio+TaskGroup+structured+concurrency+Python+3.11", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+    ("YouTube search", "YouTube search: ArjanCodes asyncio Python when not to use async", "https://www.youtube.com/results?search_query=ArjanCodes+asyncio+Python+when+not+to+use+async", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+    ("Łukasz Langa", "import asyncio — learn Python asyncio from the Python core team", "https://www.youtube.com/watch?v=Xbl7XjFYsN4", "Referenced by the official Python documentation as an asyncio tutorial series; covers the event loop, coroutines, tasks and scheduling."),
 ]
 
 # EXACT CHAPTERS TO READ (SKIP THE REST!)

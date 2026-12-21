@@ -306,9 +306,9 @@ QUIZZES = [
 ]
 
 YOUTUBE_RESOURCES = [
-    ("ByteByteGo", "How to Design AI & Distributed Systems at Scale", "https://www.youtube.com/c/ByteByteGo", "Visual architectural breakdowns of API gateways, rate limiters, distributed caching, and streaming pipelines."),
-    ("Stanford CS25 / Databricks", "Compound AI Systems & Production LLM Architecture", "https://www.youtube.com/watch?v=0kFhyb2KqR8", "Why modern production AI shifts from monolithic models to compound systems (Router + Retrieval + Guardrails + Evals)."),
-    ("Jordan Has No Life", "System Design Deep Dives: Caching, CDC, Sharding & Backpressure", "https://www.youtube.com/@jordanhasnolife5163", "Staff-level distributed systems fundamentals (CDC, consistent hashing, event-driven scale) tested in every Architect loop."),
+    ("ByteByteGo", "ByteByteGo — system design and distributed-systems channel", "https://www.youtube.com/@ByteByteGo", "Channel link. Search for API gateways, rate limiting, caching, sharding, streaming and distributed systems."),
+    ("YouTube search", "YouTube search: compound AI systems production LLM architecture router retrieval guardrails evaluation", "https://www.youtube.com/results?search_query=compound+AI+systems+production+LLM+architecture+router+retrieval+guardrails+evaluation", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
+    ("YouTube search", "YouTube search: Jordan Has No Life system design deep dive caching CDC sharding", "https://www.youtube.com/results?search_query=Jordan+Has+No+Life+system+design+deep+dive+caching+CDC+sharding", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
 ]
 
 EBOOK_RESOURCES = [

@@ -34,6 +34,12 @@ Use synthetic evidence only. Do not enter passwords, customer/employee data, or 
 
 The **AI Tools Academy** contains 19 guided lessons across AI tools, framed around transferable workflows, and a repeating 28-day practice sequence. The **Career Bookshelf** provides an applied reading roadmap, and **AI Tools & Engineering Stack** groups practical AI/data-engineering domains. Notes and completion are learner-reported; the generic safety quiz does not grade product-specific skill, and AXIOM does not run external tools or verify submitted artifacts. Local progress is stored in the Git-ignored `tutor/ai_tools_academy_progress.json` and `tutor/career_library_progress.json` files.
 
+## Meridian Technical Library and SQL Foundations
+
+The **Meridian Technical Library** adds 17 tracks and 85 long-form chapters, including SQL, Python, data engineering, statistics, ML, GenAI, Spark, Fabric, architecture, banking risk, AI tools, and CME295 → CS336. Chapters combine a story case, first-principles teaching, worked investigation, code or query, practical lab, knowledge check, and interview defence. Chapter completion requires a correct knowledge check plus learner-confirmed lab evidence in a saved note; the app does not execute or independently verify those labs.
+
+The separate **SQL Foundations** page contains a 12-question diagnostic, eight guided missions, and an in-memory SQLite practice lab. The lab uses synthetic data, permits only read-only queries, limits execution, and returns at most 200 rows. Both pages store progress locally in Git-ignored `tutor/story_library_progress.json` and `tutor/sql_foundations_progress.json`. Invalid or unreadable progress is reported instead of being silently reset.
+
 ## Tests
 
 Run the focused unit tests from the repository root with the project environment:

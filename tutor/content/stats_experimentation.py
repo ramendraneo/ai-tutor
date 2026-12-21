@@ -201,8 +201,8 @@ QUIZZES = [
 ]
 
 YOUTUBE_RESOURCES = [
-    ("StatQuest with Josh Starmer", "Probability, p-values, Power & Distributions Visualized", "https://www.youtube.com/@statquest", "Crystal clear visual intuition for Bayes, hypothesis testing, and variance."),
-    ("Ronny Kohavi (Ex-Microsoft/Airbnb)", "Trustworthy Online Controlled Experiments (A/B Testing)", "https://www.youtube.com/results?search_query=Ronny+Kohavi+AB+Testing+CUPED", "Peeking traps, Twyman's law, and CUPED variance reduction in industry."),
+    ("StatQuest with Josh Starmer", "StatQuest — official statistics and machine-learning channel", "https://www.youtube.com/user/joshstarmer", "Channel link. Search for probability, p-values, statistical power, distributions, Bayes and hypothesis testing."),
+    ("YouTube search", "YouTube search: Ronny Kohavi AB Testing CUPED", "https://www.youtube.com/results?search_query=Ronny+Kohavi+AB+Testing+CUPED", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
 ]
 
 EBOOK_RESOURCES = [

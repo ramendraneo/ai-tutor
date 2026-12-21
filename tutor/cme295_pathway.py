@@ -122,7 +122,7 @@ UNITS: list[dict[str, Any]] = [
         "interview": "What can go wrong if a model is optimized against an imperfect reward model? How would you detect reward hacking?",
         "practice": "Design a reward and independent test set for a SQL-generation assistant. Identify at least three ways it could game the reward.",
         "mastery": "Explain policy-gradient intuition, PPO/GRPO at a high level, verifiable rewards and reward-hacking risks.",
-        "video": "https://cme295.stanford.edu/syllabus/",
+        "video": "https://www.youtube.com/watch?v=3Vaj0Oka_t4",
     },
     {
         "id": "cme_l5", "stage": "CME295 · Lecture 5", "title": "LLM systems: FLOPs, memory, attention and distributed training",
@@ -148,7 +148,7 @@ UNITS: list[dict[str, Any]] = [
         "interview": "Design an HR policy assistant with read-only tools. Where do identity, authorization, retrieval filters, prompt-injection defenses, human approval and audit logs live?",
         "practice": "Draw a state machine for a tool-using assistant with max 5 steps, read-only access, citation validation, and a safe stop path.",
         "mastery": "Explain workflow-vs-agent trade-offs and design a bounded, authorized, observable tool-using system.",
-        "video": "https://cme295.stanford.edu/syllabus/",
+        "video": "https://www.youtube.com/watch?v=nU2a2lm6vDE",
     },
     {
         "id": "cme_l7", "stage": "CME295 · Lecture 7", "title": "LLM evaluation and LLM-as-a-Judge",
@@ -161,7 +161,7 @@ UNITS: list[dict[str, Any]] = [
         "interview": "How would you evaluate an enterprise RAG assistant when exact-match accuracy is insufficient? How do you validate the judge itself?",
         "practice": "Create 20 synthetic test questions, label answerability and expected evidence, then define separate metrics for retrieval, groundedness, correctness and abstention.",
         "mastery": "Design a versioned evaluation set, interpret disaggregated metrics and explain judge limitations.",
-        "video": "https://cme295.stanford.edu/syllabus/",
+        "video": "https://www.youtube.com/watch?v=uoSynlTDyMs",
     },
     {
         "id": "cme_l8", "stage": "CME295 · Lecture 8", "title": "Diffusion language models",
@@ -174,7 +174,7 @@ UNITS: list[dict[str, Any]] = [
         "interview": "Compare autoregressive and masked-diffusion generation in terms of factorization, decoding, parallelism and evaluation.",
         "practice": "Write a comparison table of autoregressive next-token generation versus iterative masked refinement.",
         "mastery": "Explain the conceptual training/inference difference and identify open engineering trade-offs.",
-        "video": "https://cme295.stanford.edu/syllabus/",
+        "video": "https://www.youtube.com/watch?v=rkByitBwAQo",
     },
     {
         "id": "cme_l9", "stage": "CME295 · Lecture 9", "title": "Trending topics: multimodality and research directions",

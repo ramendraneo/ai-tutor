@@ -23,6 +23,13 @@ class CME295PathwayTests(unittest.TestCase):
         self.assertIn("CME295 · Lecture 9", stages)
         self.assertIn("CS336 bridge", stages)
 
+    def test_corrected_lecture_video_mapping_matches_audit(self):
+        videos = {unit["id"]: unit.get("video") for unit in UNITS}
+        self.assertEqual(videos["cme_l4"], "https://www.youtube.com/watch?v=3Vaj0Oka_t4")
+        self.assertEqual(videos["cme_l6"], "https://www.youtube.com/watch?v=nU2a2lm6vDE")
+        self.assertEqual(videos["cme_l7"], "https://www.youtube.com/watch?v=uoSynlTDyMs")
+        self.assertEqual(videos["cme_l8"], "https://www.youtube.com/watch?v=rkByitBwAQo")
+
     def test_every_unit_has_explanations_practice_and_syntactically_valid_code(self):
         required_fields = {
             "intuition",

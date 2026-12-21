@@ -210,7 +210,7 @@ QUIZZES = [
 ]
 
 YOUTUBE_RESOURCES = [
-    ("Risk & Banking Analytics", "PD, LGD, EAD, Scorecards & IFRS 9 Explained", "https://www.youtube.com/results?search_query=PD+LGD+EAD+WOE+IV+credit+risk+scorecard", "Complete intuition on Expected Loss, WOE binning, and Basel capital."),
+    ("YouTube search", "YouTube search: PD LGD EAD WOE IV credit risk scorecard", "https://www.youtube.com/results?search_query=PD+LGD+EAD+WOE+IV+credit+risk+scorecard", "Opens YouTube search results for this topic; select a result whose title, channel and content match the lesson. This is a search page, not a guaranteed single video."),
 ]
 
 EBOOK_RESOURCES = [
