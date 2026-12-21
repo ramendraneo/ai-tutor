@@ -78,6 +78,7 @@ from diagnostic_quiz import (
     load_results as load_diagnostic_results,
     save_results as save_diagnostic_results,
 )
+from sql_refresher_page import render_sql_refresher_page
 from daily_learning import (
     EVIDENCE_TASK_XP,
     FOCUS_BY_ID,
@@ -154,6 +155,7 @@ with st.sidebar:
         "🧰 AI Tools & Engineering Stack",
         "📚 Meridian Technical Library",
         "🧭 SQL Foundations",
+        "🔄 SQL Refresher",
         "🏗️ System Design",
         "🎛️ Prompt, Context & Harness",
         "🐍 Python 8-Week Plan",
@@ -421,6 +423,13 @@ def render_daily_command_centre():
                         ):
                             st.session_state.pending_nav = focus["navigation"]
                             st.rerun()
+                        if focus["id"] == "sql_analytics":
+                            if st.button(
+                                "Open dedicated 🔄 SQL Refresher page →",
+                                key="refresher_open_sql_refresher_page",
+                            ):
+                                st.session_state.pending_nav = "🔄 SQL Refresher"
+                                st.rerun()
 
         st.markdown("---")
         with st.expander("📝 Optional: Log today's 5-task routine & evidence", expanded=False):
@@ -2882,6 +2891,8 @@ elif page == "📚 Meridian Technical Library":
     render_meridian_technical_library()
 elif page == "🧭 SQL Foundations":
     render_sql_foundations()
+elif page == "🔄 SQL Refresher":
+    render_sql_refresher_page()
 elif page == "🏗️ System Design":
     render_topic_page({}, module=system_design)
 elif page == "🎛️ Prompt, Context & Harness":

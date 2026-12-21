@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tutor"))
 
 from content import prompt_context_harness
 from daily_learning import FOCUS_SEQUENCE
+from sql_refresher_page import REFRESHER_DRILLS, SQL_REFRESHER_SECTIONS
 from diagnostic_quiz import (
     DIAGNOSTIC_BANK,
     LEVEL_BEGINNER,
@@ -71,6 +72,12 @@ class DiagnosticAndHarnessTests(unittest.TestCase):
         self.assertTrue(prompt_context_harness.YOUTUBE_RESOURCES)
         self.assertTrue(prompt_context_harness.EBOOK_RESOURCES)
         self.assertIn("harness", prompt_context_harness.ARCHITECT_EXTRACT.lower())
+
+    def test_sql_refresher_page_content(self):
+        self.assertGreaterEqual(len(SQL_REFRESHER_SECTIONS), 4)
+        for sec in SQL_REFRESHER_SECTIONS:
+            self.assertTrue(sec["title"] and sec["table"] and sec["code"])
+        self.assertGreaterEqual(len(REFRESHER_DRILLS), 3)
 
 
 if __name__ == "__main__":
