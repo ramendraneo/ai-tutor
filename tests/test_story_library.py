@@ -15,8 +15,11 @@ from tutor.story_library import (
 class StoryLibraryTests(unittest.TestCase):
     def test_curriculum_has_complete_chapter_material_and_unique_ids(self):
         chapters = all_chapters()
-        self.assertEqual(len(TRACKS), 17)
-        self.assertEqual(len(chapters), 85)
+        self.assertGreaterEqual(len(TRACKS), 17)
+        self.assertGreaterEqual(len(chapters), 90)
+        ids = {chapter["id"] for chapter in chapters}
+        for sql_id in ("sql-lag", "sql-lead", "sql-row-number", "sql-rank", "sql-dense-rank", "sql-frames"):
+            self.assertIn(sql_id, ids)
         self.assertEqual(len({chapter["id"] for chapter in chapters}), len(chapters))
         for chapter in chapters:
             with self.subTest(chapter=chapter["id"]):

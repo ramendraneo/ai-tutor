@@ -2565,10 +2565,22 @@ def render_meridian_technical_library():
     if worked:
         st.markdown("#### Worked investigation")
         st.markdown(worked)
+    trace_table = selected_chapter.get("trace_table")
+    if trace_table:
+        st.markdown("#### Step-by-step row trace")
+        st.markdown(trace_table)
     code = selected_chapter.get("code") or selected_chapter.get("sql")
     if code:
         st.markdown("#### Code or query")
         st.code(code, language="sql" if track["id"] == "sql" else "python")
+    edge_cases = selected_chapter.get("edge_cases")
+    if edge_cases:
+        st.markdown("#### Edge cases & production traps")
+        st.markdown(edge_cases)
+    spot_the_bug = selected_chapter.get("spot_the_bug")
+    if spot_the_bug:
+        with st.expander("🐛 Spot the bug (diagnose before expanding your notes)", expanded=True):
+            st.markdown(spot_the_bug)
     result = selected_chapter.get("result")
     if result:
         st.markdown("#### Expected result")
