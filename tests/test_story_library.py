@@ -16,10 +16,22 @@ class StoryLibraryTests(unittest.TestCase):
     def test_curriculum_has_complete_chapter_material_and_unique_ids(self):
         chapters = all_chapters()
         self.assertGreaterEqual(len(TRACKS), 17)
-        self.assertGreaterEqual(len(chapters), 90)
+        self.assertGreaterEqual(len(chapters), 95)
         ids = {chapter["id"] for chapter in chapters}
-        for sql_id in ("sql-lag", "sql-lead", "sql-row-number", "sql-rank", "sql-dense-rank", "sql-frames"):
-            self.assertIn(sql_id, ids)
+        for deep_id in (
+            "sql-lag",
+            "sql-lead",
+            "sql-row-number",
+            "sql-rank",
+            "sql-dense-rank",
+            "sql-frames",
+            "pch-deep-contracts",
+            "pch-deep-context",
+            "pch-deep-harness",
+            "sys-deep-gateway",
+            "sys-deep-cdc-rag",
+        ):
+            self.assertIn(deep_id, ids)
         self.assertEqual(len({chapter["id"] for chapter in chapters}), len(chapters))
         for chapter in chapters:
             with self.subTest(chapter=chapter["id"]):
