@@ -36,6 +36,8 @@ TOTAL_MODULES = len(CORE_MODULES)
 
 NAV_OPTIONS = (
     "🛰️ Daily Command Centre",
+    "🗣️ Learn by Conversation",
+    "🗓️ Restart Plan — From Today",
     "🏠 Dashboard (Carrom Board)",
     "📖 2027 Story Curriculum",
     "🧭 Learning Intelligence",

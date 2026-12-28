@@ -79,6 +79,8 @@ from diagnostic_quiz import (
     save_results as save_diagnostic_results,
 )
 from sql_refresher_page import render_sql_refresher_page
+from deep_learning import build_deep_lesson, count_deep_words
+from conversation_coach import render as render_conversation_coach
 from daily_learning import (
     EVIDENCE_TASK_XP,
     FOCUS_BY_ID,
@@ -828,12 +830,52 @@ def render_topic_page(topic_data: dict, module=None):
     )
 
     tab_labels = [
+        "🧠 Deep Learning Mode",
         "📖 Lessons & Code Labs",
         "🎯 Quizzes (Medium / Hard / Expert)",
         "🎥 Free Courses & eBooks",
         "🏛️ Architect Deep-Dive",
     ]
-    t1, t2, t3, t4 = st.tabs(tab_labels)
+    t_deep, t1, t2, t3, t4 = st.tabs(tab_labels)
+
+    # ── DEFAULT TAB: DEEP LEARNING MODE ──
+    with t_deep:
+        st.markdown("### Textbook treatment · first principles → derivation → implementation → architecture")
+        st.info("A lesson is not mastered by reading a summary. Work through the mechanism, trace an example, test edge cases, and defend the design.")
+        if lessons:
+            deep_titles = [f"{i+1}. {item['title']}" for i, item in enumerate(lessons)]
+            deep_choice = st.selectbox("Choose a lesson for deep study", deep_titles, key=f"deep_lesson_select_{key}")
+            deep_index = deep_titles.index(deep_choice)
+            deep_item = lessons[deep_index]
+            deep = build_deep_lesson(
+                key, deep_item.get("title", "Lesson"), deep_item.get("content", ""),
+                deep_item.get("code", ""), deep_item.get("worked", ""),
+                deep_item.get("lab", ""), deep_item.get("interview", ""),
+                deep_item.get("quiz", {}),
+            )
+            st.caption(f"Approximately {count_deep_words(deep):,} words of structured deep study · {deep_item.get('level', 'Core')}")
+            deep_tabs = st.tabs([
+                "1 · Mental model", "2 · First principles", "3 · Worked derivation",
+                "4 · Code internals", "5 · Failure modes", "6 · Architecture trade-offs",
+                "7 · Deep lab", "8 · Interview defence", "9 · Mastery",
+            ])
+            deep_keys = [
+                ("mental_model", "Start with the mental model"),
+                ("first_principles", "Mechanism and foundations"),
+                ("worked_derivation", "Worked investigation"),
+                ("implementation", "Implementation and code reading"),
+                ("failure_modes", "Failure analysis and edge cases"),
+                ("architecture_tradeoffs", "Trade-offs and design decisions"),
+                ("deep_lab", "Hands-on lab"),
+                ("interview_defence", "Interview defence"),
+                ("mastery_rubric", "Definition of mastery"),
+            ]
+            for dtab, (dfield, dheading) in zip(deep_tabs, deep_keys):
+                with dtab:
+                    st.markdown(f"### {dheading}")
+                    st.markdown(deep[dfield])
+        else:
+            st.info("This module has no lessons yet.")
 
     # ── TAB 1: LESSONS ──
     with t1:
@@ -2588,6 +2630,30 @@ def render_meridian_technical_library():
     if interview:
         st.markdown("#### Interview defence")
         st.write(interview)
+    deep_chapter = build_deep_lesson(
+        track["id"],
+        selected_chapter["title"],
+        selected_chapter.get("lesson") or selected_chapter.get("idea") or "",
+        selected_chapter.get("code") or selected_chapter.get("sql") or "",
+        selected_chapter.get("worked") or selected_chapter.get("walk") or "",
+        selected_chapter.get("lab") or selected_chapter.get("challenge") or "",
+        selected_chapter.get("interview") or "",
+        selected_chapter.get("quiz") or {},
+    )
+    with st.expander(f"🧠 9-Layer Deep Study Mode (~{count_deep_words(deep_chapter):,} words)", expanded=False):
+        deep_tabs = st.tabs([
+            "1 · Mental model", "2 · First principles", "3 · Worked",
+            "4 · Code", "5 · Failure modes", "6 · Trade-offs",
+            "7 · Lab", "8 · Interview", "9 · Mastery",
+        ])
+        deep_keys = [
+            "mental_model", "first_principles", "worked_derivation",
+            "implementation", "failure_modes", "architecture_tradeoffs",
+            "deep_lab", "interview_defence", "mastery_rubric",
+        ]
+        for dtab, dfield in zip(deep_tabs, deep_keys):
+            with dtab:
+                st.markdown(deep_chapter[dfield])
     video = selected_chapter.get("video")
     if video:
         st.markdown(f"[Related lecture video]({video})")
@@ -2854,11 +2920,55 @@ def render_sql_foundations():
                 st.caption(f"Returned {len(rows)} row(s), capped at 200.")
 
 
+def render_restart_plan():
+    st.markdown("# 🗓️ Restart Plan — Aaj se, bina guilt ke")
+    st.markdown(
+        "**28 December 2026 se fresh start.** Pichhle kuch din miss hue? Koi backlog nahi, koi punishment nahi. "
+        "Aaj ka kaam aaj se shuru. Target 7 focused hours/week hai—family aur work ke saath sustainable pace."
+    )
+    st.success("Rule: consistency beats intensity. Ek din miss hua toh next planned session par wapas. Double workload nahi.")
+    st.markdown("## Pehle 14 din: Prompt → Context → Harness")
+    weeks = [
+        ("Week 1 · 28 Dec–3 Jan", "Prompt engineering foundations", ["Day 1: AI/LLM ko instruction kaise samajh aati hai? Prompt anatomy: task, context, constraints, output format.", "Day 2: Zero-shot vs few-shot. Same task par 3 prompts likho aur outputs compare karo.", "Day 3: Role, audience, tone, delimiters aur structured output. JSON output ko validate karna seekho.", "Weekend lab: Banking analytics ke 5 reusable prompts banao—SQL, PySpark, RCA, data quality, requirement breakdown."], "Deliverable: Prompt Library v1 + 5 test cases."),
+        ("Week 2 · 4–10 Jan", "Prompt testing + context engineering intro", ["Day 1: Prompt failure modes—ambiguity, missing context, conflicting instructions.", "Day 2: Examples, decomposition, verification and critique loops.", "Day 3: Context window, tokens, attention limits, lost-in-the-middle intuition.", "Weekend lab: Ek business question ke liye context pack banao; irrelevant context remove karke answer quality compare karo."], "Deliverable: Prompt evaluation sheet + context pack."),
+        ("Week 3 · 11–17 Jan", "Context engineering", ["Day 1: Context sources—system instructions, user input, files, retrieval, memory and tools.", "Day 2: Context selection, ranking, compression and freshness.", "Day 3: RAG basics—chunking, embeddings, vector search, metadata filters.", "Weekend lab: Fictional HR policy Q&A design; answer ke saath source citation and abstention rule."], "Deliverable: Context architecture diagram + 10 evaluation questions."),
+        ("Week 4 · 18–24 Jan", "Harness engineering", ["Day 1: Model call lifecycle, tool schemas, structured outputs and retries.", "Day 2: State, control flow, permissions, timeouts and failure handling.", "Day 3: Test harness, traces, logging, guardrails and human approval.", "Weekend lab: HR analytics assistant ka end-to-end harness design; SQL tool vs RAG kab use hoga decide karo."], "Deliverable: Assistant design + failure-mode register."),
+        ("Week 5 · 25–31 Jan", "SQL analytical depth", ["Day 1: Grain, joins, NULL semantics and aggregation traps.", "Day 2: Window functions—ROW_NUMBER, RANK, DENSE_RANK, LAG and LEAD.", "Day 3: Window frames, CTEs, cohort and month-over-month analysis.", "Weekend lab: Attrition and headcount investigation using fictional employee tables."], "Deliverable: 10 reviewed SQL queries with explanations."),
+        ("Week 6 · 1–7 Feb", "Dimensional modelling", ["Day 1: OLTP vs OLAP; why analytics needs a model.", "Day 2: Fact table grain, dimensions, surrogate keys and star schema.", "Day 3: SCD Type 1/2, snapshots, late-arriving dimensions.", "Weekend lab: HR headcount/attrition star schema with sample rows and metric definitions."], "Deliverable: ERD/star schema + data dictionary."),
+        ("Week 7 · 8–14 Feb", "Data engineering foundations", ["Day 1: Data lifecycle, batch vs streaming, source-to-consumption architecture.", "Day 2: Idempotency, CDC, schema evolution, data contracts and orchestration.", "Day 3: Data quality, observability, lineage, SLAs and recovery.", "Weekend lab: Design a config-driven incremental HR pipeline."], "Deliverable: Pipeline architecture + DQ rules."),
+        ("Week 8 · 15–21 Feb", "PySpark execution model", ["Day 1: DataFrame transformations/actions, lazy evaluation and DAG.", "Day 2: Partitions, jobs, stages, tasks and shuffle.", "Day 3: Catalyst plans, explain(), narrow vs wide transformations.", "Weekend lab: Implement a small synthetic ETL and inspect physical plans."], "Deliverable: Working PySpark notebook + annotated plan."),
+        ("Week 9 · 22–28 Feb", "Spark performance", ["Day 1: Join strategies, broadcast joins and shuffle joins.", "Day 2: Skew, AQE, partition sizing and file layout.", "Day 3: Caching, memory, Delta Lake and incremental writes.", "Weekend lab: Benchmark two join strategies and explain why results differ."], "Deliverable: Performance note with measurements."),
+        ("Week 10 · 1–7 Mar", "Fabric and enterprise architecture", ["Day 1: OneLake, Lakehouse vs Warehouse, medallion architecture.", "Day 2: Data Factory pipelines, notebooks, orchestration and deployment boundaries.", "Day 3: Governance, access, lineage, capacity and cost controls.", "Weekend lab: Design a governed People Analytics lakehouse."], "Deliverable: Fabric reference architecture."),
+        ("Week 11 · 8–14 Mar", "LLM fundamentals", ["Day 1: Tokens, embeddings, positional information and next-token prediction.", "Day 2: Self-attention with a small worked example; Q, K, V intuition.", "Day 3: Transformer blocks, training vs inference, context length and KV cache.", "Weekend lab: Trace a tiny text example through tokenisation, embeddings and attention."], "Deliverable: Explain transformer inference without notes."),
+        ("Week 12 · 15–21 Mar", "RAG + evaluation integration", ["Day 1: Retrieval pipeline, chunking, embeddings, hybrid search and reranking.", "Day 2: Faithfulness, relevance, groundedness, answer quality and test datasets.", "Day 3: SQL tool + RAG routing, permissions, prompt injection and abstention.", "Weekend capstone: Present an HR analytics assistant architecture, evaluation plan and risk register."], "Deliverable: Portfolio-ready architecture walkthrough."),
+    ]
+    for title, focus, tasks, output in weeks:
+        with st.expander(f"{title} — {focus}", expanded=title.startswith("Week 1")):
+            for task in tasks:
+                st.markdown(f"- [ ] {task}")
+            st.caption(output)
+    st.markdown("## Weekly rhythm — 7 hours, realistic")
+    st.markdown(
+        "| Day | Time | Kaam |\n|---|---:|---|\n"
+        "| Monday | 45 min | AXIOM lesson: intuition + fundamentals |\n"
+        "| Tuesday | 45 min | Book reading + notes |\n"
+        "| Wednesday | 45 min | Conversation Room: Socratic tutor |\n"
+        "| Thursday | 45 min | Worked examples / code tracing |\n"
+        "| Friday | Rest | No guilt, no compulsory study |\n"
+        "| Saturday | 2 hours | Hands-on lab / build |\n"
+        "| Sunday | 2 hours | Revision, mock interview, weekly review |"
+    )
+
+
 # ═══════════════════════════════════════════════════════════════════════
 # 9. PAGE ROUTING (Sidebar selection ke hisab se view render karta hai)
 # ═══════════════════════════════════════════════════════════════════════
 if page == "🛰️ Daily Command Centre":
     render_daily_command_centre()
+elif page == "🗣️ Learn by Conversation":
+    render_conversation_coach()
+elif page == "🗓️ Restart Plan — From Today":
+    render_restart_plan()
 elif page == "🏠 Dashboard (Carrom Board)":
     render_dashboard()
 elif page == "📖 2027 Story Curriculum":

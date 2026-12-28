@@ -57,6 +57,8 @@ tutor/sql_foundations_progress.json
 tutor/sql_foundations_progress.json.tmp
 tutor/diagnostic_results.json
 tutor/diagnostic_results.json.tmp
+tutor/conversation_coach_progress.json
+tutor/conversation_coach_progress.json.tmp
 
 # Test / lint / tool caches
 htmlcov/
