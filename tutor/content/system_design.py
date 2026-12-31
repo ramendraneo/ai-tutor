@@ -15,7 +15,7 @@ TOPIC_KEY = "system_design"
 EMOJI = "🏗️"
 COLOR = "#be123c"
 TITLE = "System Design & AI Architecture"
-SUBTITLE = "Lead Architect & FDE Loops: AI Gateways, Lakehouse CDC, Security ACLs, Scale Math & Trade-offs"
+SUBTITLE = "10-Lesson Beginner-to-Architect Path: Requirements, Components, Scale, Storage, Reliability, Consistency & Enterprise AI"
 
 LESSONS = [
     {
@@ -398,6 +398,21 @@ print(write_path, read_profile, read_feed)
         "interview": "When is eventual consistency acceptable? How would you explain stale data safely to a user?",
         "tip": "Strong consistency is a trade-off, not always the correct default.",
     },
+]
+
+# Teach the sequence from beginner foundations to advanced enterprise patterns.
+_LESSON_BY_ID = {lesson["id"]: lesson for lesson in LESSONS}
+LESSONS = [
+    _LESSON_BY_ID["sys_beginner_requirements"],
+    _LESSON_BY_ID["sys_beginner_components"],
+    _LESSON_BY_ID["sys_beginner_scaling"],
+    _LESSON_BY_ID["sys_beginner_storage"],
+    _LESSON_BY_ID["sys_beginner_reliability"],
+    _LESSON_BY_ID["sys_beginner_consistency"],
+    _LESSON_BY_ID["sys_4phase"],
+    _LESSON_BY_ID["sys_gateway"],
+    _LESSON_BY_ID["sys_cdc_dls"],
+    _LESSON_BY_ID["sys_fde_agents"],
 ]
 
 QUIZZES = [

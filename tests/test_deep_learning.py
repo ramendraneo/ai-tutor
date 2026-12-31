@@ -128,6 +128,8 @@ class DeepStudyCheckpointTests(unittest.TestCase):
         system_design = importlib.import_module("tutor.content.system_design")
 
         self.assertEqual(len(system_design.LESSONS), 10)
+        self.assertTrue(system_design.LESSONS[0]["id"].startswith("sys_beginner"))
+        self.assertTrue(system_design.LESSONS[-1]["id"].startswith("sys_fde"))
         for lesson in system_design.LESSONS:
             with self.subTest(lesson=lesson["id"]):
                 self.assertGreaterEqual(len(lesson["content"].split()), 40)
