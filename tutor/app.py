@@ -894,6 +894,19 @@ def render_topic_page(topic_data: dict, module=None):
         unsafe_allow_html=True,
     )
 
+    if key == "system_design":
+        st.markdown("### Beginner-first 10-lesson route")
+        route_columns = st.columns(5)
+        for index, lesson in enumerate(lessons):
+            with route_columns[index % 5]:
+                st.markdown(
+                    f"**{index + 1}. {lesson['title']}**"
+                )
+        st.caption(
+            "Start at lesson 1. Complete the notes, worked example, lab, "
+            "3 recall checks per step, and the lesson conversation."
+        )
+
     tab_labels = [
         "🧠 Deep Learning Mode",
         "📖 Lessons & Code Labs",
