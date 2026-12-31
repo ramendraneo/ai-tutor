@@ -241,6 +241,11 @@ with st.sidebar:
 def render_daily_command_centre():
     """Render the evidence-based daily learning plan and review dashboard."""
     today = date.today()
+    tomorrow = today + datetime.timedelta(days=1)
+    st.info(
+        f"📅 Official Week 1 starts **tomorrow, {tomorrow:%A, %d %B %Y}**. "
+        "Build proof before polishing a CV; the goal is usable evidence, not rushed claims."
+    )
     try:
         daily_data = load_daily_data()
     except ValueError as exc:
@@ -594,6 +599,23 @@ def render_daily_command_centre():
 
     with week_tab:
         report = weekly_report(daily_data, today)
+        st.markdown("### 🗓️ Weekend-heavy Week 1 plan")
+        schedule = [
+            ("Friday", tomorrow, "90 min", "Deep notes + 27 recall checks"),
+            ("Saturday", tomorrow + datetime.timedelta(days=1), "3 hours", "Build lab + portfolio artifact"),
+            ("Sunday", tomorrow + datetime.timedelta(days=2), "3 hours", "Mock conversation + interview teach-back"),
+        ]
+        schedule_columns = st.columns(3)
+        for column, (day_name, plan_date, duration, work) in zip(schedule_columns, schedule):
+            with column:
+                st.markdown(f"**{day_name} · {plan_date:%d %b}**")
+                st.caption(duration)
+                st.write(work)
+        st.success(
+            "Career signal: teams are hiring for people who can explain, test, secure, "
+            "and operate AI/data systems. A visible portfolio and honest evidence matter "
+            "more than a list of completed videos."
+        )
         report_a, report_b, report_c, report_d = st.columns(4)
         report_a.metric(
             "Sessions completed",
@@ -867,6 +889,18 @@ def render_topic_page(topic_data: dict, module=None):
     done = st.session_state.gdata.get("completed_topics", [])
     is_done = key in done
 
+    career_signals = {
+        "sql": "SQL accuracy is an enterprise career skill: wrong grain and joins create wrong decisions.",
+        "system_design": "System Design separates strong engineers from senior candidates: requirements, trade-offs, and failure recovery.",
+        "python_core": "Python depth is a hiring filter: contracts, edge cases, tests and clear failure behaviour.",
+        "ml": "ML candidates stand out by defining leakage, thresholds, slices and production monitoring.",
+        "rag": "RAG is a production system: retrieval quality, ACLs, citations and abstention decide trust.",
+        "llm": "Transformer and LLM knowledge is more valuable when you can trace internals and defend trade-offs.",
+        "pyspark": "PySpark depth matters in hiring: physical plans, shuffle, skew and measurable output checks.",
+        "fabric": "Fabric/Azure candidates win when they connect storage, compute, security and ownership.",
+        "guardrails": "Guardrails are a production skill: verify policy, tool risk, data boundaries and observability.",
+    }
+
     if st.button("← Dashboard par Wapas", key=f"back_dash_{key}"):
         st.session_state.pending_nav = "🏠 Dashboard (Carrom Board)"
         st.rerun()
@@ -893,6 +927,13 @@ def render_topic_page(topic_data: dict, module=None):
 </div>""",
         unsafe_allow_html=True,
     )
+
+    if key in career_signals:
+        st.markdown(
+            f'<div class="career-signal"><strong>🎯 Career proof:</strong> '
+            f'{career_signals[key]}</div>',
+            unsafe_allow_html=True,
+        )
 
     if key == "system_design":
         st.markdown("### Beginner-first 10-lesson route")
@@ -956,6 +997,32 @@ def render_topic_page(topic_data: dict, module=None):
                     tip_box(lesson["tip"])
                 if lesson.get("warning"):
                     warning_box(lesson["warning"])
+                with st.expander("✍️ Handwritten deep note — write before marking complete", expanded=False):
+                    st.caption(
+                        "Close the lesson above. Write the mechanism, one example, "
+                        "one edge case, and one interview defence in your own words."
+                    )
+                    handwritten_note = st.text_area(
+                        "My handwritten-style deep note",
+                        key=f"handwritten_{key}_{lesson['id']}",
+                        height=220,
+                        max_chars=10000,
+                        placeholder=(
+                            "Mechanism: ...\nWorked example: ...\n"
+                            "Failure/edge case: ...\nTrade-off: ...\n"
+                            "Interview defence: ..."
+                        ),
+                    )
+                    st.download_button(
+                        "⬇️ Download this handwritten note",
+                        data=(
+                            f"# {lesson['title']}\n\n"
+                            f"## My handwritten deep note\n\n{handwritten_note or 'Start by writing the mechanism from memory.'}\n"
+                        ),
+                        file_name=f"{lesson['id']}-handwritten-note.md",
+                        mime="text/markdown",
+                        key=f"download_handwritten_{key}_{lesson['id']}",
+                    )
 
                 col1, _ = st.columns([1, 4])
                 with col1:
