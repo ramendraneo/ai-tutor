@@ -862,6 +862,224 @@ SELECT * FROM streaks WHERE streak_length >= 7 ORDER BY streak_length DESC;
 """,
             "tip": "Master the 'Difference of Row Numbers' technique for Gaps and Islands. It is the single most common senior SQL interview question at top consulting firms and tech enterprises.",
         },
+        {
+            "id": "sql_grain_nulls", "title": "Row Grain, Keys, NULL Semantics & Reconciliation", "xp": 10,
+            "content": """
+**Core rule:** before writing a join or aggregate, write one sentence describing the grain of each input and output.
+
+NULL means unknown or missing, not zero. Ordinary `=` comparisons with NULL produce UNKNOWN, and WHERE excludes UNKNOWN. Use `IS NULL`, `IS NOT DISTINCT FROM` only where supported, and explicit NULL-safe business rules.
+
+**Reconciliation sequence**
+1. Count rows by source grain.
+2. Detect duplicate keys with `GROUP BY` and `HAVING COUNT(*) > 1`.
+3. Count unmatched left/right rows after a join.
+4. Calculate aggregate totals before and after the transformation.
+5. Record the difference and explain whether it is valid or a bug.
+""",
+            "worked": "For a customer with three transactions, joining customer to transaction gives three customer-side appearances. It is valid repetition. If the joined result is used in a customer COUNT, count distinct customer keys or aggregate transactions to customer grain first.",
+            "code": """-- Detect duplicate transaction keys and reconcile joins
+SELECT transaction_id, COUNT(*) AS duplicate_count
+FROM transactions
+GROUP BY transaction_id
+HAVING COUNT(*) > 1;
+
+SELECT
+    COUNT(*) AS customer_rows,
+    COUNT(DISTINCT customer_id) AS distinct_customers
+FROM customer_transaction_join;
+""",
+            "lab": "Create one customer with no transaction and one customer with three transactions. Predict row counts for INNER and LEFT joins, then verify COUNT(*), COUNT(transaction_id), COUNT(DISTINCT customer_id), and NULL handling.",
+            "interview": "Explain why COUNT(*) differs from COUNT(column) after an outer join. Defend one reconciliation method for a reported revenue difference.",
+            "tip": "Never solve join multiplication with DISTINCT before establishing grain and cardinality.",
+        },
+        {
+            "id": "sql_joins_cardinality", "title": "Join Cardinality, Semi-Joins & Anti-Joins", "xp": 10,
+            "content": """
+**Join type is a data-flow contract**
+- INNER JOIN retains matching pairs.
+- LEFT/RIGHT/FULL joins preserve unmatched side(s).
+- CROSS JOIN produces the Cartesian product.
+- SEMI JOIN exists with `IN`/`EXISTS` and returns left rows without multiplying.
+- ANTI JOIN excludes left rows that have a match.
+
+For existence checks, `EXISTS` is often safer than joining a multi-row dimension. It avoids row multiplication and handles NULL key membership more clearly than `NOT IN`.
+""",
+            "worked": "A transaction table has one row per transaction and a tag table has many rows per transaction. To report transactions carrying the FRAUD tag, an EXISTS predicate preserves transaction grain. A join would return one row per matching tag.",
+            "code": """-- Semi-join: preserve transaction grain
+SELECT t.*
+FROM transactions t
+WHERE EXISTS (
+    SELECT 1
+    FROM transaction_tags x
+    WHERE x.transaction_id = t.transaction_id
+      AND x.tag = 'FRAUD'
+);
+
+-- Anti-join: find unmatched customer records
+SELECT c.*
+FROM customers c
+WHERE NOT EXISTS (
+    SELECT 1 FROM transactions t
+    WHERE t.customer_id = c.customer_id
+);
+""",
+            "lab": "Build a transaction table and a three-row-per-transaction tag table. Compare JOIN, EXISTS and NOT EXISTS results. State input and output grain for each.",
+            "interview": "When would a join be correct? When would EXISTS be preferable? How do you prove that a join did not inflate totals?",
+            "tip": "Do not use NOT IN with an unknown/NULL result set unless the NULL behaviour is explicitly understood.",
+        },
+        {
+            "id": "sql_ctes_subqueries", "title": "CTEs, Derived Tables & Subquery Scope", "xp": 10,
+            "content": """
+A CTE is a named query expression that makes intermediate grain explicit. It improves readability but does not guarantee materialization or improve performance by itself.
+
+**Choose the structure by semantics**
+- Scalar subquery returns one value.
+- EXISTS/NOT EXISTS tests membership.
+- Derived table gives a material, reusable intermediate relation.
+- Correlated subquery executes with outer-row context.
+- Recursive CTE traverses a graph or hierarchy.
+
+Before using a CTE, name its output grain and key. A CTE is easier to reason about when every intermediate step has one clear business meaning.
+""",
+            "worked": "To calculate account totals correctly, aggregate transactions to account grain in a CTE, then join that CTE to the account table. Joining raw transactions first and then summing account attributes would repeat dimensions.",
+            "code": """WITH account_totals AS (
+    SELECT
+        customer_id,
+        SUM(amount) AS total_amount,
+        COUNT(*) AS transaction_count
+    FROM transactions
+    GROUP BY customer_id
+)
+SELECT c.customer_id, c.customer_name,
+       COALESCE(a.total_amount, 0) AS total_amount,
+       COALESCE(a.transaction_count, 0) AS transaction_count
+FROM customers c
+LEFT JOIN account_totals a ON a.customer_id = c.customer_id;
+""",
+            "lab": "Write one query with a CTE and one with nested subqueries. Check whether both preserve grain, use fewer repeated expressions, and remain readable.",
+            "interview": "Does a CTE always improve performance? What is correlated subquery scope? When would a derived table be clearer?",
+            "tip": "A CTE is a logic boundary, not an optimization promise.",
+        },
+        {
+            "id": "sql_pivot_aggregation", "title": "Conditional Aggregation, Pivots & Metric Design", "xp": 10,
+            "content": """
+Conditional aggregation asks one row set multiple metric questions at once. It is usually more portable than engine-specific PIVOT syntax.
+
+**Pattern**
+`SUM(CASE WHEN condition THEN measure ELSE 0 END)`
+
+For NULL-safe counting, use `COUNT(CASE WHEN condition THEN 1 END)`. The case expression adds only matching rows to the count.
+
+Metric design requires the same careful grain treatment as joins:
+- What one output row represents.
+- Which denominator defines the rate.
+- How NULL, cancelled and rejected rows are classified.
+- Whether missing periods become zero or remain absent.
+""",
+            "worked": "To report settled, declined and pending transaction counts by channel, group the transaction table by channel and use one conditional COUNT per status. The result grain is one row per channel.",
+            "code": """SELECT
+    channel,
+    COUNT(*) AS all_transactions,
+    COUNT(CASE WHEN status = 'Settled' THEN 1 END) AS settled_count,
+    COUNT(CASE WHEN status = 'Declined' THEN 1 END) AS declined_count,
+    SUM(CASE WHEN status = 'Settled' THEN amount ELSE 0 END) AS settled_amount
+FROM transactions
+GROUP BY channel;
+""",
+            "lab": "Create monthly channel metrics. Verify denominator, missing channels and cancelled transactions. Compare conditional aggregation with a PIVOT or engine-specific equivalent.",
+            "interview": "How do you define a monthly active customer metric? What happens when no transactions exist for a month?",
+            "tip": "Sum of CASE with ELSE 0 is suitable for additive measures; COUNT(CASE...) is safer for member counts.",
+        },
+        {
+            "id": "sql_window_value", "title": "LAG, LEAD, FIRST_VALUE & LAST_VALUE", "xp": 10,
+            "content": """
+Value window functions read a relative or bounded row while preserving result-row grain.
+
+- `LAG(value, n)` reads earlier rows.
+- `LEAD(value, n)` reads later rows.
+- `FIRST_VALUE`/`LAST_VALUE` depend on the frame, not only the partition.
+- `NTH_VALUE` retrieves a specified position.
+
+Partition defines entity scope, ORDER BY defines sequence, and frame defines the rows participating. Every window answer needs all three.
+""",
+            "worked": "For monthly revenue, partition by customer and order by month. LAG(monthly_revenue) gives the prior month. A centered 3-month average needs explicit ROWS framing so window history is unambiguous.",
+            "code": """WITH monthly AS (
+    SELECT customer_id, DATE_TRUNC('month', txn_date) AS month,
+           SUM(amount) AS revenue
+    FROM transactions
+    GROUP BY 1, 2
+)
+SELECT *,
+       LAG(revenue) OVER (
+           PARTITION BY customer_id ORDER BY month
+       ) AS previous_month_revenue,
+       AVG(revenue) OVER (
+           PARTITION BY customer_id ORDER BY month
+           ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+       ) AS moving_avg_3m
+FROM monthly;
+""",
+            "lab": "Add tied months, missing months and a customer with only one row. Predict LAG, LEAD and LAST_VALUE for each case.",
+            "interview": "Why can LAST_VALUE appear wrong even when the partition and order are correct? How does frame choice change the result?",
+            "tip": "Do not assume LAST_VALUE means the final row of the partition unless the frame includes it.",
+        },
+        {
+            "id": "sql_rank_distribution", "title": "ROW_NUMBER, RANK, PERCENT_RANK & NTILE", "xp": 10,
+            "content": """
+Ranking functions answer different questions:
+- ROW_NUMBER assigns one unique position.
+- RANK leaves gaps after ties.
+- DENSE_RANK leaves no gaps.
+- PERCENT_RANK reports relative position.
+- CUME_DIST reports cumulative distribution.
+- NTILE divides ordered rows into a requested number of buckets.
+
+A deterministic ranking requires a complete tie-breaker. Do not compare ranking output if equal rows have no stable position.
+""",
+            "worked": "For top spenders, ROW_NUMBER() over spend descending plus customer_id ascending gives a stable winner. RANK() reports tied spend positions. NTILE(4) creates four ordered groups with size differences when row count is not divisible by four.",
+            "code": """SELECT
+    customer_id,
+    total_spend,
+    ROW_NUMBER() OVER (ORDER BY total_spend DESC, customer_id) AS spender_no,
+    RANK() OVER (ORDER BY total_spend DESC) AS spend_rank,
+    DENSE_RANK() OVER (ORDER BY total_spend DESC) AS dense_spend_rank,
+    PERCENT_RANK() OVER (ORDER BY total_spend) AS percentile_position
+FROM customer_spend;
+""",
+            "lab": "Create four customers with spends 100, 100, 90 and 80. Compare ROW_NUMBER, RANK and DENSE_RANK. Explain a fifth percentile bucket.",
+            "interview": "When should you use DENSE_RANK rather than RANK? Why does NTILE not guarantee equal bucket sizes?",
+            "tip": "If the business needs exactly one winner, use ROW_NUMBER with a stable tie-breaker.",
+        },
+        {
+            "id": "sql_query_plans", "title": "Execution Plans, Cardinality Estimates & Join Selection", "xp": 10,
+            "content": """
+A SQL optimizer converts the logical query into a physical plan. The plan can include scans, filters, joins, sorts, aggregations and exchanges.
+
+**Diagnose in this order**
+1. Confirm that the result is semantically correct.
+2. Compare estimated with actual row counts.
+3. Identify the largest scan or shuffle.
+4. Test one hypothesis at a time.
+5. Reconcile output and compare runtime/bytes.
+
+Severe estimate differences often indicate stale statistics, hidden data skew, incorrect join keys or unexpected duplicate rows.
+""",
+            "worked": "A 10,000-row estimate becomes 80 million actual join rows. Before adding compute, check source uniqueness and join cardinality. The join has likely multiplied rows or the key has a low-distinct distribution.",
+            "code": """-- PostgreSQL example
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT customer_id, SUM(amount)
+FROM transactions
+WHERE txn_date >= DATE '2026-01-01'
+  AND txn_date < DATE '2027-01-01'
+GROUP BY customer_id;
+
+-- Record estimated rows, actual rows, scan bytes,
+-- spill, shuffle, runtime and result totals.
+""",
+            "lab": "Create a query evidence sheet with scan, estimated cardinality, actual cardinality, join type, spill/shuffle and runtime. Change one predicate or key and compare.",
+            "interview": "Explain a plan to a business stakeholder. How do you separate cardinality error from insufficient compute?",
+            "tip": "EXPLAIN output is engine-specific; always read the platform's actual execution metrics.",
+        },
     ],
     "QUIZZES": [
         {

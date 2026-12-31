@@ -79,8 +79,15 @@ from diagnostic_quiz import (
     save_results as save_diagnostic_results,
 )
 from sql_refresher_page import render_sql_refresher_page
-from deep_learning import build_deep_lesson, count_deep_words
+from deep_learning import (
+    DEEP_STUDY_STEPS,
+    build_deep_lesson,
+    build_handwritten_notes,
+    build_step_quizzes,
+    count_deep_words,
+)
 from conversation_coach import render as render_conversation_coach
+from conversation_coach import build_lesson_prompt, save_lesson_conversation
 from daily_learning import (
     EVIDENCE_TASK_XP,
     FOCUS_BY_ID,
@@ -137,6 +144,64 @@ from sql_foundations import (
     run_query as run_sql_query,
     save_progress as save_sql_progress,
 )
+
+
+def render_deep_study(
+    subject: str,
+    title: str,
+    sections: dict[str, str],
+    key_prefix: str,
+) -> None:
+    """Render handwritten-style notes, recall prompts and step-level quizzes."""
+    st.caption(
+        f"Approximately {count_deep_words(sections):,} words · "
+        "27 recall checks · write-your-own-explanation prompts"
+    )
+    st.download_button(
+        "⬇️ Download handwritten deep-dive notes",
+        data=build_handwritten_notes(subject, title, sections),
+        file_name=f"{title.lower().replace(' ', '-').replace('/', '-')}-deep-notes.md",
+        mime="text/markdown",
+        key=f"{key_prefix}_download_deep_notes",
+        use_container_width=True,
+    )
+
+    tabs = st.tabs([step_title for _, step_title in DEEP_STUDY_STEPS])
+    for tab, (step_key, step_title) in zip(tabs, DEEP_STUDY_STEPS):
+        with tab:
+            st.markdown(f"### ✍️ Handwritten deep note · {step_title}")
+            st.markdown(sections[step_key])
+            st.text_area(
+                "Rewrite this step in your own words (close the note first)",
+                key=f"{key_prefix}_{step_key}_own_note",
+                height=180,
+                max_chars=5000,
+                placeholder=(
+                    "Write the mechanism, one example, one assumption, "
+                    "and one failure case in your own words."
+                ),
+            )
+
+            st.markdown("#### 3-question recall checkpoint")
+            for index, quiz in enumerate(build_step_quizzes(subject, title, step_key), 1):
+                st.write(f"**Recall {index}.** {quiz['question']}")
+                answer = st.radio(
+                    f"Choose an answer for {step_title.lower()} recall {index}",
+                    quiz["options"],
+                    index=None,
+                    key=f"{key_prefix}_{step_key}_quiz_{index}",
+                )
+                if st.button(
+                    f"Check recall {index}",
+                    key=f"{key_prefix}_{step_key}_check_{index}",
+                ):
+                    if answer is None:
+                        st.warning("Choose an answer before checking.")
+                    elif answer == quiz["options"][quiz["answer"]]:
+                        st.success(quiz["why"])
+                    else:
+                        st.error("Not yet. Review the handwritten note and try the recall.")
+                        st.info(quiz["why"])
 
 # ── 4. Session State & Daily Login Bonus Initialize Karo ─────────────────────
 init()
@@ -832,11 +897,12 @@ def render_topic_page(topic_data: dict, module=None):
     tab_labels = [
         "🧠 Deep Learning Mode",
         "📖 Lessons & Code Labs",
+        "🗣️ Lesson Conversation",
         "🎯 Quizzes (Medium / Hard / Expert)",
         "🎥 Free Courses & eBooks",
         "🏛️ Architect Deep-Dive",
     ]
-    t_deep, t1, t2, t3, t4 = st.tabs(tab_labels)
+    t_deep, t1, t_conv, t2, t3, t4 = st.tabs(tab_labels)
 
     # ── DEFAULT TAB: DEEP LEARNING MODE ──
     with t_deep:
@@ -853,27 +919,12 @@ def render_topic_page(topic_data: dict, module=None):
                 deep_item.get("lab", ""), deep_item.get("interview", ""),
                 deep_item.get("quiz", {}),
             )
-            st.caption(f"Approximately {count_deep_words(deep):,} words of structured deep study · {deep_item.get('level', 'Core')}")
-            deep_tabs = st.tabs([
-                "1 · Mental model", "2 · First principles", "3 · Worked derivation",
-                "4 · Code internals", "5 · Failure modes", "6 · Architecture trade-offs",
-                "7 · Deep lab", "8 · Interview defence", "9 · Mastery",
-            ])
-            deep_keys = [
-                ("mental_model", "Start with the mental model"),
-                ("first_principles", "Mechanism and foundations"),
-                ("worked_derivation", "Worked investigation"),
-                ("implementation", "Implementation and code reading"),
-                ("failure_modes", "Failure analysis and edge cases"),
-                ("architecture_tradeoffs", "Trade-offs and design decisions"),
-                ("deep_lab", "Hands-on lab"),
-                ("interview_defence", "Interview defence"),
-                ("mastery_rubric", "Definition of mastery"),
-            ]
-            for dtab, (dfield, dheading) in zip(deep_tabs, deep_keys):
-                with dtab:
-                    st.markdown(f"### {dheading}")
-                    st.markdown(deep[dfield])
+            render_deep_study(
+                key,
+                deep_item.get("title", "Lesson"),
+                deep,
+                f"topic_{key}_{deep_item.get('id', deep_index)}",
+            )
         else:
             st.info("This module has no lessons yet.")
 
@@ -918,6 +969,80 @@ def render_topic_page(topic_data: dict, module=None):
                 success_box(f"Shabaash! {emoji} module complete ho chuka hai aur Badge unlock ho gaya!")
             else:
                 st.caption("💡 Tip: Saare lessons 'Padh Liya' mark karne par Module Complete button unlock hoga.")
+
+    # ── TAB 1.5: LESSON CONVERSATION ──
+    with t_conv:
+        st.markdown("### 🗣️ Learn this lesson through conversation")
+        st.info(
+            "For every lesson, start with intuition. The coach will ask one question at "
+            "a time, wait for your answer, correct gaps, and finish with interview checks."
+        )
+        if lessons:
+            conversation_titles = [
+                f"{i + 1}. {item['title']}" for i, item in enumerate(lessons)
+            ]
+            conversation_choice = st.selectbox(
+                "Choose a lesson to discuss",
+                conversation_titles,
+                key=f"conversation_lesson_select_{key}",
+            )
+            conversation_item = lessons[
+                conversation_titles.index(conversation_choice)
+            ]
+            conversation_prompt = build_lesson_prompt(
+                key,
+                conversation_item.get("title", "Lesson"),
+                conversation_item.get("content", ""),
+                conversation_item.get("code", ""),
+            )
+            st.markdown("**Mentor opening prompt**")
+            st.code(conversation_prompt, language="text")
+            st.download_button(
+                "⬇️ Download lesson conversation prompt",
+                data=conversation_prompt,
+                file_name=(
+                    f"{conversation_item['id']}-conversation.txt"
+                ),
+                mime="text/plain",
+                key=f"conversation_download_{key}_{conversation_item['id']}",
+                use_container_width=True,
+            )
+
+            insight = st.text_area(
+                "Conversation insight",
+                key=f"conversation_insight_{key}_{conversation_item['id']}",
+                height=100,
+                placeholder="What became clear after answering and discussing?",
+            )
+            gap = st.text_area(
+                "Still unclear",
+                key=f"conversation_gap_{key}_{conversation_item['id']}",
+                height=80,
+                placeholder="Write the exact missing step or assumption.",
+            )
+            confidence = st.slider(
+                "Confidence after conversation",
+                1,
+                5,
+                2,
+                key=f"conversation_confidence_{key}_{conversation_item['id']}",
+            )
+            if st.button(
+                "Save lesson conversation",
+                type="primary",
+                key=f"conversation_save_{key}_{conversation_item['id']}",
+            ):
+                save_lesson_conversation(
+                    topic=title,
+                    lesson_id=conversation_item["id"],
+                    lesson_title=conversation_item["title"],
+                    insight=insight,
+                    gap=gap,
+                    confidence=confidence,
+                )
+                st.success("Lesson conversation saved locally.")
+        else:
+            st.info("This module has no lessons yet.")
 
     # ── TAB 2: 3-SECTION QUIZZES (MEDIUM / HARD / EXPERT) ──
     with t2:
@@ -2305,9 +2430,40 @@ def render_ai_tools_academy():
     st.markdown(f"#### {selected['name']}")
     st.caption(f"{selected['track']} · {selected['level']}")
     st.write(selected["purpose"])
-    learn_tab, practice_tab, quiz_tab, evidence_tab = st.tabs(
-        ["Learn step by step", "Practice lab", "Safety check", "My evidence"]
+    deep_tab, learn_tab, practice_tab, quiz_tab, evidence_tab = st.tabs(
+        [
+            "🧠 Handwritten deep study",
+            "Learn step by step",
+            "Practice lab",
+            "Safety check",
+            "My evidence",
+        ]
     )
+    with deep_tab:
+        deep_tool = build_deep_lesson(
+            "ai-tools",
+            selected["name"],
+            selected["purpose"],
+            selected["prompt"],
+            selected["workflow"],
+            selected["proof"],
+            selected["pitfalls"],
+            {
+                "q": f"How would you validate {selected['name']} for a real task?",
+                "options": [
+                    "Task-specific acceptance tests and independent evidence",
+                    "A confident first response",
+                    "A screenshot of the interface",
+                ],
+                "answer": 0,
+            },
+        )
+        render_deep_study(
+            "ai-tools",
+            selected["name"],
+            deep_tool,
+            f"ai_tool_{selected['id']}",
+        )
     with learn_tab:
         st.markdown("**Step 1 — Official product and learning resources**")
         st.markdown(
@@ -2640,20 +2796,13 @@ def render_meridian_technical_library():
         selected_chapter.get("interview") or "",
         selected_chapter.get("quiz") or {},
     )
-    with st.expander(f"🧠 9-Layer Deep Study Mode (~{count_deep_words(deep_chapter):,} words)", expanded=False):
-        deep_tabs = st.tabs([
-            "1 · Mental model", "2 · First principles", "3 · Worked",
-            "4 · Code", "5 · Failure modes", "6 · Trade-offs",
-            "7 · Lab", "8 · Interview", "9 · Mastery",
-        ])
-        deep_keys = [
-            "mental_model", "first_principles", "worked_derivation",
-            "implementation", "failure_modes", "architecture_tradeoffs",
-            "deep_lab", "interview_defence", "mastery_rubric",
-        ]
-        for dtab, dfield in zip(deep_tabs, deep_keys):
-            with dtab:
-                st.markdown(deep_chapter[dfield])
+    with st.expander("🧠 9-Layer Deep Study Mode · notes + 27 recall checks", expanded=False):
+        render_deep_study(
+            track["id"],
+            selected_chapter["title"],
+            deep_chapter,
+            f"story_{track['id']}_{chapter_id}",
+        )
     video = selected_chapter.get("video")
     if video:
         st.markdown(f"[Related lecture video]({video})")
@@ -2831,6 +2980,27 @@ def render_sql_foundations():
         st.write(selected["result"])
         st.markdown("#### Practical challenge")
         st.write(selected["challenge"])
+        deep_mission = build_deep_lesson(
+            "sql",
+            selected["title"],
+            selected["idea"],
+            selected["sql"],
+            selected["walk"],
+            selected["challenge"],
+            selected["explain"],
+            {
+                "q": selected["challenge"],
+                "options": selected["opts"],
+                "answer": selected["answer"],
+            },
+        )
+        with st.expander("🧠 Handwritten deep study + recall checks", expanded=False):
+            render_deep_study(
+                "sql",
+                selected["title"],
+                deep_mission,
+                f"sql_mission_{chapter_id}",
+            )
         answer = st.radio(
             "Knowledge check: " + selected["challenge"],
             selected["opts"],

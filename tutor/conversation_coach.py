@@ -20,6 +20,73 @@ MODES = {
 TOPICS = ["Prompt engineering", "Context engineering", "Harness engineering", "LLM fundamentals", "RAG and retrieval", "Agents and tool calling", "SQL and analytics", "Python engineering", "PySpark and Spark internals", "Microsoft Fabric / Azure", "Data modelling", "System design", "ML foundations", "Evaluation and LLMOps"]
 
 
+def build_lesson_prompt(topic: str, title: str, lesson_text: str, code: str = "") -> str:
+    """Build a one-question-at-a-time coach prompt for a specific lesson."""
+    lesson_context = " ".join(lesson_text.split())
+    if len(lesson_context) > 3500:
+        lesson_context = lesson_context[:3500].rsplit(" ", 1)[0] + "..."
+    code_context = code.strip()[:3000]
+    return f"""You are a patient beginner-to-practical system-design mentor.
+
+LESSON: {title}
+TOPIC: {topic}
+
+LESSON CONTEXT:
+{lesson_context}
+
+{("CODE OR DIAGRAM EXAMPLE:" + chr(10) + code_context) if code_context else ""}
+
+RULES:
+- Treat me as a complete beginner in this lesson, even if I have banking or analytics experience.
+- Teach through conversation. Ask exactly ONE diagnostic or application question at a time.
+- Wait for my answer before giving the next question.
+- Start with intuition and a relatable real-world example.
+- Explain jargon immediately with plain language.
+- After I answer, expose one gap, give a short correction, and ask the next question.
+- Make me predict, calculate, trace, compare alternatives, spot a failure mode, and teach it back.
+- Use diagrams in text when useful: User -> Service -> Store -> Cache -> Queue.
+- Distinguish facts, assumptions and estimates.
+- Do not present a numbered full lesson.
+- End after 6–8 exchanges with:
+  1. a plain-language recap,
+  2. demonstrated understanding,
+  3. remaining gaps,
+  4. a 10-minute practice task,
+  5. three interview questions with answer outlines.
+
+Begin with a short welcome and your first question about this lesson."""
+
+
+def save_lesson_conversation(
+    topic: str,
+    lesson_id: str,
+    lesson_title: str,
+    insight: str,
+    gap: str,
+    confidence: int,
+) -> None:
+    """Persist a lesson-specific conversation journal entry."""
+    data = _load()
+    data.setdefault("sessions", []).append(
+        {
+            "date": date.today().isoformat(),
+            "mode": "Lesson conversation",
+            "topic": topic,
+            "lesson_id": lesson_id,
+            "lesson_title": lesson_title,
+            "level_before": "Complete beginner",
+            "question": lesson_title,
+            "goal": "Build a usable mental model and teach it back.",
+            "insight": insight,
+            "gap": gap,
+            "evidence": "",
+            "confidence": confidence,
+            "saved_at": datetime.now().isoformat(timespec="seconds"),
+        }
+    )
+    _save(data)
+
+
 def _load():
     try:
         return json.loads(DATA_FILE.read_text(encoding="utf-8")) if DATA_FILE.exists() else {"sessions": []}

@@ -303,3 +303,183 @@ def build_deep_lesson(
 
 def count_deep_words(sections: dict[str, str]) -> int:
     return sum(len(value.split()) for value in sections.values())
+
+
+DEEP_STUDY_STEPS: tuple[tuple[str, str], ...] = (
+    ("mental_model", "Mental model"),
+    ("first_principles", "First principles"),
+    ("worked_derivation", "Worked derivation"),
+    ("implementation", "Implementation"),
+    ("failure_modes", "Failure modes"),
+    ("architecture_tradeoffs", "Architecture trade-offs"),
+    ("deep_lab", "Deep lab"),
+    ("interview_defence", "Interview defence"),
+    ("mastery_rubric", "Mastery"),
+)
+
+
+def build_step_quizzes(
+    subject: str,
+    title: str,
+    step_key: str,
+) -> list[dict[str, Any]]:
+    """Build three recall checks for one deep-study step."""
+    subject_name = subject.replace("_", " ").replace("-", " ").strip() or "this subject"
+    templates: dict[str, list[tuple[str, list[str], int, str]]] = {
+        "mental_model": [
+            ("Before solving the problem, what is the strongest first question?",
+             ["What does one input/output row or state represent?", "What colour should the interface use?", "Which external book is most popular?"], 0,
+             "A mental model starts with the system contract and unit of meaning."),
+            ("What must you identify before applying syntax or a formula?",
+             ["Assumptions and the output contract", "Only the final answer", "The vendor's marketing page"], 0,
+             "Assumptions determine which operations and interpretations are valid."),
+            ("What makes an explanation reusable?",
+             ["It connects a concrete example to a general mechanism", "It repeats a definition", "It depends on memorising a reference"], 0,
+             "Reusable understanding explains mechanism and can be applied to a changed example."),
+        ],
+        "first_principles": [
+            ("What is the best way to verify a first-principles explanation?",
+             ["Trace one concrete input through the mechanism", "Read only the summary", "Search for a longer reference"], 0,
+             "Tracing a small example exposes assumptions and incorrect mental shortcuts."),
+            ("A principle is useful only if it can:",
+             ["Predict what changes when one assumption changes", "Be quoted verbatim", "Replace working examples"], 0,
+             "A principle predicts behaviour, not just a labelled fact."),
+            ("Which statement is safest in an uncertain implementation?",
+             ["Name the assumption explicitly and test it", "Assume the framework handles it", "Hide the uncertainty"], 0,
+             "Explicit assumptions create testable and reviewable decisions."),
+        ],
+        "worked_derivation": [
+            ("What should a worked derivation show?",
+             ["Each state/input, transformation and result", "Only the final number", "Only source-code syntax"], 0,
+             "The intermediate trace is what makes the derivation teachable."),
+            ("If the result changes under a small input change, what should you do?",
+             ["Identify the assumption or step that caused the change", "Ignore the exception", "Copy another answer"], 0,
+             "Edge and sensitivity checks reveal whether the reasoning is robust."),
+            ("What proves the trace is correct?",
+             ["A hand calculation plus an independent check", "A confident explanation", "A single unverified example"], 0,
+             "Independent checks catch arithmetic, code and interpretation errors."),
+        ],
+        "implementation": [
+            ("What should you record for every implementation line?",
+             ["Input, output, side effects and failure behaviour", "Only the line number", "Only its similarity to a book example"], 0,
+             "Implementation understanding includes contracts and failure boundaries."),
+            ("Which result is strongest evidence of an implementation?",
+             ["Reproducible input/output tests with edge cases", "Code that has many comments", "A successful demo with no verification"], 0,
+             "Tests and recorded evidence show whether the implementation meets the contract."),
+            ("What is the safest response to malformed input?",
+             ["Validate it and report or reject it explicitly", "Ignore it", "Return a plausible answer anyway"], 0,
+             "Hidden or silent malformed-input handling creates unreliable systems."),
+        ],
+        "failure_modes": [
+            ("When should edge cases be tested?",
+             ["Before and after the happy path, in every relevant step", "Only after production incidents", "Never, if the main example works"], 0,
+             "Pre-emptive adversarial testing exposes defects before they become operational failures."),
+            ("What is a strong failure-mode analysis?",
+             ["A trigger, expected impact and detection/recovery test", "A list of tool errors", "A warning that failures are rare"], 0,
+             "Useful analysis connects a trigger to observable impact and recovery."),
+            ("If a hidden assumption fails, the first priority is:",
+             ["Detect the invalid state and stop or degrade safely", "Continue confidently", "Hide the error in the UI"], 0,
+             "Safe failure prevents incorrect data or decisions from propagating."),
+        ],
+        "architecture_tradeoffs": [
+            ("How should a trade-off be evaluated?",
+             ["Against measurable constraints and explicit alternatives", "Only by popularity", "Only by implementation simplicity"], 0,
+             "Trade-offs need requirements, alternatives and consequences."),
+            ("Which choice is defensible in production?",
+             ["The simplest design that satisfies measured requirements", "The largest possible architecture", "A tool chosen before requirements exist"], 0,
+             "A design should be proportional to measurable workload and risk."),
+            ("What should accompany an architecture decision?",
+             ["Benefits, costs, failure modes and a rollback or review trigger", "Only a diagram", "Only estimated latency"], 0,
+             "Production decisions need ownership and reversible evidence."),
+        ],
+        "deep_lab": [
+            ("What should a deep lab definition of done include?",
+             ["A reproducible result plus edge-case evidence", "A screenshot alone", "Copying a reference solution"], 0,
+             "Reproducibility and edge-case evidence demonstrate practice."),
+            ("What is the strongest lab conclusion?",
+             ["It states what was tested and what remains uncertain", "It claims mastery after one success", "It contains only the result"], 0,
+             "A precise conclusion separates demonstrated evidence from unknowns."),
+            ("What should you change between lab runs?",
+             ["One assumption or input at a time", "Everything simultaneously", "Only the output label"], 0,
+             "Controlled variation identifies causality and isolates failure."),
+        ],
+        "interview_defence": [
+            ("What makes an interview answer strong?",
+             ["It gives the mechanism, a trade-off and a validation method", "It lists many tools", "It uses jargon without evidence"], 0,
+             "Strong defence combines explanation, decisions and proof."),
+            ("How should you handle an interviewer challenge?",
+             ["Name assumptions and propose a test or measurement", "Invent certainty", "Change the subject"], 0,
+             "Explicit assumptions keep technical discussion falsifiable."),
+            ("What is the best close to a technical design answer?",
+             ["State the residual risk and how it would be monitored", "Claim the design is perfect", "Stop at the happy path"], 0,
+             "Residual risk and monitoring demonstrate production judgement."),
+        ],
+        "mastery_rubric": [
+            ("Which combination demonstrates mastery of " + title + "?",
+             ["Explain it, trace it, test it and defend a trade-off", "Read every reference once", "Complete a quiz without understanding"], 0,
+             "Mastery requires explanation, execution, testing and judgement."),
+            ("What should happen after a correct multiple-choice answer?",
+             ["Teach the mechanism back from memory and test an edge case", "Stop the study session", "Move directly to a new book"], 0,
+             "Recognition is weaker evidence than recall and application."),
+            ("Which evidence is strongest for " + subject_name + "?",
+             ["A reproducible artifact or note plus independent verification", "A high XP total", "A completed reading count"], 0,
+             "Evidence is strongest when it can be reproduced and checked."),
+        ],
+    }
+    selected = templates.get(step_key, templates["mental_model"])
+    return [
+        {
+            "question": question,
+            "options": options,
+            "answer": answer,
+            "why": why,
+        }
+        for question, options, answer, why in selected
+    ]
+
+
+def build_handwritten_notes(
+    subject: str,
+    title: str,
+    sections: dict[str, str],
+) -> str:
+    """Render a downloadable note page that makes reading additional books optional."""
+    lines = [
+        f"# ✍️ {title} — Handwritten Deep-Dive Notes",
+        "",
+        f"**Subject:** {subject}",
+        "",
+        "## How to use these notes",
+        "Close external books. Read one step, explain it in your own words, trace one example, complete the three recall checks, and write a failure case.",
+        "",
+    ]
+    for field, step_title in DEEP_STUDY_STEPS:
+        lines.extend([
+            f"## {step_title}",
+            "",
+            "### Core note",
+            sections.get(field, ""),
+            "",
+            "### My explanation",
+            "_Write the idea in 3–5 lines without looking at the note._",
+            "",
+            "### Memory cue",
+            "_Write one diagram, equation, query, or cause-and-effect chain._",
+            "",
+            "### Test myself",
+            "_Choose one changed input or edge case. Predict the result before checking it._",
+            "",
+        ])
+    lines.extend([
+        "## Final Mastery Defence",
+        "",
+        "1. Explain the concept from memory.",
+        "2. Derive or trace one fresh example.",
+        "3. Implement or work through the example.",
+        "4. Test at least three edge cases.",
+        "5. Explain one trade-off.",
+        "6. State one failure mode and recovery.",
+        "7. Defend the decision in an enterprise scenario.",
+        "",
+    ])
+    return "\n".join(lines)

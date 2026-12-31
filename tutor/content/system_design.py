@@ -65,6 +65,9 @@ def estimate_ai_system_footprint(
 
 print(estimate_ai_system_footprint())
 """,
+        "worked": "For 10,000 daily users with 15 queries per user, calculate 150,000 daily queries. Divide by 86,400 seconds and multiply by a 5x peak factor to estimate peak QPS. Then estimate tokens per minute.",
+        "lab": "Create the capacity table for a 2,000-user banking assistant. Include average QPS, peak QPS, TPM, cache hit rate and document-index memory.",
+        "interview": "Explain why peak traffic, not average traffic, drives provider quota. State one assumption and describe how you revise the estimate.",
         "tip": "Always state <b>peak QPS = 3x–5x average QPS</b> and compute <b>Tokens Per Minute (TPM)</b> explicitly. Azure OpenAI and AWS Bedrock throttle by TPM/RPM first, long before CPU saturates!",
     },
     {
@@ -111,6 +114,9 @@ class EnterpriseAIGateway:
                     ep.healthy = False  # Trip circuit breaker (background probe resets)
             raise RuntimeError(f"All AI Gateway regions exhausted: {last_error}")
 """,
+        "worked": "At 100 peak RPS, cap concurrent calls at 50. Route 70% of simple prompts to a smaller model and reserve frontier model capacity for complex intents.",
+        "lab": "Draw an AI gateway with cache, ACL key, model router, quota, timeout and circuit-breaker decisions. Simulate a 429 from one region.",
+        "interview": "Why is a global cache unsafe across tenants? How does a gateway reduce cost without weakening data isolation?",
         "warning": "Never share a global Semantic Cache across different users or tenants without including the user's <b>permission/ACL hash</b> in the cache key—otherwise User B could receive cached answers derived from User A's confidential HR/Finance documents!",
     },
     {
@@ -156,6 +162,9 @@ def secure_vector_filter(jwt_claims: dict) -> dict:
         ]
     }
 """,
+        "worked": "A policy document changes. CDF emits update_postimage for the source row. Compare content_hash; if changed, re-chunk and upsert vectors. If deleted, purge all IDs for source_doc_id.",
+        "lab": "Create one insert, one update and one delete event. Define how the vector index handles each and verify that unchanged documents are not re-embedded.",
+        "interview": "What is the difference between filtering documents after retrieval and pre-filtering by ACL?",
         "tip": "Always store <code>source_doc_id</code> and <code>content_hash</code> in vector metadata. Before calling an expensive embedding API during CDC sync, compare hashes so metadata-only edits don't trigger redundant embedding billing!",
     },
     {
@@ -199,7 +208,195 @@ class AgentExecutionGuard:
             return f"HITL_PAUSE::Approve `{tool_name}` (idempotency_key={idempotency_key})?"
         return f"EXECUTE::{tool_name}::{idempotency_key}"
 """,
+            "worked": "A refund agent reaches a refund tool. The guard records a step, checks the step budget and finds that the tool is high-risk. It pauses for human approval and carries an idempotency key into the approved retry.",
+            "lab": "Design an FDE architecture for an air-gapped bank. Draw the private network boundary, replica/CDC path, private model endpoint and HITL approval gate.",
+            "interview": "How do you protect an on-prem ERP? Why are dynamic agent SQL and public vendor endpoints unsafe in this scenario?",
         "tip": "In FDE interviews, say this sentence verbatim: <b>'Agents get read-only parameterized tools by default; any state-mutating action requires an idempotency key and a Human-in-the-Loop confirmation gate.'</b>",
+    },
+    {
+        "id": "sys_beginner_requirements",
+        "title": "Begin Here: Turn a Vague Request into Testable Requirements",
+        "xp": 12,
+        "content": """
+A system design begins by turning a vague sentence into measurable requirements. Do not start by naming a database or cloud service.
+
+**Functional requirements** describe what the system allows:
+- Upload and search documents.
+- Calculate customer activity.
+- Generate an answer.
+
+**Non-functional requirements** describe how well it must operate:
+- 100 requests per second at peak.
+- P99 latency under two seconds.
+- 99.9% availability.
+- Seven-year audit retention.
+- Users see only documents their role permits.
+
+Ask about users, actions, scale, latency, freshness, consistency, security and failure. A 45-minute interview becomes manageable when you write constraints beside the architecture.
+""",
+        "worked": "Request: 'Build an internal HR assistant.' Clarify that 500 employees submit 2,000 questions/day, answers must cite HR documents, document updates should appear in under 15 minutes, and only managers can see restricted policy sections.",
+        "code": """daily_requests = 2000
+seconds_per_day = 86400
+average_qps = daily_requests / seconds_per_day
+peak_qps = average_qps * 5
+
+print(f"Average QPS: {average_qps:.4f}")
+print(f"Estimated peak QPS: {peak_qps:.2f}")
+""",
+        "lab": "Write functional and non-functional requirements for a banking transaction search. Include peak QPS, P99 latency, freshness, retention, availability and access policy.",
+        "interview": "How do you clarify an ambiguous system-design problem? Which assumptions need a question before the architecture can proceed?",
+        "tip": "Never invent scale. State an assumption, calculate from it, and invite the interviewer to revise the number.",
+    },
+    {
+        "id": "sys_beginner_components",
+        "title": "Read an Architecture: Clients, APIs, Services, Data and Queues",
+        "xp": 12,
+        "content": """
+Most systems are a flow of data through a few standard components:
+
+`Client -> Load Balancer -> API Service -> Cache/Database -> Response`
+
+- **Client:** Browser, mobile app or scheduled job.
+- **Load balancer:** distributes requests and detects unhealthy instances.
+- **API/service:** validates requests and applies business rules.
+- **Database:** stores durable source data.
+- **Cache:** stores recent or expensive results.
+- **Queue:** separates a producer from a slower consumer.
+- **Object store:** holds files, PDFs or large blobs.
+
+Draw arrows and label data ownership. An arrow means a network call, not merely a relationship. Every arrow has latency, retry, timeout and failure behaviour.
+""",
+        "worked": "A document upload has no need to block on vector indexing. The API validates the file, writes metadata and the original blob, then publishes an indexing event to a queue. A worker chunks and embeds the document later.",
+        "code": """# Logical data flow
+# Upload API -> Object Store -> Queue -> Index Worker -> Vector Store
+#
+# API responsibilities
+upload = "validate file + create document metadata"
+storage = "store original file"
+event = "publish document_created"
+worker = "chunk, validate ACL, embed, upsert"
+
+print(upload, storage, event, worker)
+""",
+        "lab": "Draw a URL-shortener architecture. Mark the read path, write path, durable source, cache and failure boundary.",
+        "interview": "Which component owns source truth? What happens if the cache is empty or stale?",
+        "tip": "Use boxes for stateful components and arrows for data or control flow.",
+    },
+    {
+        "id": "sys_beginner_scaling",
+        "title": "Scaling from One Server to Peak Traffic",
+        "xp": 12,
+        "content": """
+Scaling is not only 'add more servers'. First identify the bottleneck:
+
+- CPU: computation or model inference.
+- Memory: cache, vector index or JVM heap.
+- Network: large responses or cross-region transfer.
+- Disk I/O: logs, object reads or database queries.
+- Database connections: too many callers competing for pools.
+
+Horizontal scaling adds instances behind a load balancer. It works best for stateless services. Stateful components need replication, partitioning or a managed service.
+
+Back-of-envelope capacity should include average and peak traffic. A peak factor of 3–5x is common only when it matches evidence.
+""",
+        "worked": "A service receives 20 average requests/s and peaks at 100. Four 25-request/s instances handle peak, but one instance can be lost. A minimum of six instances creates 40% spare head for failures.",
+        "code": """average_rps = 20
+peak_rps = 100
+capacity_per_instance = 25
+
+instances_for_peak = (peak_rps + capacity_per_instance - 1) // capacity_per_instance
+instances_with_one_failure = ((peak_rps * 2) + capacity_per_instance - 1) // capacity_per_instance
+
+print(instances_for_peak, instances_with_one_failure)
+""",
+        "lab": "Estimate capacity for 30,000 daily requests with 5x peak and 20 RPS per instance. Include one-instance-failure headroom.",
+        "interview": "What is the difference between scaling application servers and scaling a database?",
+        "tip": "Scaling a database is usually more complex than scaling a stateless API.",
+    },
+    {
+        "id": "sys_beginner_storage",
+        "title": "Choose Storage: SQL, Cache, Object Store and Queue",
+        "xp": 12,
+        "content": """
+Storage is chosen from access pattern, consistency and durability:
+
+- **Relational SQL:** transactions, joins and typed relationships.
+- **Key-value store:** fast lookup by a known key.
+- **Document store:** flexible JSON entities.
+- **Object store:** large immutable files.
+- **Queue:** asynchronous work delivery.
+- **Search/vector index:** text or semantic retrieval.
+- **Cache:** fast copy of a derived or frequently read result.
+
+Never use a cache as source truth unless you define durability and rebuild behaviour. Never put large PDFs in a relational row when object storage is designed for them.
+""",
+        "worked": "A loan application stores applicant metadata in SQL, the signed PDF in object storage, a document hash in SQL, and a vector chunk entry in a search index. Each store has a different job.",
+        "code": """application = {"applicant_id": "A101", "status": "Submitted"}
+object_key = "loan-applications/A101/application.pdf"
+document_index = {"document_id": "A101-PDF", "object_key": object_key}
+
+print(application)
+print(document_index)
+""",
+        "lab": "Design storage for an employee document portal: metadata, file contents, search, permissions and audit history.",
+        "interview": "Why would you not store a PDF and its millions of text chunks in the same SQL table?",
+        "tip": "First identify the source-of-truth store; replicas and caches come later.",
+    },
+    {
+        "id": "sys_beginner_reliability",
+        "title": "Reliability Basics: Timeouts, Retries and Circuit Breakers",
+        "xp": 12,
+        "content": """
+A distributed call can succeed, fail quickly or wait indefinitely. Reliability code must make all three cases explicit.
+
+- **Timeout:** maximum waiting time.
+- **Retry:** repeat only a retryable failure.
+- **Backoff:** wait longer between retries.
+- **Jitter:** randomize retry timing to avoid a thundering herd.
+- **Circuit breaker:** stop calls to a dependency that is clearly unhealthy.
+- **Bulkhead/semaphore:** cap concurrent calls.
+
+Retries amplify load. A request with 3 downstream calls and 2 retry attempts can create far more traffic than the user made.
+""",
+        "worked": "A 500 ms timeout plus two retries adds roughly one second of retry waiting plus jitter. Retrying HTTP 400 is wrong; retrying HTTP 429 or 503 may be appropriate.",
+        "code": """import random
+
+def retry_delay(attempt: int) -> float:
+    base = min(2 ** attempt, 8)
+    return random.uniform(0, base)
+
+for attempt in range(4):
+    print(attempt, round(retry_delay(attempt), 2))
+""",
+        "lab": "Draw one API call with timeout, retry, jitter, circuit breaker and concurrency limit. Explain an HTTP 400 and 503 differently.",
+        "interview": "Why can retries make an outage worse? What should be idempotent before retrying?",
+        "tip": "Use finite retry budgets and never retry indefinitely.",
+    },
+    {
+        "id": "sys_beginner_consistency",
+        "title": "Consistency, Replication and Eventual State",
+        "xp": 12,
+        "content": """
+Consistency defines what users are allowed to observe after a change.
+
+- **Strong consistency:** after an acknowledged write, a subsequent read should see it.
+- **Eventual consistency:** reads may temporarily return old or missing data.
+- **Replication:** copies data to more than one place for availability or read scale.
+- **Replication lag:** delay between a source write and replica visibility.
+
+Every read can be routed to a primary or replica. Financial writes and authoritative decisions often need strong or well-bounded consistency.
+""",
+        "worked": "A profile update succeeds in the primary database. A read replica may still show the old name for several seconds. The UI can show the user a pending/saving state or read that profile from the primary.",
+        "code": """# Consistency rules
+write_path = "Primary database"
+read_profile = "Primary for the latest own-profile record"
+read_feed = "Replica or cache for a slightly older view"
+
+print(write_path, read_profile, read_feed)
+""",
+        "lab": "For a banking balance: decide which operations require primary reads and which dashboard metrics can tolerate replicas.",
+        "interview": "When is eventual consistency acceptable? How would you explain stale data safely to a user?",
+        "tip": "Strong consistency is a trade-off, not always the correct default.",
     },
 ]
 
